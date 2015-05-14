@@ -3,7 +3,7 @@ Contributors: wordpresschef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment
 Requires at least: 4.1
 Tested up to: 4.2.2
-Stable tag: 1.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,20 @@ Salon booking is provided with a intuitive back-end bookings calendar where the 
 [youtube https://www.youtube.com/watch?v=ZrFBk5jME6w]
 
 Features of the plugin include:
+
+
+* Attendants selection
+
+If you want you can give your customers the possibility to choose their favourite attendants during the booking process - NEW FEATURE
+
+* SMS user verification
+
+Avoid spam and verify your customers identity using an SMS verification process during the first time registration. The SMS verification process supports TWILIO, PLIVO and IP1SMS providers - NEW FEATURE
+
+* Staff user role
+
+You can give access to the back-end to your salon’s staff limiting them to manage only the booking and calendar settings pages using the custom “Salon staff” user role. - NEW FEATURE
+
 
 * Intuitive bookings calendar
 
@@ -122,21 +136,29 @@ http://plugins.wpchef.it/downloads/salon-booking-wordpress-plugin/
 
 == Screenshots ==
 
-1. screenshot-1.gif here you can set your salon booking rules
+1. screenshot-1.gif salon general settings
 
-2. screenshot-2.gif here you can create and edit your salon’s services
+2. screenshot-2.gif service’s details
 
-3. screenshot-3.gif  here you can check and edit every single booking you receive
+3. screenshot-3.gif  booking’s details
 
-4. screenshot-4.gif here you can view your bookings into a calendar view
+4. screenshot-4.gif salon’s booking rules
 
-5. screenshot-5.gif front-end booking form
+5. screenshot-5.gif payments settings
 
-6. 6. screenshot-2.gif here you can set your salon informations
+6. screenshot-6.gif attendants section
 
-7. screenshot-7.gif here you can set your payment settings
+7. screenshot-7.gif front-end booking process demo
 
 
 
 
 == Changelog ==
+
+
+1.0.1 13/05/2015
+
+* Added "Attendands selection" option
+* Added "SMS Verification" option
+* Add "Salon staff" new users role
+* Fixed booking system bug
