@@ -3863,6 +3863,7 @@ body:not(.wp-admin) .hidden {
   font-size: .8em;
   color: #666666;
   display: block;
+  text-align: left;
 }
 #sln-salon #salon-step-summary div.summ-row p.date {
   font-size: 1em;
@@ -3884,7 +3885,8 @@ body:not(.wp-admin) .hidden {
   margin-top: 10px;
   padding-top: 10px;
 }
-#sln-salon #salon-step-summary div.summ-row .service-label {
+#sln-salon #salon-step-summary div.summ-row .service-label,
+#sln-salon #salon-step-summary div.summ-row .attendant-label {
   color: #076b9d;
   font-size: 0.8em;
 }
@@ -3971,7 +3973,7 @@ body:not(.wp-admin) .hidden {
 }
 .timepicker .datetimepicker-hours,
 .timepicker .datetimepicker-minutes > table {
-  margin-top: -40px;
+  margin-top: -65px;
 }
 .timepicker .datetimepicker {
   margin-top: 50px;
@@ -4085,6 +4087,9 @@ body:not(.wp-admin) .hidden {
     padding-left: 0;
     padding-right: 0;
   }
+}
+#sln-salon .col-md-12.field-address {
+  padding: 0 15px;
 }
 #sln-salon .form-actions.row.aligncenter .col-xs-6:nth-child(2) {
   width: 40%;
@@ -4441,4 +4446,12 @@ body:not(.wp-admin) .hidden {
     text-align: center;
     width: 100%;
   }
+}
+.sln-invalid {
+  border: 2px solid red;
+  background-color: white;
+}
+#sln-notifications {
+  color: #ff0000;
+  font-size: 0.8rem;
 }

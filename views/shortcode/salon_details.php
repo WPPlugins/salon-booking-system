@@ -34,7 +34,7 @@ $values = array(
                     <input name="login_password" type="password" class="form-control login-field"/>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-success btn-block" name="<?php echo $submitName ?>"
+                    <button type="submit" data-salon-data="<?php echo "sln_step_page=".$step->getShortcode()->getCurrentStep()."&$submitName=next" ?>" data-salon-toggle="next" class="btn btn-success btn-block" name="<?php echo $submitName ?>"
                             value="next">
                         Login <i class="glyphicon glyphicon-user"></i>
                     </button>
@@ -50,14 +50,15 @@ $values = array(
     <form method="post" action="<?php echo $formAction ?>" role="form">
         <div class="row">
             <?php foreach (array(
-                               'firstname' => __('Firstname', 'sln'),
-                               'lastname'  => __('Lastname', 'sln'),
-                               'email'     => __('E-mail', 'sln'),
-                               'phone'     => __('Phone', 'sln'),
+                               'firstname' => __('First name', 'sln'),
+                               'lastname'  => __('Last name', 'sln'),
+                               'email'     => __('e-mail', 'sln'),
+                               'phone'     => __('Mobile phone', 'sln'),
+                               'address'     => __('Address', 'sln'),
                                'password'  => __('Password', 'sln'),
                                'password_confirm' => __('Confirm your password', 'sln')
                            ) as $field => $label):  ?>
-                <div class="col-md-6">
+                <div class="col-md-<?php echo $field == 'address' ? 12 : 6 ?> <?php echo 'field-'.$field ?>">
                     <div class="form-group">
                         <label for="<?php echo SLN_Form::makeID('sln[' . $field . ']') ?>"><?php echo $label ?></label>
                         <?php if(($field == 'phone') && ($prefix = $plugin->getSettings()->get('sms_prefix'))): ?>
@@ -87,12 +88,13 @@ $values = array(
     <form method="post" action="<?php echo $formAction ?>" role="form">
         <div class="row">
             <?php foreach (array(
-                               'firstname' => __('Firstname', 'sln'),
-                               'lastname'  => __('Lastname', 'sln'),
-                               'email'     => __('E-mail', 'sln'),
-                               'phone'     => __('Phone', 'sln')
+                               'firstname' => __('First name', 'sln'),
+                               'lastname'  => __('Last name', 'sln'),
+                               'email'     => __('e-mail', 'sln'),
+                               'phone'     => __('Mobile phone', 'sln'),
+                               'address'     => __('Address', 'sln'),
                            ) as $field => $label): ?>
-                <div class="col-md-6">
+                <div class="col-md-<?php echo $field == 'address' ? 12 : 6 ?> <?php echo 'field-'.$field ?>">
                     <div class="form-group">
                         <label for="<?php echo SLN_Form::makeID('sln[' . $field . ']') ?>"><?php echo $label ?></label>
                         <?php if(($field == 'phone') && ($prefix = $plugin->getSettings()->get('sms_prefix'))): ?>

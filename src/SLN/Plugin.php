@@ -88,7 +88,8 @@ class SLN_Plugin
             array(
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'ajax_nonce' => wp_create_nonce('ajax_post_validation'),
-                'loading' => 'http://i.stack.imgur.com/drgpu.gif'
+                'loading' => SLN_PLUGIN_URL.'/img/preloader.gif',
+                'txt_validating' => __('checking availability')
             )
         );
         SLN_Shortcode_Salon::init($this);
@@ -282,7 +283,7 @@ class SLN_Plugin
 
     public function ajax()
     {
-        check_ajax_referer('ajax_post_validation', 'security');
+        //check_ajax_referer('ajax_post_validation', 'security');
         $method = $_REQUEST['method'];
         $className = 'SLN_Action_Ajax_' . ucwords($method);
         if (class_exists($className)) {
@@ -294,6 +295,8 @@ class SLN_Plugin
                 echo json_encode($ret);
             } elseif (is_string($ret)) {
                 echo $ret;
+            } else {
+                throw new Exception("no content returned from $className");
             }
             exit();
         } else {
