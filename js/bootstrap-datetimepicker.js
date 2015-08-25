@@ -602,7 +602,7 @@
 					clsName += ' disabled';
 				}
                                 var ymdm = (prevMonth.getMonth()+1);
-                                var ymd = prevMonth.getFullYear()+'-'+(parseInt(ymdm) < 10 ? '0' : '')+ymdm+'-'+ prevMonth.getDate();
+                                var ymd = prevMonth.getFullYear()+'-'+(parseInt(ymdm) < 10 ? '0' : '')+ymdm+'-'+ (parseInt(prevMonth.getDate()) < 10 ? '0' : '') + prevMonth.getDate();
 				html.push('<td data-ymd="'+ymd+ '" class="day ' + clsName + '">' + prevMonth.getUTCDate() + '</td>');
 				if (prevMonth.getUTCDay() == this.weekEnd) {
 					html.push('</tr>');
@@ -1636,7 +1636,7 @@
 		contTemplate:     '<tbody><tr><td colspan="7"></td></tr></tbody>',
 		footTemplate:     '<tfoot><tr><th colspan="7" class="today"></th></tr></tfoot>'
 	};
-	DPGlobal.template = '<div class="datetimepicker">' +
+	DPGlobal.template = '<div class="datetimepicker sln-datetimepicker">' +
 		'<div class="datetimepicker-minutes">' +
 		'<table class=" table-condensed">' +
 		DPGlobal.headTemplate +
@@ -1673,7 +1673,7 @@
 		'</table>' +
 		'</div>' +
 		'</div>';
-	DPGlobal.templateV3 = '<div class="datetimepicker">' +
+	DPGlobal.templateV3 = '<div class="datetimepicker  sln-datetimepicker">' +
 		'<div class="datetimepicker-minutes">' +
 		'<table class=" table-condensed">' +
 		DPGlobal.headTemplateV3 +
