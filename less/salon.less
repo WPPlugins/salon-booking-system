@@ -7,7 +7,7 @@
 @import "settings-mixins.less";
 @import "sln-glyphicons.less";
 .datetimepicker.sln-datetimepicker {
-  font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
+  font-family: @font-family;
   td, th, table tr td span {
     border-radius: 0;
     padding: 3px 5px;
@@ -89,9 +89,9 @@
   background: @color-bg;
   border: 1px solid #ddd;
   padding: 0;
-  font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
+  font-family: @font-family;
   p li, a div, input {
-    font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
+    font-family: @font-family;
   }
   > div {
     border: 1px solid #fff;
@@ -236,7 +236,7 @@
   }
   .form-group {
     margin-bottom: 2em;
-    label {
+    label  {
       color: @color-mid;
       font-size: 1em;
       margin-bottom: 0.5em;
@@ -248,10 +248,20 @@
       line-height: 1em;
       height: auto;
       padding: .6em;
-      font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
+      font-family: @font-family;
       border-radius: 0;
       -webkit-box-shadow: none;
       box-shadow: none;
+    }
+  }
+  .tec-link {
+    display: inline-block;
+    margin-bottom: 2em;
+    padding: .8em 1em;
+    background-color: #eee;
+    &:hover {
+      background-color: @ca-red;
+      color: #fff;
     }
   }
   .form-actions {
@@ -371,9 +381,9 @@
       border-bottom: .6em solid @color-bg;
     }
   }
-  p.ty {
+  .ty p, p.ty {
     color: @color-mid;
-    font-size: .8em;
+    font-size: 1em;
     margin-bottom: 1em;
     @media @phone {
       margin-bottom: .8em;
@@ -487,7 +497,7 @@
       padding: 0.8em;
       background-color: #fff;
       border: none;
-      font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
+      font-family: @font-family;
       color: @color-high;
       font-size: 1.3em;
       background-repeat: no-repeat;
@@ -544,9 +554,94 @@
       margin-bottom: 1.1em;
     }
   }
+.ext-messages {
+  &:after {
+      font-family: 'Glyphicons Halflings';
+      font-style: normal;
+      font-weight: normal;
+      line-height: 1;
+      font-size: 2rem;
+      color: @text-blue;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: inline-block;
+      content: "\e086";
+      //width: 3rem;
+      //height: 3rem;
+      position: absolute;
+      border-radius: 50%;
+      background-color: #fff;
+      text-align: center;
+    }
+    @media @phone {
+      &:after {
+        top: 0;
+        left: 50%;
+        -webkit-transform: translateX(-50%);
+        -ms-transform: translateX(-50%);
+        transform: translateX(-50%);
+      }
+    }
+    @media @tablet {
+      &:after {
+        font-size: 2.4rem;
+        left: 0;
+        top: 50%;
+        -webkit-transform: translateY(-50%);
+        -ms-transform: translateY(-50%);
+        transform: translateY(-50%);
+      }
+    }
+}
+.ext-messages-dang {
+  &:after {
+      content: "\e090";
+      color: #fff;
+      background-color: @ca-red;
+      font-size: 1.4rem;
+      padding: .3rem;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    @media @tablet {
+      &:after {
+        font-size: 2rem;
+        padding: .4rem;
+      }
+    }
+}
   .alert {
-    border-radius: 0;
+    border: none;
+    background-color: transparent;
+    padding: 2rem 0 0 0;
+    position: relative;
+    color: @text-medium;
+    margin: 2rem 15px;
+    font-style: italic;
+    font-size: 1em;
+    .ext-messages;
+    ul {
+      padding-left: 0;
+    }
+    &.alert-danger {
+      .ext-messages-dang;
+    }
+    &.ty {
+      .ext-messages;
+      margin: 2rem 15px;
+    }
+    @media @tablet {
+      padding: 0 0 0 4rem;
+      margin: 4rem 15px;
+    }
   }
+
+#sln-notifications {
+  .alert {
+    .ext-messages;
+    .ext-messages-dang;
+  }
+}
   #salon-step-summary p.dear {
     margin-bottom: 1.4em;
   }
@@ -855,6 +950,120 @@ img {
     color: #ff0000;
     font-size: 1em;
 }
+
+// SERVICS PANELS
+.panel.panel-salon {
+  background-color: transparent;
+  border: none;
+  margin-bottom: 0;
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  .panel-heading {
+    border: none;
+    padding: 0;
+    margin: 0;
+    a {
+      display: block;
+      position: relative;
+      color: @color-high;
+      font-size: 1em;
+      line-height: 1em;
+      font-weight: normal;
+      text-transform: uppercase;
+      font-family: @font-family;
+      padding: 1em 2em 1em 2.4em;
+      margin-left: -.4em;
+      border: 1px solid transparent;
+      .icon.icon-plus {
+        left: .6em;
+        border: .12em solid #ccc;
+        &:before, &:after {
+          background-color: #ccc;
+        }
+        &:after {display: none;}
+      }
+      &.collapsed {
+        .icon.icon-plus {
+          border: .12em solid @ca-red;
+          &:before, &:after {
+            background-color: @ca-red;
+          }
+          &:after {display: block;}
+        }
+      }
+      &:hover {
+        //border-color: @color-high;
+        background-color: #eee;
+        .icon.icon-plus {
+          background-color: @ca-red;
+          border-color: @ca-red;
+          &:before, &:after {
+            background-color: #fff;
+          }
+          &:before{
+            .transform(rotate(-45deg));
+            width: .5em;
+            height: .5em;
+            border-radius: 0;
+            background-color: transparent !important;
+            border-left: .16em solid #fff;
+            border-bottom: .16em solid #fff;
+            top: ~"calc(50% - .35em)";
+            left: ~"calc(50% - .27em)";
+          }
+          &:after{
+            opacity: 0;
+          }
+        }
+      }
+    }
+  }
+  .panel-collapse {
+    margin: 1em 0 0 1.5em;
+  }
+  .icon {
+    position: absolute;
+    top: ~"calc(50% - .6em)";
+    left: 0;
+  }
+}
+
+.icon {
+      display: inline-block;
+      width: 1.2em;
+      height: 1.2em;
+      background-color: transparent;
+      border-radius: 50%;
+      margin: 0;
+      position: relative;
+      .trans-generic(100ms);
+      &:before, &:after {
+        display: inline-block;
+        content: "";
+        position: absolute;
+        border-radius: 30%;
+        .trans-generic(100ms);
+      }
+      &.icon-plus {
+        border: .12em solid @ca-red;
+        &:before, &:after {
+          background-color: @ca-red;
+        }
+        &:before {
+          width: .6em;
+          height: .2em;
+          top: ~"calc(50% - .08em)";
+          left: ~"calc(50% - .3em)";
+        }
+        &:after {
+          width: .14em;
+          height: .6em;
+          top: ~"calc(50% - .3em)";
+          left: ~"calc(50% - .075em)";
+        }
+      }
+    }
+// SERVICS PANELS // END
 
 // #sln-salon // END
 // deve stare tutto dentro questo selettore

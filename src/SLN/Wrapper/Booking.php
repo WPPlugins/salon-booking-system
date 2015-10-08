@@ -11,6 +11,16 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
         return $ret;
     }
 
+    function getDeposit()
+    {
+        $post_id = $this->getId();
+        $ret     = apply_filters('sln_booking_deposit', get_post_meta($post_id, '_sln_booking_deposit', true));
+        $ret     = number_format(!empty($ret) ? ($ret) : 0, 2);
+
+        return $ret;
+    }
+
+
     function getFirstname()
     {
         $post_id = $this->getId();
@@ -187,4 +197,21 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
         $start->modify('+'.$minutes.' minutes');
         return $start;
     }
+
+    function getRemind()
+    {
+        $post_id = $this->getId();
+
+        return apply_filters('sln_booking_remind', get_post_meta($post_id, '_sln_booking_remind', true));
+    }
+
+    function setRemind($remind)
+    {
+        $post_id = $this->getId();
+
+        update_post_meta($post_id, '_sln_booking_remind', $remind);
+    }
+
+
+
 }

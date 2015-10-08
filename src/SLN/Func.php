@@ -64,7 +64,7 @@ class SLN_Func
             return $val;
         }
         if ($filter == 'int') {
-            return intval($filter);
+            return intval($val);
         } elseif ($filter == 'money') {
             return number_format(floatval(str_replace(',', '.', $val)), 2);
         } elseif ($filter == 'float') {
@@ -163,7 +163,25 @@ class SLN_Func
 
         return $pageURL;
     }
+    public static function getIntervalItemsShort()
+    {
+        return array(
+//            '+10 minutes' => '10 '.__('minutes', 'sln'),
+//            '+20 minutes' => '20 '.__('minutes', 'sln'),
+//            '+30 minutes' => '30 '.__('minutes', 'sln'),
+//            '+45 minutes' => '45 '.__('minutes', 'sln'),
+            '+1 hour'     => '1 ' . __('hour', 'sln'),
+            '+2 hours'    => '2 ' . __('hours', 'sln'),
+            '+3 hours'    => '3 ' . __('hours', 'sln'),
+            '+4 hours'    => '4 ' . __('hours', 'sln'),
+            '+6 hours'    => '6 ' . __('hours', 'sln'),
+            '+12 hours'    => '12 ' . __('hours', 'sln'),
+            '+24 hours'    => '24 ' . __('hours', 'sln'),
+            '+48 hours'    => '48 ' . __('hours', 'sln'),
+        );
+    }
 
+ 
     public static function getIntervalItems()
     {
         return array(
@@ -251,5 +269,25 @@ class SLN_Func
         $hours = floor($time / 60);
         $minutes = ($time % 60);
         return sprintf($format, $hours, $minutes);
+    }
+
+    public static function groupServicesByCategory($services){
+        $ret = array(0 => array('term' => false, 'services' => array()));
+        foreach($services as $s){
+            $post_terms = get_the_terms( $s->getId(), SLN_Plugin::TAXONOMY_SERVICE_CATEGORY);
+            $nu_post_terms = array();
+            if ( !empty($post_terms) ) {
+                foreach ( $post_terms as $post_term ){
+                    $ret[$post_term->term_id]['term'] = $post_term;
+                    $ret[$post_term->term_id]['services'][] = $s;
+                }
+            } else {
+                $ret[0]['services'][] = $s;
+            }
+        }
+        if(empty($ret['0']['services'])){
+            unset($ret['0']);
+        }
+        return $ret;
     }
 }

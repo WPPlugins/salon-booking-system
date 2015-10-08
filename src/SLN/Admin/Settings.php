@@ -155,6 +155,11 @@ class SLN_Admin_Settings
                      'sms_prefix',
                      'sms_provider',
                      'sms_from',
+                     'sms_new',
+                     'sms_new_number',
+                     'sms_new_attendant',
+                     'sms_remind',
+                     'sms_remind_interval',
                      'soc_facebook',
                      'soc_twitter',
                      'soc_google',
@@ -168,12 +173,27 @@ class SLN_Admin_Settings
 		if(isset($_POST['salon_settings']['hide_prices'])){
 			$this->settings->set('pay_enabled','');
 		}
+        wp_clear_scheduled_hook('sln_sms_reminder');
+        if($_POST['salon_settings']['sms_remind']){
+            wp_schedule_event(time(), 'hourly', 'sln_sms_reminder');
+        }
         $this->settings->save();
         $this->showAlert(
             'success',
             __('general settings are updated', 'sln'),
             __('Update completed with success', 'sln')
         );
+        if($_POST['salon_settings']['sms_test_number'] && $_POST['salon_settings']['sms_test_message']){
+             SLN_Enum_SmsProvider::getService(
+                 $this->settings->get('sms_provider'),
+                 $this->plugin
+             )->send($_POST['salon_settings']['sms_test_number'], $_POST['salon_settings']['sms_test_message']);
+            $this->showAlert(
+                'success',
+                __('Test sms sent with success', 'sln'),
+                ''
+            );
+        }
     }
 
     public function showTabBooking()
@@ -225,7 +245,8 @@ class SLN_Admin_Settings
                      'pay_paypal_email',
                      'pay_paypal_test',
                      'pay_cash',
-                     'pay_enabled'
+                     'pay_enabled',
+                     'pay_deposit'
                  ) as $k) {
             $data = isset($_POST['salon_settings'][$k]) ? $_POST['salon_settings'][$k] : '';
             $this->settings->set($k, $data);
