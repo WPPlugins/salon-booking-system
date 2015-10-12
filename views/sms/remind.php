@@ -3,7 +3,10 @@
  * @var SLN_Plugin          $plugin
  * @var SLN_Wrapper_Booking $booking
  */
-echo __('Your booking is coming'). $booking->getId()
-    . ' ' . $plugin->format()->date($booking->getDate()) 
-    . ' ' . $plugin->format()->time($booking->getTime())
-    . ' ' . $booking->getFirstname() . ' ' . $booking->getLastname();
+echo 
+__('Hi ','sln') . $booking->getFirstname() . ' ' . $booking->getLastname()
+
+. __('don\'t forget your reservation at ','sln'). $plugin->getSettings()->getSalonName()
+. __(' on ','sln') . $plugin->format()->date($booking->getDate()) 
+. __(' at ','sln') . $plugin->format()->time($booking->getTime())
+. __(' Booking ID ','sln') .$booking->getId();
