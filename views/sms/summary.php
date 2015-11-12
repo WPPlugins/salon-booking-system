@@ -7,8 +7,8 @@ echo
     $booking->getFirstname() . ' ' . $booking->getLastname()
     . __(' has booked at ','sln') . $plugin->getSettings()->getSalonName() . __(' on ','sln')
     . ' ' . $plugin->format()->date($booking->getDate()) 
-    . __(' at ','sln') . $plugin->format()->time($booking->getTime())
-    . __(' Booking ID ','sln') .$booking->getId();
+    . ' ' . $plugin->format()->time($booking->getTime())
+    . ' - ' .$booking->getId();
 
 
 
