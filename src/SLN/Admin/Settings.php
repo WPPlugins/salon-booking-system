@@ -24,7 +24,7 @@ class SLN_Admin_Settings {
 
     public function admin_menu() {
         add_menu_page(
-                __('Salon', 'sln'), __('Salon', 'sln'), 'manage_options', 'salon', array($this, 'settings_page'), SLN_PLUGIN_URL . '/img/admin_icon.png', 100
+                __('Salon', 'sln'), __('Salon', 'sln'), 'manage_options', 'salon', array($this, 'settings_page'), SLN_PLUGIN_URL . '/img/admin_icon.png'
         );
         $this->settings_page = add_submenu_page(
                 'salon', __('Salon Settings', 'sln'), __('Settings', 'sln'), apply_filters('salonviews/settings/capability', 'manage_options'), self::PAGE, array($this, 'show')
@@ -123,6 +123,7 @@ class SLN_Admin_Settings {
     }
     
         public function showTab($tab) {
+            include $this->plugin->getViewFile('admin/utilities/settings-sidebar');
             include $this->plugin->getViewFile('settings/tab_' . $tab);
         }
 
@@ -180,7 +181,7 @@ class SLN_Admin_Settings {
                 $this->settings->set('pay_enabled', '');
             }
             wp_clear_scheduled_hook('sln_sms_reminder');
-            if ($_POST['salon_settings']['sms_remind']) {
+            if (isset($_POST['salon_settings']['sms_remind']) && $_POST['salon_settings']['sms_remind']) {
                 wp_schedule_event(time(), 'hourly', 'sln_sms_reminder');
             }
             $this->settings->save();
@@ -266,7 +267,7 @@ class SLN_Admin_Settings {
                 }
             }
             ?>
-        <div class="wrap sln-bootstrap">
+        <div id="sln-salon--admin" class="wrap sln-bootstrap">
         <?php screen_icon(); ?>
             <h2><?php _e('Salon Settings', 'sln'); ?></h2>
 
@@ -287,7 +288,7 @@ class SLN_Admin_Settings {
     }
 
     private function showTabsBar() {
-        echo '<h2 class="nav-tab-wrapper"><img src="' . SLN_PLUGIN_URL . '/img/settings_icon.png' . '"/>';
+        echo '<h2 class="nav-tab-wrapper">';
         $page = self::PAGE;
         $current = $this->getCurrentTab();
         foreach ($this->tabs as $tab => $name) {
