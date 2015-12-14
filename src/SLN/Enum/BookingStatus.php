@@ -2,6 +2,7 @@
 
 class SLN_Enum_BookingStatus
 {
+    const PENDING_PAYMENT = 'sln-b-pendingpayment';
     const PENDING = 'sln-b-pending';
     const ERROR = 'sln-b-error';
     const PAID = 'sln-b-paid';
@@ -12,12 +13,29 @@ class SLN_Enum_BookingStatus
     private static $labels;
 
     private static $colors = array(
+            self::PENDING_PAYMENT => 'warning',
             self::PENDING   => 'warning',
             self::PAID      => 'success',
             self::PAY_LATER => 'info',
             self::CANCELED  => 'danger',
             self::CONFIRMED => 'success',
             self::ERROR     => 'default',
+    );
+
+    // algolplus start
+    private static $icons  = array(
+	        self::PENDING   => 'glyphicon-time',
+	        self::PAID      => 'glyphicon-thumbs-up',
+	        self::PAY_LATER => 'glyphicon-minus',
+	        self::CANCELED  => 'glyphicon-ban-circle',
+	        self::CONFIRMED => 'glyphicon-flag',
+	        self::ERROR     => 'glyphicon-warning-sign',
+    );
+    // algolplus end
+
+    public static $noTimeStatuses = array(
+        self::ERROR,
+        self::CANCELED,
     );
 
     public static function toArray()
@@ -33,11 +51,18 @@ class SLN_Enum_BookingStatus
     {
         return isset(self::$colors[$key]) ? self::$colors[$key] : self::$colors[self::ERROR];
     }
+    // algolplus start
+    public static function getIcon($key)
+    {
+        return isset(self::$icons[$key]) ? self::$icons[$key] : self::$icons[self::ERROR];
+    }
+    // algolplus end
 
 
     public static function init()
     {
         self::$labels = array(
+            self::PENDING_PAYMENT   => __('Pending payment', 'sln'),
             self::PENDING   => __('Pending', 'sln'),
             self::PAID      => __('Paid', 'sln'),
             self::PAY_LATER => __('Pay later', 'sln'),

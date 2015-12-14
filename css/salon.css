@@ -617,6 +617,46 @@
 .datetimepicker.sln-datetimepicker table {
   border-top: none;
 }
+.datetimepicker.sln-datetimepicker .sln-datetimepicker-close {
+  display: block;
+  width: 100%;
+  height: 40px;
+  background-color: #d51e26;
+  text-align: center;
+  line-height: 40px;
+  text-decoration: none;
+  color: #fff;
+  cursor: pointer;
+  font-style: normal;
+  margin: 20px 0 10px 0;
+}
+.datetimepicker.sln-datetimepicker .sln-datetimepicker-close:hover {
+  background-color: #ff000b;
+}
+@media only screen and (max-width: 767px) {
+  .datetimepicker.sln-datetimepicker {
+    left: 0 !important;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin-top: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .datetimepicker.sln-datetimepicker .sln-datetimepicker-close {
+    height: 60px;
+    line-height: 60px;
+  }
+}
+@media only screen and (min-width: 768px) and (max-width: 1200px) {
+  .datetimepicker.sln-datetimepicker {
+    left: 0 !important;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 200px;
+  }
+}
 .datetimepicker.sln-datetimepicker table tr td.today,
 .datetimepicker.sln-datetimepicker table tr td.today:hover,
 .datetimepicker.sln-datetimepicker table tr td.today.disabled,
@@ -696,6 +736,60 @@
 .select2-results__option.red:hover {
   color: white !important;
   background-color: red !important;
+}
+@media only screen and (max-width: 767px) {
+  .datetimepicker.sln-datetimepicker table tr td.day,
+  .datetimepicker.sln-datetimepicker table tr td span.hour,
+  .datetimepicker.sln-datetimepicker table tr td span.minute {
+    background: #eee;
+    font-size: 1.4em;
+    border: 2px solid #fff;
+    text-align: center;
+    padding: 0;
+  }
+}
+@media only screen and (min-width: 768px) and (max-width: 1200px) {
+  .datetimepicker.sln-datetimepicker table tr td.day,
+  .datetimepicker.sln-datetimepicker table tr td span.hour,
+  .datetimepicker.sln-datetimepicker table tr td span.minute {
+    background: #eee;
+    font-size: 1.4em;
+    border: 2px solid #fff;
+    text-align: center;
+    padding: 0;
+  }
+}
+@media only screen and (max-width: 767px) {
+  .datetimepicker.sln-datetimepicker table tr td.day {
+    width: 60px !important;
+    height: 60px;
+    line-height: 60px;
+  }
+}
+@media only screen and (min-width: 768px) and (max-width: 1200px) {
+  .datetimepicker.sln-datetimepicker table tr td.day {
+    width: 60px !important;
+    height: 60px;
+    line-height: 60px;
+  }
+}
+@media only screen and (max-width: 767px) {
+  .datetimepicker.sln-datetimepicker table tr td span.hour,
+  .datetimepicker.sln-datetimepicker table tr td span.minute {
+    width: 25% !important;
+    height: 60px;
+    line-height: 60px;
+    margin: 0;
+  }
+}
+@media only screen and (min-width: 768px) and (max-width: 1200px) {
+  .datetimepicker.sln-datetimepicker table tr td span.hour,
+  .datetimepicker.sln-datetimepicker table tr td span.minute {
+    width: 25% !important;
+    height: 60px;
+    line-height: 60px;
+    margin: 0;
+  }
 }
 #sln-salon {
   background: #f8f8f8;
@@ -925,6 +1019,107 @@
     font-size: 1em;
   }
 }
+#sln-salon .form-actions form {
+  display: inline-block;
+  margin-bottom: 1.2em;
+}
+#sln-salon .form-actions .stripe-button-el {
+  overflow: hidden;
+  display: inline-block;
+  visibility: visible !important;
+  background-image: none;
+  -webkit-font-smoothing: antialiased;
+  border: 0;
+  padding: 0;
+  text-decoration: none;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  -ms-border-radius: 0;
+  -o-border-radius: 0;
+  border-radius: 0;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  -ms-box-shadow: none;
+  -o-box-shadow: none;
+  box-shadow: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -o-user-select: none;
+  user-select: none;
+  cursor: pointer;
+}
+#sln-salon .form-actions .stripe-button-el::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+#sln-salon .form-actions .stripe-button-el span {
+  display: block;
+  position: relative;
+  padding: 1em 2em;
+  height: auto;
+  line-height: 1.2em;
+  background: #428bca;
+  background-image: none;
+  font-size: 1em;
+  color: #fff;
+  font-weight: bold;
+  font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
+  text-shadow: none;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  -ms-box-shadow: none;
+  -o-box-shadow: none;
+  box-shadow: none;
+  -webkit-border-radius: 0;
+  -moz-border-radius: 0;
+  -ms-border-radius: 0;
+  -o-border-radius: 0;
+  border-radius: 0;
+  text-transform: none;
+  white-space: nowrap;
+  -webkit-transition: all 300ms ease-in-out;
+  -moz-transition: all 300ms ease-in-out;
+  -o-transition: all 300ms ease-in-out;
+  transition: all 300ms ease-in-out;
+}
+#sln-salon .form-actions .stripe-button-el span:hover {
+  background-color: #357ebd;
+  -webkit-box-shadow: 0 3px 10px rgba(0, 0, 0, 0.23);
+  -moz-box-shadow: 0 3px 10px rgba(0, 0, 0, 0.23);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.23);
+}
+#sln-salon .form-actions .stripe-button-el:not(:disabled):active,
+#sln-salon .form-actions .stripe-button-el.active {
+  background: #005d93;
+}
+#sln-salon .form-actions .stripe-button-el:not(:disabled):active span,
+#sln-salon .form-actions .stripe-button-el.active span {
+  color: #eee;
+  background-image: none;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  -ms-box-shadow: none;
+  -o-box-shadow: none;
+  box-shadow: none;
+}
+#sln-salon .form-actions .stripe-button-el:disabled,
+#sln-salon .form-actions .stripe-button-el.disabled {
+  background: rgba(0, 0, 0, 0.2);
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  -ms-box-shadow: none;
+  -o-box-shadow: none;
+  box-shadow: none;
+}
+#sln-salon .form-actions .stripe-button-el:disabled span,
+#sln-salon .form-actions .stripe-button-el.disabled span {
+  color: #999;
+  background: #f8f9fa;
+  text-shadow: none;
+}
 #sln-salon .form-actions .sln-step-num {
   display: block;
   text-align: center;
@@ -992,7 +1187,7 @@
 #sln-salon #salon-step-summary div.summ-row .total-amount {
   font-size: .8em;
   font-weight: bold;
-  color: #000000;
+  color: black;
 }
 #sln-salon .tycol {
   background: #eeeeee;
@@ -1011,7 +1206,7 @@
 }
 #sln-salon .tycol i {
   font-size: 2.2em;
-  color: #008000;
+  color: green;
   margin-top: .6em;
 }
 #sln-salon .tycol i.c {
@@ -1056,10 +1251,195 @@
 }
 #sln-salon .btn-primary,
 #sln-salon .btn-success {
-  color: #ffffff !important;
+  color: white !important;
 }
 #sln-salon ul {
   list-style-type: none;
+}
+.sln_notice {
+  color: #ff000b;
+  text-align: center;
+}
+.overflow-dots {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#sln-salon-my-account .btn:hover {
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
+}
+#sln-salon-my-account .btn.btn-confirm:hover {
+  background-color: #d51e26;
+}
+#sln-salon-my-account td {
+  font-size: 13px !important;
+}
+#sln-salon-my-account .table-bordered {
+  border-width: 2px;
+}
+#sln-salon-my-account .table-striped > tbody > tr:nth-of-type(even) {
+  background-color: #ffffff;
+}
+#sln-salon-my-account .table thead tr {
+  border-bottom: 3px solid #0073a4;
+  color: #0073a4;
+}
+#sln-salon-my-account .table thead tr th {
+  text-align: center;
+  text-transform: uppercase;
+  background-color: #fff;
+}
+#sln-salon-my-account .table tbody tr td {
+  color: #555;
+  text-align: center;
+}
+#sln-salon-my-account .table tbody tr td strong {
+  color: #555;
+}
+#sln-salon-my-account .table tbody tr td:nth-child(2),
+#sln-salon-my-account .table tbody tr td:nth-child(3) {
+  text-align: left;
+}
+#sln-salon-my-account .table thead tr th {
+  padding: 8px;
+}
+#sln-salon-my-account .table tbody tr td {
+  padding: 16px 8px;
+}
+#sln-salon-my-account .table tbody tr td:nth-child(2) {
+  max-width: 100px;
+}
+#sln-salon-my-account .table tbody tr td:last-child {
+  width: 170px;
+}
+#sln-salon-my-account .table tbody tr td:nth-child(2),
+#sln-salon-my-account .table tbody tr td:last-child {
+  text-transform: uppercase;
+}
+#sln-salon-my-account h3 {
+  color: black;
+  margin: 20px 0px;
+}
+#sln-salon-my-account .status {
+  margin-bottom: 20px;
+  display: inline-block;
+}
+#sln-salon-my-account .success {
+  color: #9AC91C;
+}
+#sln-salon-my-account .warning,
+#sln-salon-my-account .info {
+  color: #ff5a00;
+}
+#sln-salon-my-account .danger {
+  color: red;
+}
+#sln-salon-my-account button {
+  border-radius: 4px !important;
+  text-transform: uppercase;
+}
+#sln-salon-my-account .tooltip-inner {
+  background-color: #919FA7 !important;
+  max-width: 160px;
+  text-transform: none;
+  text-align: left;
+}
+#sln-salon-my-account .tooltip-arrow {
+  border-top-color: #919FA7 !important;
+}
+#sln-salon-my-account .tooltip.in {
+  opacity: 1;
+}
+#sln-salon-my-account .btn {
+  background-color: silver;
+}
+#sln-salon-my-account .btn .glyphicon {
+  opacity: 1       !important;
+  position: initial !important;
+  top: 1px     !important;
+  color: inherit !important;
+  font-size: 11px;
+  vertical-align: inherit !important;
+  -webkit-transition: inherit !important;
+  -moz-transition: inherit !important;
+  -o-transition: inherit !important;
+  transition: inherit !important;
+}
+#sln-salon-my-account .btn {
+  padding: 4px 8px 6px !important;
+  font-variant: small-caps !important;
+  text-transform: lowercase   !important;
+  color: #fff        !important;
+  width: auto        !important;
+}
+#sln-salon-my-account .sln-rate-service {
+  background-color: #F75B17     !important;
+}
+#sln-salon-my-account .rating {
+  width: auto;
+  background-color: #eee;
+  padding: 4px 8px 6px;
+  border-radius: 3px;
+  font-size: 16px;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#sln-salon-my-account .rating img {
+  vertical-align: text-bottom;
+}
+#sln-salon-my-account .rating i {
+  vertical-align: initial;
+  font-size: 11px;
+  color: red;
+}
+@media screen and (max-width: 800px) {
+  #sln-salon-my-account thead {
+    display: none;
+  }
+  #sln-salon-my-account .table tbody tr td {
+    width: 100%;
+    display: block;
+    text-align: left;
+    border: none;
+    padding-left: 8em;
+    position: relative;
+    min-height: 52px;
+  }
+  #sln-salon-my-account .table tbody tr {
+    border: solid 1px #ddd;
+  }
+  #sln-salon-my-account td:nth-child(2),
+  #sln-salon-my-account td:last-child {
+    max-width: initial !important;
+    width: 100% !important;
+  }
+  #sln-salon-my-account td:before {
+    content: attr(data-th) ": ";
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #0073a4;
+    max-width: 8em;
+    display: inline-block;
+    position: absolute;
+    left: 8px;
+  }
+  #sln-salon-my-account .status ~ div {
+    display: inline-block;
+  }
+  #sln-salon-my-account * {
+    margin: 0;
+  }
+  #sln-salon-my-account > div {
+    padding: 0;
+  }
+  #sln-salon-my-account .table-bordered {
+    border: none;
+  }
 }
 .timepicker {
   overflow: hidden;
