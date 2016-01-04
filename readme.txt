@@ -3,7 +3,7 @@ Contributors: wordpresschef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, paypal appointament, appointament calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
 Tested up to: 4.4
-Stable tag: 2.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,7 +168,7 @@ The plugin supports php 5.3 and above version.
  
 = Is it possible to accept online payments? =
 
-Yes. At the moment only PayPal as payment gateway is supported.
+Yes. At the moment you can accept payments from PayPal and Stripe. Furthermore we provide some guidelines for custom payment gateways support.
 
 Do you need a custom payment gateway? Please contact us.
 
@@ -216,22 +216,27 @@ http://plugins.wpchef.it/downloads/salon-booking-wordpress-plugin/
 
 == Screenshots ==
 
-1. screenshot-1.gif salon general settings
 
-2. screenshot-2.gif service’s details
+1. screenshot-1.gif Back-end > Salon Bookings >Settings > General
 
-3. screenshot-3.gif  booking’s details
+2. screenshot-2.gif Back-end > Salon Bookings >Settings > Bookings rules
 
-4. screenshot-4.gif salon’s booking rules
+3. screenshot-3.gif  Back-end > Salon Bookings >Settings > Payments
 
-5. screenshot-5.gif payments settings
+4. screenshot-4.gif Back-end > Salon Bookings >Settings > Google Calendar
 
-6. screenshot-6.gif attendants section
+5. screenshot-5.gif Back-end > Salon Bookings >Bookings 
 
-7. screenshot-7.gif front-end booking process demo
+6. screenshot-6.gif Back-end > Salon Bookings >Assistants
+
+7. screenshot-7.gif Back-end > Salon Bookings >Services
 
 
 == Changelog ==
+
+18.12.2015
+
+* Fixed bug on hour format option
 
 14.12.2015
 
