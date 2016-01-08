@@ -24,10 +24,10 @@ class SLN_Admin_Settings {
 
     public function admin_menu() {
         add_menu_page(
-                __('Salon', 'sln'), __('Salon', 'sln'), 'manage_options', 'salon', array($this, 'settings_page'), SLN_PLUGIN_URL . '/img/admin_icon.png'
+                __('Salon', 'salon-booking-system'), __('Salon', 'salon-booking-system'), 'manage_options', 'salon', array($this, 'settings_page'), SLN_PLUGIN_URL . '/img/admin_icon.png'
         );
         $this->settings_page = add_submenu_page(
-                'salon', __('Salon Settings', 'sln'), __('Settings', 'sln'), apply_filters('salonviews/settings/capability', 'manage_options'), self::PAGE, array($this, 'show')
+                'salon', __('Salon Settings', 'salon-booking-system'), __('Settings', 'salon-booking-system'), apply_filters('salonviews/settings/capability', 'manage_options'), self::PAGE, array($this, 'show')
         );
     }
 
@@ -131,7 +131,7 @@ class SLN_Admin_Settings {
                 $this->settings->clear();
                 SLN_Action_Install::execute(true);
                 $this->showAlert(
-                        'success', __('remember to customize your settings', 'sln'), __('Reset completed with success', 'sln')
+                        'success', __('remember to customize your settings', 'salon-booking-system'), __('Reset completed with success', 'salon-booking-system')
                 );
             }
         }
@@ -149,7 +149,6 @@ class SLN_Admin_Settings {
         'gen_timetable',
         'ajax_enabled',
         'attendant_enabled',
-        'hide_prices',
         'attendant_email',
         'sms_enabled',
         'sms_account',
@@ -172,24 +171,26 @@ class SLN_Admin_Settings {
                 $val = isset($_POST['salon_settings'][$k]) ? $_POST['salon_settings'][$k] : '';
                 $this->settings->set($k, stripcslashes($val));
             }
-            if (isset($_POST['salon_settings']['hide_prices'])) {
-                $this->settings->set('pay_enabled', '');
-            }
             wp_clear_scheduled_hook('sln_sms_reminder');
             if (isset($_POST['salon_settings']['sms_remind']) && $_POST['salon_settings']['sms_remind']) {
                 wp_schedule_event(time(), 'hourly', 'sln_sms_reminder');
             }
             $this->settings->save();
             $this->showAlert(
-                    'success', __('general settings are updated', 'sln'), __('Update completed with success', 'sln')
+                    'success', __('general settings are updated', 'salon-booking-system'), __('Update completed with success', 'salon-booking-system')
             );
             if ($_POST['salon_settings']['sms_test_number'] && $_POST['salon_settings']['sms_test_message']) {
-                SLN_Enum_SmsProvider::getService(
-                        $this->settings->get('sms_provider'), $this->plugin
-                )->send($_POST['salon_settings']['sms_test_number'], $_POST['salon_settings']['sms_test_message']);
-                $this->showAlert(
-                        'success', __('Test sms sent with success', 'sln'), ''
+                try{
+                $this->plugin->sendSms(
+                    $_POST['salon_settings']['sms_test_number'],
+                    $_POST['salon_settings']['sms_test_message']
                 );
+                $this->showAlert(
+                        'success', __('Test sms sent with success', 'salon-booking-system'), ''
+                );
+                }catch(\SLN_Action_Sms_Exception $e){
+                    $this->showAlert('error', $e->getMessage());
+                }
             }
         }
 
@@ -224,7 +225,7 @@ class SLN_Admin_Settings {
             }
             $this->settings->save();
             $this->showAlert(
-                    'success', __('booking settings are updated', 'sln'), __('Update completed with success', 'sln')
+                    'success', __('booking settings are updated', 'salon-booking-system'), __('Update completed with success', 'salon-booking-system')
             );
         }
 
@@ -234,6 +235,7 @@ class SLN_Admin_Settings {
 
         public function processTabPayments() {
             $fields = array(
+        'hide_prices',
         'pay_method',
         'pay_currency',
         'pay_currency_pos',
@@ -243,7 +245,6 @@ class SLN_Admin_Settings {
         'pay_enabled',
         'pay_deposit'
             );
-
             foreach(SLN_Enum_PaymentMethodProvider::toArray() as $k => $v){
                 $fields = array_merge($fields, SLN_Enum_PaymentMethodProvider::getService($k, $this->plugin)->getFields());
             }
@@ -252,9 +253,15 @@ class SLN_Admin_Settings {
                 $data = isset($_POST['salon_settings'][$k]) ? $_POST['salon_settings'][$k] : '';
                 $this->settings->set($k, $data);
             }
+
+            if (isset($_POST['salon_settings']['hide_prices'])) {
+                $this->settings->set('pay_enabled', '');
+            }
+
+
             $this->settings->save();
             $this->showAlert(
-                    'success', __('payments settings are updated', 'sln'), __('Update completed with success', 'sln')
+                    'success', __('payments settings are updated', 'salon-booking-system'), __('Update completed with success', 'salon-booking-system')
             );
         }
 
@@ -268,15 +275,15 @@ class SLN_Admin_Settings {
                 if (empty($_POST[self::PAGE . $current]) || !wp_verify_nonce($_POST[self::PAGE . $current])) {
                     $this->$method();
                 } else {
-                    $this->showAlert('error', __('try again', 'sln'), __('Page verification failed', 'sln'));
+                    $this->showAlert('error', __('try again', 'salon-booking-system'), __('Page verification failed', 'salon-booking-system'));
                 }
             }
             ?>
-        <div id="sln-salon--admin" class="wrap sln-bootstrap">
+        <div id="sln-salon--admin" class="wrap sln-bootstrap sln-salon--settings">
         <?php screen_icon(); ?>
         <div class="row">
-            <h2 class="col-xs-12 col-sm-4"><?php _e('Salon Settings', 'sln'); ?></h2>
-            <div class="sln-admin-nav hidden-xs col-sm-8">
+            <h2 class="col-xs-12 col-sm-12 col-md-4"><?php _e('Salon Settings', 'salon-booking-system'); ?></h2>
+            <div class="sln-admin-nav hidden-xs hidden-sm col-sm-12 col-md-8">
                 <ul class="sln-admin-nav">
                 <li><a href="admin.php?page=salon-calendar" class="sln-btn--icon sln-icon--calendar">Calendar</a></li>
                 <li><a href="edit.php?post_type=sln_booking" class="sln-btn--icon sln-icon--booking">Bookings</a></li>
@@ -294,7 +301,7 @@ class SLN_Admin_Settings {
         $this->showTab($current);
         wp_nonce_field(self::PAGE . $current);
         if ($current != 'homepage') {
-            submit_button(esc_attr__('Update Settings', 'sln'), 'primary');
+            submit_button(esc_attr__('Update Settings', 'salon-booking-system'), 'primary');
         }
         ?>
             </form>
@@ -361,7 +368,7 @@ class SLN_Admin_Settings {
             header("Location: " . admin_url('admin.php?page=salon-settings&tab=gcalendar'));
 
         $this->showAlert(
-                'success', __('Google Calendar settings are updated', 'sln'), __('Update completed with success', 'sln')
+                'success', __('Google Calendar settings are updated', 'salon-booking-system'), __('Update completed with success', 'salon-booking-system')
         );
     }
 
@@ -370,7 +377,8 @@ class SLN_Admin_Settings {
     }
 
     function hidePriceSettings() {
-        return $this->getOpt('hide_prices') == 1 ? array('attrs' => array('disabled' => 'disabled', 'title' => 'Please disable hide prices from general settings to enable online payment.')) : array();
+        $ret = $this->getOpt('hide_prices')  ? array('attrs' => array('disabled' => 'disabled', 'title' => 'Please disable hide prices from general settings to enable online payment.')) : array();
+        return $ret;
     }
 
 }

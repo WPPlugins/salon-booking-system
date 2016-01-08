@@ -115,7 +115,8 @@
   background-color: @color-high;
 }
 .datetimepicker.sln-datetimepicker table tr td.day:not(.disabled),
-.datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active) {
+.datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active),
+.datetimepicker.sln-datetimepicker table tr td span.minute:not(.disabled):not(.active) {
   color: #33CC33;
   //background-color: #D6FDD6;
   &:hover {
@@ -1493,3 +1494,156 @@ img {
 // #sln-salon // END
 // deve stare tutto dentro questo selettore
 }
+
+
+// Bootstrap Modal Dialog // Start
+
+#sln-salon #sln-salon-my-account {
+
+	@media (min-width: 768px) {
+		.modal-dialog {
+			width: 560px;
+		}
+	}
+
+	.modal-dialog {
+		margin: 20% auto;
+	}
+
+	.modal-header {
+		border-bottom: none;
+	}
+
+	.modal-footer {
+		border-top: none;
+	}
+
+	.modal-content {
+		border: none;
+		border-radius: 2px;
+		box-shadow: 0 2px 8px rgba(150, 150, 150, 0.3);
+	}
+
+	#step1 {
+		margin-top: 40px;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	#step2 {
+		padding-top: 100px;
+
+		p {
+			margin: 0;
+		}
+
+		p:first-child {
+			color: #0083C3;
+		}
+
+		p:last-child {
+			margin-top: 20px;
+		}
+	}
+
+	.modal-body {
+	    padding: 0 50px;
+	    height:  400px;
+
+		button {
+
+			display: block;
+		    margin: 0 auto;
+		    border-radius: 0 !important;
+		    padding: 8px 24px !important;
+			font-variant: normal !important;
+			text-transform: initial !important;
+			font-size: 18px;
+
+			&.btn-primary {
+			    background: #0083C3;
+			    margin-top: 50px;
+		    }
+
+			&.btn-default {
+				background: none;
+				color: #0083C3 !important;
+				text-decoration: underline;
+				margin-bottom: 20px;
+			}
+		}
+
+	}
+
+	.modal {
+		background-color: rgba(220, 220, 220, 0.4);
+
+		button.close,
+		button.close:hover {
+		    background:    none;
+		    border:        none;
+		    position: relative;
+		    color:         #fff;
+			opacity:       initial;
+			text-shadow:   none;
+			margin: 10px 20px 0 0;
+
+			&:before {
+				content: "\00d7";
+				border-radius: 50%;
+				background: #555;
+				border: none;
+				width: 20px;
+				height: 20px;
+				position: absolute;
+				top: 0;
+				left: 0;
+				z-index: 0;
+				line-height: 16px;
+				font-size: 20px;
+			}
+		}
+
+
+
+		textarea {
+			width: 100%;
+			resize: none;
+			margin: 20px 0;
+			border: none;
+			background: #D2E5F6;
+			padding: 16px;
+			color: #36AEE8;
+			border-radius: 2px;
+			height: 140px;
+
+				&::-webkit-input-placeholder { color: #36AEE8; }
+				&::-moz-placeholder          { color: #36AEE8; }
+				&:-moz-placeholder           { color: #36AEE8; }
+				&:-ms-input-placeholder      { color: #36AEE8; }
+				&::placeholder               { color: #36AEE8; }
+				&::input-placeholder         { color: #36AEE8; }
+		}
+
+		.rating {
+			display: inline-block !important;
+			background: none;
+
+			i {
+				vertical-align: bottom;
+				font-size:      24px;
+				color:          #0083C3;
+			}
+
+			span {
+				font-size: .9em;
+			}
+		}
+
+	}
+
+}
+
+// Bootstrap Modal Dialog // Start

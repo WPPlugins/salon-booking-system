@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Salon booking system 2.0\n"
-"POT-Creation-Date: 2015-12-14 22:28+0100\n"
-"PO-Revision-Date: 2015-12-14 22:29+0100\n"
+"Project-Id-Version: Salon booking\n"
+"POT-Creation-Date: 2015-12-18 12:10+0100\n"
+"PO-Revision-Date: 2015-12-18 12:11+0100\n"
 "Last-Translator: dimitri <dimitri@studiograssi.eu>\n"
 "Language-Team: Wordpress Chef <contact@wordpresschef.it>\n"
 "Language: en\n"
@@ -11,14 +11,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 1.8.6\n"
 "X-Poedit-KeywordsList: __;gettext;gettext_noop;_e\n"
-"X-Poedit-Basepath: .\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Poedit-Basepath: ..\n"
 "X-Poedit-SearchPath-0: .\n"
-"X-Poedit-SearchPathExcluded-0: js\n"
+"X-Poedit-SearchPathExcluded-0: languages/js\n"
 
-#: salon.php:25
-msgid ""
-"ATTENTION! New text strings has been added up-date your translations files."
+#: salon.php:25 views/payment_method/paypal/settings.php:5
+#: views/payment_method/stripe/settings.php:5
+#: views/payment_method/stripe/settings.php:9
+#: views/settings/tab_gcalendar.php:35 views/settings/tab_general.php:60
+#: views/settings/tab_general.php:86 views/settings/tab_general.php:126
+#: views/settings/tab_general.php:228 views/settings/tab_general.php:252
+msgid "-"
 msgstr ""
 
 #: src/SLN/Action/Ajax/CancelBooking.php:34
@@ -1088,15 +1091,6 @@ msgstr ""
 msgid "Enter your PayPal e-mail address"
 msgstr ""
 
-#: views/payment_method/paypal/settings.php:5
-#: views/payment_method/stripe/settings.php:5
-#: views/payment_method/stripe/settings.php:9
-#: views/settings/tab_gcalendar.php:35 views/settings/tab_general.php:60
-#: views/settings/tab_general.php:86 views/settings/tab_general.php:126
-#: views/settings/tab_general.php:228 views/settings/tab_general.php:252
-msgid "-"
-msgstr ""
-
 #: views/payment_method/paypal/settings.php:8
 msgid "Enable PayPal sandbox"
 msgstr ""
@@ -1171,11 +1165,11 @@ msgstr ""
 
 #: views/settings/tab_booking.php:94
 msgid ""
-"The BASIC one sets a fixed duration for each booking and it does not care "
+"The BASIC one sets a fixed duration for each booking and it doesn't care "
 "about the number and the duration of the booked services. <br />You are able "
-"to set a fixed duration using the Session average duration option.<br /><br /"
-">The ADVANCED mode is more complex and complete as it takes in count the "
-"duration of each services booked for every single reservation. <br />We "
+"to set a fixed duration using the \"Session average duration\" option.<br /"
+"><br />The ADVANCED mode is more complex and complete as it takes in count "
+"the duration of each services booked for every single reservation. <br />We "
 "suggest to use this one."
 msgstr ""
 
@@ -1187,143 +1181,143 @@ msgstr ""
 msgid "How many people you can attend during a single time/session?"
 msgstr ""
 
-#: views/settings/tab_booking.php:117 views/settings/tab_booking.php:142
+#: views/settings/tab_booking.php:118 views/settings/tab_booking.php:145
 msgid ""
 "Set these options carefully because it will affect the number of bookings "
 "you can accept for the same <strong>time/session</strong>."
 msgstr ""
 
-#: views/settings/tab_booking.php:126
+#: views/settings/tab_booking.php:129
 msgid "Session average duration"
 msgstr ""
 
-#: views/settings/tab_booking.php:126
+#: views/settings/tab_booking.php:129
 msgid "Define your time-session average duration"
 msgstr ""
 
-#: views/settings/tab_booking.php:139
+#: views/settings/tab_booking.php:142
 msgid "Minutes per session"
 msgstr ""
 
-#: views/settings/tab_booking.php:154
+#: views/settings/tab_booking.php:157
 msgid "Online bookings timing"
 msgstr ""
 
-#: views/settings/tab_booking.php:156
+#: views/settings/tab_booking.php:159
 msgid ""
 "Booking time range <span>Define the time range in wich customers may book an "
 "appointment</span><"
 msgstr ""
 
-#: views/settings/tab_booking.php:158
+#: views/settings/tab_booking.php:161
 msgid "Range starts"
 msgstr ""
 
-#: views/settings/tab_booking.php:170
+#: views/settings/tab_booking.php:173
 msgid "Minimum"
 msgstr ""
 
-#: views/settings/tab_booking.php:174
+#: views/settings/tab_booking.php:177
 msgid "Range ends"
 msgstr ""
 
-#: views/settings/tab_booking.php:186
+#: views/settings/tab_booking.php:189
 msgid "Maximum"
 msgstr ""
 
-#: views/settings/tab_booking.php:190
+#: views/settings/tab_booking.php:193
 msgid ""
 "If you want for example that your customer can make a reservation up to two "
 "days before the appointment date and from a maximum of one month before the "
 "appointment date use this range options to set your desired rule."
 msgstr ""
 
-#: views/settings/tab_booking.php:196
+#: views/settings/tab_booking.php:199
 msgid "On-line booking available days"
 msgstr ""
 
-#: views/settings/tab_booking.php:200
+#: views/settings/tab_booking.php:203
 msgid ""
 "The following rules, should represent your real timetable. <br />Leave blank "
 "if you want bookings available everydays at every hour"
 msgstr ""
 
-#: views/settings/tab_booking.php:213
+#: views/settings/tab_booking.php:216
 msgid "Add new"
 msgstr ""
 
-#: views/settings/tab_booking.php:226
+#: views/settings/tab_booking.php:229
 msgid "Booking manual confirmation"
 msgstr ""
 
-#: views/settings/tab_booking.php:231
+#: views/settings/tab_booking.php:234
 msgid "Booking confirmation"
 msgstr ""
 
-#: views/settings/tab_booking.php:232
+#: views/settings/tab_booking.php:235
 msgid "Select this option to manually confirm each booking."
 msgstr ""
 
-#: views/settings/tab_booking.php:236
+#: views/settings/tab_booking.php:239
 msgid "Booking page"
 msgstr ""
 
-#: views/settings/tab_booking.php:237
+#: views/settings/tab_booking.php:240
 msgid "Select a page with the booking form."
 msgstr ""
 
-#: views/settings/tab_booking.php:241
+#: views/settings/tab_booking.php:244
 msgid "Thank you page"
 msgstr ""
 
-#: views/settings/tab_booking.php:242
+#: views/settings/tab_booking.php:245
 msgid "Select a page where to redirect your users after booking completition."
 msgstr ""
 
-#: views/settings/tab_booking.php:250
+#: views/settings/tab_booking.php:253
 msgid "User booking cancellation"
 msgstr ""
 
-#: views/settings/tab_booking.php:255
+#: views/settings/tab_booking.php:258
 msgid "Booking cancellation"
 msgstr ""
 
-#: views/settings/tab_booking.php:256
+#: views/settings/tab_booking.php:259
 msgid ""
 "Select this option if you want your users able to cancel a booking from the "
 "front-end."
 msgstr ""
 
-#: views/settings/tab_booking.php:260
+#: views/settings/tab_booking.php:263
 msgid "Time in advance"
 msgstr ""
 
-#: views/settings/tab_booking.php:276
+#: views/settings/tab_booking.php:279
 msgid "How many hours before the appointment the cancellation is still allowed"
 msgstr ""
 
-#: views/settings/tab_booking.php:279
+#: views/settings/tab_booking.php:282
 msgid ""
 "Users once logged in inside the MY ACCOUNT BOOKING page will be able to see "
 "the list of their upcoming reservations and eventually Cancel them. An email "
 "notification will be sent to you and to the customers."
 msgstr ""
 
-#: views/settings/tab_booking.php:285
+#: views/settings/tab_booking.php:288
 msgid ""
 "Pause online booking service <span class=\"block\">If ON the online booking "
 "form will be disabled and your users will see a message.</span>"
 msgstr ""
 
-#: views/settings/tab_booking.php:288
+#: views/settings/tab_booking.php:291
 msgid "Online Booking status"
 msgstr ""
 
-#: views/settings/tab_booking.php:301
+#: views/settings/tab_booking.php:304
 msgid "Message on disabled booking"
 msgstr ""
 
-#: views/settings/tab_booking.php:302
+#: views/settings/tab_booking.php:305
 msgid ""
 "Booking is not available at the moment, please contact us at me@nicovece.com"
 msgstr ""
@@ -1365,25 +1359,26 @@ msgstr ""
 
 #: views/settings/tab_gcalendar.php:42
 msgid ""
-"Follow these instructions to setup your Google Calendar feature <br /><br /"
-">Go to Google Developer Console<br />https://console.developers.google."
-"com<br /><br />Click on Use Google APIs<br /><br />Click on Credentials link "
-"on left sidebar<br /><br />Click on New Credential > OAuth ID<br /><br /"
-">Select Web application and click Create<br /><br />Set a name for your App "
-"( your website name )<br /><br />Paste the URL of your website<br /><br /"
-">Copy the Redirect URI from Salon Booking settings > Google Calendar field "
-"and paste inside the Authorized redirect URIs field and click Create button. "
-"<br /><br />Copy and paste your Client ID inside Salon Booking settings > "
-"Google Calendar > Google Client Secret field and do the same thing with the "
-"Client Secret field. Then click on Update settings button. <br /><br /"
-">Enable Google Calendar and click Update settings - you will be redirected "
-"to a Google authorisation page where you need to click on Allow button. Then "
-"you will be automatically redirected to the Salon Booking > Google Calendar "
-"page. <br /><br />Select which  Google Calendar you want to use to publish "
-"all the new bookings.<br /><br />Use the Synchronise Booking button to "
+"Follow these instructions to set-up your Google Calendar feature <br /><br /"
+">1) Go to Google Developer Console<br />https://console.developers.google."
+"com<br /><br />2 ) Click on Use Google APIs<br /><br />3 ) Click on "
+"Credentials link on left sidebar<br /><br />4 ) click on New Credential > "
+"OAuth ID<br /><br />5 ) Select Web application and click \"Create\"<br /"
+"><br />6 ) Set a name for your App ( your website name )<br /><br />7 ) "
+"Paste the URL of your website<br /><br />8 ) Copy the Redirect URI from "
+"Salon Booking settings > Google Calendar field and paste inside the "
+"Authorized redirect URIs field and click \"Create\". <br /><br />9 ) Copy "
+"and paste your Client ID inside Salon Booking settings > Google Calendar > "
+"Google Client Secret field and do the same thing with the Client Secret "
+"field. Then click on \"Update settings\". <br /><br />10) Enable Google "
+"Calendar and click Update settings - you will be redirected to a Google "
+"authorisation page where you need to click on \"Allow\" button. Then you'll "
+"be automatically redirected to the Salon Booking > Google Calendar page. "
+"<br /><br />11) Select which  Google Calendar you want to use to publish all "
+"the new bookings.<br /><br />Use the \"Synchronise booking\" button to "
 "populate your selected Google Calendar with all current reservations. <br /"
 "><br />In case of need you can reset your Google Calendar from all the "
-"reservations using the Delete all Google Calendar Events button."
+"reservations using the \"Delete all Google Calendar Events\" button."
 msgstr ""
 
 #: views/settings/tab_gcalendar.php:49
@@ -1568,7 +1563,7 @@ msgid "Remember to set the mobile number of your staff members"
 msgstr ""
 
 #: views/settings/tab_general.php:236
-msgid "SMS Test consolle"
+msgid "SMS Test console"
 msgstr ""
 
 #: views/settings/tab_general.php:236
@@ -1585,7 +1580,7 @@ msgstr ""
 
 #: views/settings/tab_general.php:245
 msgid ""
-"Use this consolle just to test your SMS services. Fill the destination "
+"Use this console just to test your SMS services. Fill the destination "
 "number without the counrty code, write a text message and click \"Update "
 "settings\" to send an SMS."
 msgstr ""
@@ -1598,7 +1593,7 @@ msgstr ""
 msgid "Date Format"
 msgstr ""
 
-#: views/settings/tab_general.php:278
+#: views/settings/tab_general.php:277
 msgid "Time Format"
 msgstr ""
 
@@ -2014,8 +2009,14 @@ msgstr ""
 
 #: views/sms/verify.php:14
 msgid ""
-"Hi,\\n this is you verification code on {salon}:\\n {code}\\n Thank you very "
-"much.\\n {salon}\\n {address}\\n {phone}\\n {email}"
+"Hi, \n"
+"this is you verification code on {salon}: \n"
+"{code} \n"
+"Thank you very much. \n"
+"{salon} \n"
+"{address} \n"
+"{phone} \n"
+"{email}"
 msgstr ""
 
 #: views/trial/admin_end.php:2

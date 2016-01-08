@@ -8,7 +8,7 @@ class SLN_Plugin
     const POST_TYPE_BOOKING = 'sln_booking';
     const TAXONOMY_SERVICE_CATEGORY = 'sln_service_category';
     const USER_ROLE_STAFF = 'sln_staff';
-    const TEXT_DOMAIN = 'sln';
+    const TEXT_DOMAIN = 'salon-booking-system';
     const F = 'slnc';
     const F1 = 30;
     const F2 = 20;
@@ -67,6 +67,47 @@ class SLN_Plugin
         add_action('wp_ajax_salon', array($this, 'ajax'));
         add_action('wp_ajax_nopriv_salon', array($this, 'ajax'));
         add_action('wp_ajax_saloncalendar', array($this, 'ajax'));
+
+        add_filter('manage_edit-comments_columns', array($this, 'add_comment_columns') );
+        add_filter('manage_comments_custom_column', array($this, 'comment_column'), 10, 2);
+        add_filter('comment_text',array($this, 'comment_text'),10,3);
+    }
+
+    function comment_text($comment_text, $comment, $args) {
+        $current_screen = get_current_screen();
+        if ((empty($current_screen) || $current_screen->base != 'edit-comments') && $comment->comment_type == 'sln_review') {
+            $post = get_post( $comment->comment_post_ID );
+            if ($post->post_type == 'sln_booking') {
+                $rating = get_post_meta($post->ID, '_sln_booking_rating', true);
+
+                return '<script> jQuery(document).ready(function() { slnMyAccount.createRatings(); }); </script>
+                            <div><input type="hidden" name="sln-rating" value="' . $rating . '"/>
+                            <div class="rating" style="display: none;"></div></div>' . $comment_text;
+            }
+        }
+        return $comment_text;
+    }
+
+    function add_comment_columns( $columns )
+    {
+        $columns['sln_rating_column'] = __('Rating', 'salon-booking-system');
+
+        return $columns;
+    }
+    function comment_column( $column, $comment_ID )
+    {
+        if ('sln_rating_column' == $column) {
+            $comment = get_comment( $comment_ID);
+            if ($comment->comment_type == 'sln_review') {
+                $post = get_post( $comment->comment_post_ID );
+                if ($post->post_type == 'sln_booking') {
+                    $rating = get_post_meta($post->ID, '_sln_booking_rating', true);
+
+                    echo '<input type="hidden" name="sln-rating" value="' . $rating . '">
+                            <div class="rating" style="display: none;"></div><a name="salon-review"></a>';
+                }
+            }
+        }
     }
 
     public function add_admin_caps()
@@ -112,7 +153,7 @@ class SLN_Plugin
             'loading' => SLN_PLUGIN_URL . '/img/preloader.gif',
             'txt_validating' => __('checking availability'),
             'images_folder' => SLN_PLUGIN_URL . '/img', // algolplus
-            'confirm_cancellation_text' => __('Do you really want to cancel?', 'sln'), // algolplus
+            'confirm_cancellation_text' => __('Do you really want to cancel?', 'salon-booking-system'), // algolplus
             )
         );
     }
@@ -363,6 +404,14 @@ class SLN_Plugin
     {
         if (self::DEBUG_ENABLED)
             file_put_contents(SLN_PLUGIN_DIR . '/log.txt', '[' . date('Y-m-d H:i:s') . '] ' . $txt . "\r\n", FILE_APPEND | LOCK_EX);
+    }
+
+    public function sendSms($number, $message){
+        $provider = SLN_Enum_SmsProvider::getService(
+            $this->getSettings()->get('sms_provider'),
+            $this
+        );
+        $provider->send($number, $message);
     }
 }
 

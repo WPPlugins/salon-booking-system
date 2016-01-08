@@ -602,6 +602,26 @@
 .glyphicon-exclamation-sign:before {
   content: "\e101";
 }
+.glyphicon-star:before {
+  content: "\e006";
+}
+.glyphicon-star-empty:before {
+  content: "\e007";
+}
+.glyphicon-warning-sign:before {
+  content: "\e107";
+}
+.glyphicon-flag:before {
+  content: "\e034";
+}
+/* algolplus start */
+.glyphicon-trash:before {
+  content: "\e020";
+}
+.glyphicon-thumbs-up:before {
+  content: "\e125";
+}
+/* algolplus end */
 .datetimepicker.sln-datetimepicker {
   font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
 }
@@ -716,11 +736,13 @@
   background-color: #076b9d;
 }
 .datetimepicker.sln-datetimepicker table tr td.day:not(.disabled),
-.datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active) {
+.datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active),
+.datetimepicker.sln-datetimepicker table tr td span.minute:not(.disabled):not(.active) {
   color: #33CC33;
 }
 .datetimepicker.sln-datetimepicker table tr td.day:not(.disabled):hover,
-.datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active):hover {
+.datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active):hover,
+.datetimepicker.sln-datetimepicker table tr td span.minute:not(.disabled):not(.active):hover {
   color: #fff;
   background-color: #33CC33;
 }
@@ -2267,4 +2289,133 @@
   height: .6em;
   top: calc(50% - .3em);
   left: calc(50% - .075em);
+}
+@media (min-width: 768px) {
+  #sln-salon #sln-salon-my-account .modal-dialog {
+    width: 560px;
+  }
+}
+#sln-salon #sln-salon-my-account .modal-dialog {
+  margin: 20% auto;
+}
+#sln-salon #sln-salon-my-account .modal-header {
+  border-bottom: none;
+}
+#sln-salon #sln-salon-my-account .modal-footer {
+  border-top: none;
+}
+#sln-salon #sln-salon-my-account .modal-content {
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(150, 150, 150, 0.3);
+}
+#sln-salon #sln-salon-my-account #step1 {
+  margin-top: 40px;
+}
+#sln-salon #sln-salon-my-account #step1 p {
+  margin: 0;
+}
+#sln-salon #sln-salon-my-account #step2 {
+  padding-top: 100px;
+}
+#sln-salon #sln-salon-my-account #step2 p {
+  margin: 0;
+}
+#sln-salon #sln-salon-my-account #step2 p:first-child {
+  color: #0083C3;
+}
+#sln-salon #sln-salon-my-account #step2 p:last-child {
+  margin-top: 20px;
+}
+#sln-salon #sln-salon-my-account .modal-body {
+  padding: 0 50px;
+  height: 400px;
+}
+#sln-salon #sln-salon-my-account .modal-body button {
+  display: block;
+  margin: 0 auto;
+  border-radius: 0 !important;
+  padding: 8px 24px !important;
+  font-variant: normal !important;
+  text-transform: initial !important;
+  font-size: 18px;
+}
+#sln-salon #sln-salon-my-account .modal-body button.btn-primary {
+  background: #0083C3;
+  margin-top: 50px;
+}
+#sln-salon #sln-salon-my-account .modal-body button.btn-default {
+  background: none;
+  color: #0083C3 !important;
+  text-decoration: underline;
+  margin-bottom: 20px;
+}
+#sln-salon #sln-salon-my-account .modal {
+  background-color: rgba(220, 220, 220, 0.4);
+}
+#sln-salon #sln-salon-my-account .modal button.close,
+#sln-salon #sln-salon-my-account .modal button.close:hover {
+  background: none;
+  border: none;
+  position: relative;
+  color: #fff;
+  opacity: initial;
+  text-shadow: none;
+  margin: 10px 20px 0 0;
+}
+#sln-salon #sln-salon-my-account .modal button.close:before,
+#sln-salon #sln-salon-my-account .modal button.close:hover:before {
+  content: "\00d7";
+  border-radius: 50%;
+  background: #555;
+  border: none;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  line-height: 16px;
+  font-size: 20px;
+}
+#sln-salon #sln-salon-my-account .modal textarea {
+  width: 100%;
+  resize: none;
+  margin: 20px 0;
+  border: none;
+  background: #D2E5F6;
+  padding: 16px;
+  color: #36AEE8;
+  border-radius: 2px;
+  height: 140px;
+}
+#sln-salon #sln-salon-my-account .modal textarea::-webkit-input-placeholder {
+  color: #36AEE8;
+}
+#sln-salon #sln-salon-my-account .modal textarea::-moz-placeholder {
+  color: #36AEE8;
+}
+#sln-salon #sln-salon-my-account .modal textarea:-moz-placeholder {
+  color: #36AEE8;
+}
+#sln-salon #sln-salon-my-account .modal textarea:-ms-input-placeholder {
+  color: #36AEE8;
+}
+#sln-salon #sln-salon-my-account .modal textarea::placeholder {
+  color: #36AEE8;
+}
+#sln-salon #sln-salon-my-account .modal textarea::input-placeholder {
+  color: #36AEE8;
+}
+#sln-salon #sln-salon-my-account .modal .rating {
+  display: inline-block !important;
+  background: none;
+}
+#sln-salon #sln-salon-my-account .modal .rating i {
+  vertical-align: bottom;
+  font-size: 24px;
+  color: #0083C3;
+}
+#sln-salon #sln-salon-my-account .modal .rating span {
+  font-size: .9em;
 }

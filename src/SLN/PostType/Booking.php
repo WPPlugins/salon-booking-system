@@ -33,25 +33,26 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
         $ret = array(
             'cb' => $columns['cb'],
             'ID' => __('Booking ID'),
-            'booking_date' => __('Booking Date', 'sln'),
-            'booking_status' => __('Status', 'sln'),
-            'myauthor' => __('User name', 'sln'),
-            'booking_attendant' => __('Attendant', 'sln'),
-//            'date' => __('Submitted', 'sln'),
-            'booking_price' => __('Booking Price', 'sln'),
-            'booking_services' => __('Booking Services', 'sln'),
+            'booking_date' => __('Booking Date', 'salon-booking-system'),
+            'booking_status' => __('Status', 'salon-booking-system'),
+            'myauthor' => __('User name', 'salon-booking-system'),
+            'booking_attendant' => __('Attendant', 'salon-booking-system'),
+//            'date' => __('Submitted', 'salon-booking-system'),
+            'booking_price' => __('Booking Price', 'salon-booking-system'),
+            'booking_services' => __('Booking Services', 'salon-booking-system'),
+            'booking_review' => __('Booking Review', 'salon-booking-system'),
         );
         return $ret;
     }
 
     public function manage_column($column, $post_id)
     {
+        $obj = $this->getPlugin()->createBooking($post_id);
         switch ($column) {
             case 'ID' :
                 echo edit_post_link($post_id, '<p>', '</p>', $post_id);
                 break;
             case 'myauthor':
-                $obj = new SLN_Wrapper_Booking($post_id);
                 echo edit_post_link($obj->getDisplayName(), null, null, $post_id);
                 break;
             case 'booking_status' :
@@ -69,19 +70,30 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
                     echo '(deposit ' . $this->getPlugin()->format()->money($deposit) . ')';
                 break;
             case 'booking_services' :
-                $services = get_post_meta($post_id, '_sln_booking_services', true);
                 $name_services = array();
-                foreach ($services as $service) {
-                    $helper = new SLN_Wrapper_Service($service);
+                foreach ($obj->getServices() as $helper) {
                     $name_services[] = $helper->getName();
                 }
                 echo implode(', ', $name_services);
                 break;
             case 'booking_attendant' :
-                if ($attendant = $this->getPlugin()->createBooking($post_id)->getAttendant())
+                if ($attendant = $obj->getAttendant())
                     echo $attendant->getName();
                 else
                     echo "-";
+                break;
+            case 'booking_review' :
+                $comments = get_comments("post_id=$post_id&type=sln_review");
+                $comment = isset($comments[0]) ? $comments[0] : null;
+
+                echo '<input type="hidden" name="sln-rating" value="' . $obj->getRating() . '">
+                        <div class="rating" style="display: none;"></div>';
+
+                if (!empty($comment)) {
+                    echo '<a href="' . esc_url(add_query_arg(array('p' => $post_id), admin_url('edit-comments.php'))) . '#salon-review"
+                            class="overflow-dots">' . $comment->comment_content . '</a>';
+                }
+
                 break;
         }
     }
@@ -89,7 +101,7 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
     public function enter_title_here($title, $post)
     {
         if ($this->getPostType() === $post->post_type) {
-            $title = __('Enter booking name', 'sln');
+            $title = __('Enter booking name', 'salon-booking-system');
         }
 
         return $title;
@@ -102,28 +114,28 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
         $messages[$this->getPostType()] = array(
             0 => '', // Unused. Messages start at index 1.
             1 => sprintf(
-                    __('Booking updated.', 'sln')
+                    __('Booking updated.', 'salon-booking-system')
             ),
             2 => '',
             3 => '',
-            4 => __('Booking updated.', 'sln'),
+            4 => __('Booking updated.', 'salon-booking-system'),
             5 => isset($_GET['revision']) ? sprintf(
-                            __('Booking restored to revision from %s', 'sln'), wp_post_revision_title((int) $_GET['revision'], false)
+                            __('Booking restored to revision from %s', 'salon-booking-system'), wp_post_revision_title((int) $_GET['revision'], false)
                     ) : false,
             6 => sprintf(
-                    __('Booking published.', 'sln')
+                    __('Booking published.', 'salon-booking-system')
             ),
-            7 => __('Booking saved.', 'sln'),
+            7 => __('Booking saved.', 'salon-booking-system'),
             8 => sprintf(
-                    __('Booking submitted.', 'sln')
+                    __('Booking submitted.', 'salon-booking-system')
             ),
             9 => sprintf(
                     __(
-                            'Booking scheduled for: <strong>%1$s</strong>.', 'sln'
-                    ), date_i18n(__('M j, Y @ G:i', 'sln'), strtotime($post->post_date))
+                            'Booking scheduled for: <strong>%1$s</strong>.', 'salon-booking-system'
+                    ), date_i18n(__('M j, Y @ G:i', 'salon-booking-system'), strtotime($post->post_date))
             ),
             10 => sprintf(
-                    __('Booking draft updated.', 'sln')
+                    __('Booking draft updated.', 'salon-booking-system')
             ),
         );
 
@@ -134,7 +146,7 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
     protected function getPostTypeArgs()
     {
         return array(
-            'description' => __('This is where bookings are stored.', 'sln'),
+            'description' => __('This is where bookings are stored.', 'salon-booking-system'),
             'public' => true,
             'show_ui' => true,
             'map_meta_cap' => true,
@@ -152,20 +164,20 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
                 'revisions',
             ),
             'labels' => array(
-                'name' => __('Bookings', 'sln'),
-                'singular_name' => __('Booking', 'sln'),
-                'menu_name' => __('Salon', 'sln'),
-                'name_admin_bar' => __('Salon Booking', 'sln'),
-                'all_items' => __('Bookings', 'sln'),
-                'add_new' => __('Add Booking', 'sln'),
-                'add_new_item' => __('Add New Booking', 'sln'),
-                'edit_item' => __('Edit Booking', 'sln'),
-                'new_item' => __('New Booking', 'sln'),
-                'view_item' => __('View Booking', 'sln'),
-                'search_items' => __('Search Bookings', 'sln'),
-                'not_found' => __('No bookings found', 'sln'),
-                'not_found_in_trash' => __('No bookings found in trash', 'sln'),
-                'archive_title' => __('Booking Archive', 'sln'),
+                'name' => __('Bookings', 'salon-booking-system'),
+                'singular_name' => __('Booking', 'salon-booking-system'),
+                'menu_name' => __('Salon', 'salon-booking-system'),
+                'name_admin_bar' => __('Salon Booking', 'salon-booking-system'),
+                'all_items' => __('Bookings', 'salon-booking-system'),
+                'add_new' => __('Add Booking', 'salon-booking-system'),
+                'add_new_item' => __('Add New Booking', 'salon-booking-system'),
+                'edit_item' => __('Edit Booking', 'salon-booking-system'),
+                'new_item' => __('New Booking', 'salon-booking-system'),
+                'view_item' => __('View Booking', 'salon-booking-system'),
+                'search_items' => __('Search Bookings', 'salon-booking-system'),
+                'not_found' => __('No bookings found', 'salon-booking-system'),
+                'not_found_in_trash' => __('No bookings found in trash', 'salon-booking-system'),
+                'archive_title' => __('Booking Archive', 'salon-booking-system'),
             )
         );
     }
@@ -196,6 +208,7 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
             $booking = $p->createBooking($post);
             if ($new_status == SLN_Enum_BookingStatus::CONFIRMED && $old_status != $new_status) {
                 $p->sendMail('mail/status_confirmed', compact('booking'));
+                $this->sendSmsBooking($booking);
             } elseif ($new_status == SLN_Enum_BookingStatus::CANCELED && $old_status != $new_status) {
                 $p->sendMail('mail/status_canceled', compact('booking'));
             } elseif ($new_status == SLN_Enum_BookingStatus::PENDING_PAYMENT && $old_status != $new_status) {
@@ -206,25 +219,28 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
             ) {
                 $p->sendMail('mail/summary', compact('booking'));
                 $p->sendMail('mail/summary_admin', compact('booking'));
-                if($p->getSettings()->get('sms_new')) {
-                    $phone = $p->getSettings()->get('sms_new_number');
-                    SLN_Enum_SmsProvider::getService(
-                        $p->getSettings()->get('sms_provider'),
-                        $this->getPlugin()
-                    )->send($phone, $p->loadView('sms/summary', compact('booking')));
-                }
-                if($p->getSettings()->get('sms_new_attendant') && $booking->getAttendant()){
-                    $phone = $booking->getAttendant()->getPhone();
-                    if($phone){
-                        SLN_Enum_SmsProvider::getService(
-                            $p->getSettings()->get('sms_provider'),
-                            $this->getPlugin()
-                        )->send($phone, $p->loadView('sms/summary', compact('booking')));
-                    }
-                }
+                $this->sendSmsBooking($booking);
             }
             
             //$ret = $GLOBALS['sln_googlescope']->create_event_from_booking($booking);
+        }
+    }
+
+    public function sendSmsBooking($booking){
+        $p = $this->getPlugin();
+        if($p->getSettings()->get('sms_new')) {
+            $phone = $p->getSettings()->get('sms_new_number');
+            if($phone)
+                $this->getPlugin()->sendSms($phone, $p->loadView('sms/summary', compact('booking')));
+            $phone = $booking->getPhone();
+            if($phone)
+                $this->getPlugin()->sendSms($phone, $p->loadView('sms/summary', compact('booking')));
+        }
+        if($p->getSettings()->get('sms_new_attendant') && $booking->getAttendant()){
+            $phone = $booking->getAttendant()->getPhone();
+            if($phone){
+                $this->getPlugin()->sendSms($phone, $p->loadView('sms/summary', compact('booking')));
+            }
         }
     }
 
@@ -235,8 +251,8 @@ class SLN_PostType_Booking extends SLN_PostType_Abstract
             ?>
             <script type="text/javascript">
                 jQuery(document).ready(function ($) {
-                    $('#save-post').attr('value', '<?php echo __('Save Booking', 'sln') ?>');
-                    $('#submitdiv h3 span').text('<?php echo __('Booking', 'sln') ?>');
+                    $('#save-post').attr('value', '<?php echo __('Save Booking', 'salon-booking-system') ?>');
+                    $('#submitdiv h3 span').text('<?php echo __('Booking', 'salon-booking-system') ?>');
             <?php
             foreach (SLN_Enum_BookingStatus::toArray() as $k => $v) {
                 $complete = '';
