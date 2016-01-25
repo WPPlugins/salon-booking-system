@@ -645,7 +645,7 @@
   text-align: center;
   line-height: 40px;
   text-decoration: none;
-  color: #fff;
+  color: #ffffff;
   cursor: pointer;
   font-style: normal;
   margin: 20px 0 10px 0;
@@ -743,7 +743,7 @@
 .datetimepicker.sln-datetimepicker table tr td.day:not(.disabled):hover,
 .datetimepicker.sln-datetimepicker table tr td span.hour:not(.disabled):not(.active):hover,
 .datetimepicker.sln-datetimepicker table tr td span.minute:not(.disabled):not(.active):hover {
-  color: #fff;
+  color: #ffffff;
   background-color: #33CC33;
 }
 .datetimepicker.sln-datetimepicker table tr td span.hour.red:not(.disabled):not(.active),
@@ -765,7 +765,7 @@
   .datetimepicker.sln-datetimepicker table tr td span.minute {
     background: #eee;
     font-size: 1.4em;
-    border: 2px solid #fff;
+    border: 2px solid #ffffff;
     text-align: center;
     padding: 0;
   }
@@ -776,7 +776,7 @@
   .datetimepicker.sln-datetimepicker table tr td span.minute {
     background: #eee;
     font-size: 1.4em;
-    border: 2px solid #fff;
+    border: 2px solid #ffffff;
     text-align: center;
     padding: 0;
   }
@@ -813,9 +813,13 @@
     margin: 0;
   }
 }
+.sln_datepicker #sln_date.form-control[readonly],
+.sln_timepicker #sln_time.form-control[readonly] {
+  cursor: pointer;
+}
 #sln-salon {
   background: #f8f8f8;
-  border: 1px solid #ddd;
+  border: 1px solid #dddddd;
   padding: 0;
   font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
 }
@@ -825,7 +829,7 @@
   font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
 }
 #sln-salon > div {
-  border: 1px solid #fff;
+  border: 1px solid #ffffff;
   padding: 1.6em 2em;
 }
 @media only screen and (max-width: 767px) {
@@ -1014,7 +1018,7 @@
 }
 #sln-salon .tec-link:hover {
   background-color: #d51e26;
-  color: #fff;
+  color: #ffffff;
 }
 #sln-salon .form-actions {
   margin-top: 2em;
@@ -1086,7 +1090,7 @@
   background: #428bca;
   background-image: none;
   font-size: 1em;
-  color: #fff;
+  color: #ffffff;
   font-weight: bold;
   font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
   text-shadow: none;
@@ -1189,7 +1193,7 @@
   padding: 5px;
 }
 #sln-salon #salon-step-summary div.summ-row li:last-child {
-  border-top: 1px solid #fff;
+  border-top: 1px solid #ffffff;
   margin-top: 10px;
   padding-top: 10px;
 }
@@ -1288,6 +1292,9 @@
   overflow: hidden;
   white-space: nowrap;
 }
+#sln-salon-my-account {
+  padding: 1.6em 10px !important;
+}
 #sln-salon-my-account .btn:hover {
   -webkit-box-shadow: none;
   -moz-box-shadow: none;
@@ -1300,26 +1307,31 @@
   font-size: 13px !important;
 }
 #sln-salon-my-account .table-bordered {
-  border-width: 2px;
+  border-width: 1px;
+  border: none;
+  border-top: 1px solid #dddddd;
 }
 #sln-salon-my-account .table-striped > tbody > tr:nth-of-type(even) {
-  background-color: #ffffff;
+  background-color: #eeeeee;
 }
 #sln-salon-my-account .table thead tr {
-  border-bottom: 3px solid #0073a4;
-  color: #0073a4;
+  border-bottom: 2px solid #076b9d;
+  color: #076b9d;
+}
+#sln-salon-my-account .table {
+  margin-bottom: 4em;
 }
 #sln-salon-my-account .table thead tr th {
   text-align: center;
   text-transform: uppercase;
-  background-color: #fff;
+  background-color: #ffffff;
 }
 #sln-salon-my-account .table tbody tr td {
-  color: #555;
+  color: #555555;
   text-align: center;
 }
 #sln-salon-my-account .table tbody tr td strong {
-  color: #555;
+  color: #555555;
 }
 #sln-salon-my-account .table tbody tr td:nth-child(2),
 #sln-salon-my-account .table tbody tr td:nth-child(3) {
@@ -1327,15 +1339,14 @@
 }
 #sln-salon-my-account .table thead tr th {
   padding: 8px;
+  font-size: .7em;
+  border-bottom: 1px solid transparent;
 }
 #sln-salon-my-account .table tbody tr td {
   padding: 16px 8px;
 }
 #sln-salon-my-account .table tbody tr td:nth-child(2) {
   max-width: 100px;
-}
-#sln-salon-my-account .table tbody tr td:last-child {
-  width: 170px;
 }
 #sln-salon-my-account .table tbody tr td:nth-child(2),
 #sln-salon-my-account .table tbody tr td:last-child {
@@ -1346,15 +1357,14 @@
   margin: 20px 0px;
 }
 #sln-salon-my-account .status {
-  margin-bottom: 20px;
   display: inline-block;
 }
 #sln-salon-my-account .success {
-  color: #9AC91C;
+  color: #5bc24c;
 }
 #sln-salon-my-account .warning,
 #sln-salon-my-account .info {
-  color: #ff5a00;
+  color: #f5b025;
 }
 #sln-salon-my-account .danger {
   color: red;
@@ -1394,15 +1404,18 @@
   padding: 4px 8px 6px !important;
   font-variant: small-caps !important;
   text-transform: lowercase   !important;
-  color: #fff        !important;
+  color: #ffffff !important;
   width: auto        !important;
 }
 #sln-salon-my-account .sln-rate-service {
-  background-color: #F75B17     !important;
+  background-color: #f5b025 !important;
+}
+#sln-salon-my-account .btn {
+  margin-top: 1em;
 }
 #sln-salon-my-account .rating {
   width: auto;
-  background-color: #eee;
+  background-color: #eeeeee;
   padding: 4px 8px 6px;
   border-radius: 3px;
   font-size: 16px;
@@ -1419,48 +1432,80 @@
   font-size: 11px;
   color: red;
 }
-@media screen and (max-width: 800px) {
-  #sln-salon-my-account thead {
+#sln-salon-my-account .sln-my-account-message {
+  display: block;
+  border: solid 1px #dddddd;
+  min-height: 52px;
+  line-height: 52px;
+  padding: 0 1em;
+  margin: 1em 0 0 0;
+  text-transform: uppercase;
+  font-size: .7em;
+  color: #076b9d;
+}
+#sln-salon-my-account.mobile-version .sln-my-account-message {
+  margin: 1em 0 0 0;
+}
+#sln-salon-my-account.mobile-version > div:first-child {
+  margin-bottom: 2em;
+}
+#sln-salon-my-account.mobile-version thead {
+  display: none;
+}
+#sln-salon-my-account.mobile-version .table-striped > tbody > tr:nth-of-type(even) {
+  background-color: #ffffff;
+}
+#sln-salon-my-account.mobile-version .table tr {
+  display: block;
+  margin: 1em 0 2em 0;
+}
+#sln-salon-my-account.mobile-version .table tbody tr td {
+  width: 100%;
+  display: block;
+  text-align: left;
+  border: none;
+  padding-right: 10px;
+  padding-left: 10em;
+  position: relative;
+  min-height: 52px;
+  border-bottom: solid 1px #dddddd;
+}
+#sln-salon-my-account.mobile-version .table tbody tr td:last-child {
+  border-bottom: none;
+}
+#sln-salon-my-account.mobile-version .table tbody tr {
+  border: solid 1px #dddddd;
+}
+#sln-salon-my-account.mobile-version td:nth-child(2),
+#sln-salon-my-account.mobile-version td:last-child {
+  max-width: initial !important;
+  width: 100% !important;
+}
+#sln-salon-my-account.mobile-version td:before {
+  content: attr(data-th) ": ";
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #0073a4;
+  max-width: 10em;
+  display: inline-block;
+  position: absolute;
+  left: 1em;
+}
+#sln-salon-my-account.mobile-version .status {
+  margin-right: 80% !important;
+}
+#sln-salon-my-account.mobile-version .status ~ div {
+  display: inline-block;
+}
+#sln-salon-my-account.mobile-version div {
+  padding: 0;
+}
+#sln-salon-my-account.mobile-version .table-bordered {
+  border: none;
+}
+@media screen and (max-width: 767px) {
+  #sln-salon-my-account h1 .icocal {
     display: none;
-  }
-  #sln-salon-my-account .table tbody tr td {
-    width: 100%;
-    display: block;
-    text-align: left;
-    border: none;
-    padding-left: 8em;
-    position: relative;
-    min-height: 52px;
-  }
-  #sln-salon-my-account .table tbody tr {
-    border: solid 1px #ddd;
-  }
-  #sln-salon-my-account td:nth-child(2),
-  #sln-salon-my-account td:last-child {
-    max-width: initial !important;
-    width: 100% !important;
-  }
-  #sln-salon-my-account td:before {
-    content: attr(data-th) ": ";
-    font-weight: bold;
-    text-transform: uppercase;
-    color: #0073a4;
-    max-width: 8em;
-    display: inline-block;
-    position: absolute;
-    left: 8px;
-  }
-  #sln-salon-my-account .status ~ div {
-    display: inline-block;
-  }
-  #sln-salon-my-account * {
-    margin: 0;
-  }
-  #sln-salon-my-account > div {
-    padding: 0;
-  }
-  #sln-salon-my-account .table-bordered {
-    border: none;
   }
 }
 .timepicker {
@@ -1487,12 +1532,12 @@
   color: #7e7e7e;
 }
 .btn-dark-grey {
-  background-color: #555;
-  color: #fff;
+  background-color: #555555;
+  color: #ffffff;
 }
 .btn-red {
   background-color: #d51e26;
-  color: #fff;
+  color: #ffffff;
 }
 #sln-salon {
   max-width: 900px;
@@ -1551,7 +1596,7 @@
 #sln-salon .sln_timepicker .form-control {
   width: 100%;
   padding: 0.8em;
-  background-color: #fff;
+  background-color: #ffffff;
   border: none;
   font-family: Helvetica Neue, Arial, Helvetica, sans-serif;
   color: #076b9d;
@@ -1637,7 +1682,7 @@
   content: "\e086";
   position: absolute;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: #ffffff;
   text-align: center;
 }
 @media only screen and (max-width: 767px) {
@@ -1661,7 +1706,7 @@
 }
 #sln-salon .ext-messages-dang:after {
   content: "\e090";
-  color: #fff;
+  color: #ffffff;
   background-color: #d51e26;
   font-size: 1.4rem;
   padding: .3rem;
@@ -1697,7 +1742,7 @@
   content: "\e086";
   position: absolute;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: #ffffff;
   text-align: center;
 }
 @media only screen and (max-width: 767px) {
@@ -1724,7 +1769,7 @@
 }
 #sln-salon .alert.alert-danger:after {
   content: "\e090";
-  color: #fff;
+  color: #ffffff;
   background-color: #d51e26;
   font-size: 1.4rem;
   padding: .3rem;
@@ -1753,7 +1798,7 @@
   content: "\e086";
   position: absolute;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: #ffffff;
   text-align: center;
 }
 @media only screen and (max-width: 767px) {
@@ -1794,7 +1839,7 @@
   content: "\e086";
   position: absolute;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: #ffffff;
   text-align: center;
 }
 @media only screen and (max-width: 767px) {
@@ -1818,7 +1863,7 @@
 }
 #sln-salon #sln-notifications .alert:after {
   content: "\e090";
-  color: #fff;
+  color: #ffffff;
   background-color: #d51e26;
   font-size: 1.4rem;
   padding: .3rem;
@@ -1866,18 +1911,18 @@
 #sln-salon .btn.btn-default .glyphicon {
   top: 1.2em;
   left: .5em;
-  color: #fff;
+  color: #ffffff;
 }
 #sln-salon .btn.btn-default:hover {
-  background-color: #555;
-  color: #fff;
+  background-color: #555555;
+  color: #ffffff;
 }
 #sln-salon .btn.btn-default:hover .glyphicon {
   opacity: 1;
 }
 #sln-salon .btn.btn-confirm {
   background-color: #d51e26;
-  color: #fff;
+  color: #ffffff;
 }
 #sln-salon .btn.btn-confirm .glyphicon {
   right: 1em;
@@ -2219,7 +2264,7 @@
 }
 #sln-salon .panel.panel-salon .panel-heading a:hover .icon.icon-plus:before,
 #sln-salon .panel.panel-salon .panel-heading a:hover .icon.icon-plus:after {
-  background-color: #fff;
+  background-color: #ffffff;
 }
 #sln-salon .panel.panel-salon .panel-heading a:hover .icon.icon-plus:before {
   -webkit-transform: rotate(-45deg);
@@ -2231,8 +2276,8 @@
   height: .5em;
   border-radius: 0;
   background-color: transparent !important;
-  border-left: .16em solid #fff;
-  border-bottom: .16em solid #fff;
+  border-left: 0.16em solid #ffffff;
+  border-bottom: 0.16em solid #ffffff;
   top: calc(50% - .35em);
   left: calc(50% - .27em);
 }
@@ -2358,7 +2403,7 @@
   background: none;
   border: none;
   position: relative;
-  color: #fff;
+  color: #ffffff;
   opacity: initial;
   text-shadow: none;
   margin: 10px 20px 0 0;
@@ -2367,7 +2412,7 @@
 #sln-salon #sln-salon-my-account .modal button.close:hover:before {
   content: "\00d7";
   border-radius: 50%;
-  background: #555;
+  background: #555555;
   border: none;
   width: 20px;
   height: 20px;

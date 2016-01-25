@@ -36,10 +36,11 @@ class SLN_Helper_Availability
         $count    = SLN_Func::countDaysBetweenDatetimes($from, $interval->getToDate());
         $ret      = array();
         $avItems  = $this->getItems();
+        $hItems  = $this->getHolidaysItems();
         while ($count > 0) {
             $date = $from->format('Y-m-d');
             $count--;
-            if ($avItems->isValidDate($date) && $this->isValidDate($from)) {
+            if ($avItems->isValidDate($date) && $hItems->isValidDate($date) && $this->isValidDate($from)) {
                 $ret[] = $date;
             }
             $from->modify('+1 days');
@@ -50,7 +51,6 @@ class SLN_Helper_Availability
 
     public function getTimes($date)
     {
-
 
         $ret     = array();
         $avItems = $this->getItems();
@@ -83,6 +83,7 @@ class SLN_Helper_Availability
     {
         if (empty($this->date) || $this->date->format('Ymd') != $date->format('Ymd')) {
             $obj = SLN_Enum_AvailabilityModeProvider::getService($this->settings->getAvailabilityMode(), $date);
+            SLN_Plugin::addLog(__CLASS__.sprintf(' - started %s', get_class($obj)));
             $this->dayBookings = $obj;
         }
 
@@ -108,23 +109,63 @@ class SLN_Helper_Availability
     {
         return $this->getDayBookings()->countBookingsByHour($hour, $minutes);
     }
-    public function validateAttendant(SLN_Wrapper_Attendant $attendant)
+
+    public function validateAttendant(SLN_Wrapper_Attendant $attendant, $duration = null)
     {
-        if ($attendant->isNotAvailableOnDate($this->date)) {
-            return array(
-                __('This assistant is not available  ', 'salon-booking-system') . $attendant->getNotAvailableString()
-            );
+
+        SLN_Plugin::addLog(__CLASS__.sprintf(' - validate attendant %s by date(%s) and duration(%s)',$attendant,$this->date->format('Ymd H:i'), $duration));
+        if($duration){
+            $startDate = clone $this->date;
+            $endDate = clone $startDate;
+            $endDate->modify(sprintf('+%s minutes', SLN_Func::getMinutesFromDuration($duration)));
+            $times = $this->filterTimes(SLN_Func::getMinutesIntervals(), $startDate, $endDate);
+            foreach($times as $time){
+                SLN_Plugin::addLog(__CLASS__.sprintf(' checking time %s', $time->format('Ymd H:i')));
+                if ($attendant->isNotAvailableOnDate($time)) {
+                    SLN_Plugin::addLog(__CLASS__.sprintf(' - attendant %s by date(%s) not available',$attendant,$time->format('Ymd H:i')));
+                    $this->date = $startDate;
+                    return array(
+                        __('This assistant is not available  ', 'salon-booking-system') . $attendant->getNotAvailableString()
+                    );
+                } 
+                $ids = $this->getDayBookings()->countAttendantsByHour($time->format('H'), $time->format('i'));
+                if (isset($ids[$attendant->getId()])) {
+                    SLN_Plugin::addLog(__CLASS__.sprintf(' - attendant %s by date(%s) busy',$attendant,$time->format('Ymd H:i')));
+                    $this->date = $startDate;
+                    return array(
+                        __('This assistant is unavailable during this period', 'salon-booking-system') . $attendant->getNotAvailableString()
+                    );
+                } 
+            }
+        }else{
+            if ($attendant->isNotAvailableOnDate($this->date)) {
+                $this->date = $startDate;
+                return array(
+                    __('This assistant is not available  ', 'salon-booking-system') . $attendant->getNotAvailableString()
+                );
+            }
+            $ids = $this->getDayBookings()->countAttendantsByHour();
+            if (isset($ids[$attendant->getId()])) {
+                $this->date = $startDate;
+                return array(
+                    __('This assistant is unavailable during this period', 'salon-booking-system') . $attendant->getNotAvailableString()
+                );
+            }
         }
-        $ids = $this->getDayBookings()->countAttendantsByHour();
-        if (
-            isset($ids[$attendant->getId()])
-        ) {
-            return array(
-                __('This assistant is unavailable during this period', 'salon-booking-system') . $attendant->getNotAvailableString()
-            );
-        }
+        $this->date = $startDate;
     }
 
+    private function filterTimes($times, $startDate, $endDate){
+        $ret = array();
+        foreach($times as $t){
+            $t = new SLN_DateTime($startDate->format('Y-m-d').' '.$t);
+            if($t->format('YmdHi') >= $startDate->format('YmdHi') && $t->format('YmdHi') < $endDate->format('YmdHi')){
+               SLN_Plugin::addLog(__CLASS__.'->'.__METHOD__.' '.$t->format('YmdHi'));
+               $ret[] = $t;
+            }
+        }
+        return $ret;
+    }
 
 
     public function validateService(SLN_Wrapper_Service $service)
@@ -156,6 +197,18 @@ class SLN_Helper_Availability
         }
 
         return $this->items;
+    }
+
+    /**
+     * @return SLN_Helper_HolidayItems
+     */
+    public function getHolidaysItems()
+    {
+        if (!isset($this->holidayItems)) {
+            $this->holidayItems = new SLN_Helper_HolidayItems($this->settings->get('holidays'));
+        }
+
+        return $this->holidayItems;
     }
 
     public function isValidDate($date)

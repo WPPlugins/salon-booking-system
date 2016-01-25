@@ -25,7 +25,7 @@
     text-align: center;
     line-height: 40px;
     text-decoration: none;
-    color: #fff;
+    color: @color-white;
     cursor: pointer;
     font-style: normal;
     margin: 20px 0 10px 0;
@@ -120,7 +120,7 @@
   color: #33CC33;
   //background-color: #D6FDD6;
   &:hover {
-    color: #fff;
+    color: @color-white;
     background-color: #33CC33;
   }
 }
@@ -146,14 +146,14 @@
     @media @phone {
       background: #eee;
       font-size: 1.4em;
-      border: 2px solid #fff;
+      border: 2px solid @color-white;
       text-align: center;
       padding: 0;
     }
     @media @tablet-max-port {
       background: #eee;
       font-size: 1.4em;
-      border: 2px solid #fff;
+      border: 2px solid @color-white;
       text-align: center;
       padding: 0;
     }
@@ -187,16 +187,20 @@
     }
 }
 
+
+.sln_datepicker #sln_date.form-control[readonly],
+.sln_timepicker #sln_time.form-control[readonly] {cursor: pointer;}
+
 #sln-salon {
   background: @color-bg;
-  border: 1px solid #ddd;
+  border: 1px solid @bg-contrast-high;
   padding: 0;
   font-family: @font-family;
   p li, a div, input {
     font-family: @font-family;
   }
   > div {
-    border: 1px solid #fff;
+    border: 1px solid @color-white;
     padding: 1.6em 2em;
     @media @phone {
       padding: 1em .8em;
@@ -367,7 +371,7 @@
     background-color: #eee;
     &:hover {
       background-color: @ca-red;
-      color: #fff;
+      color: @color-white;
     }
   }
   .form-actions {
@@ -433,7 +437,7 @@
       background: @ca-blue;
       background-image: none;
       font-size: 1em;
-      color: #fff;
+      color: @color-white;
       font-weight: bold;
       font-family: @font-family;
       text-shadow: none;
@@ -530,7 +534,7 @@
         clear: both;
         padding: 5px;
         &:last-child {
-          border-top: 1px solid #fff;
+          border-top: 1px solid @color-white;
           margin-top: 10px;
           padding-top: 10px;
         }
@@ -621,6 +625,7 @@
     white-space: nowrap;
   }
   #sln-salon-my-account {
+    padding: 1.6em 10px !important;
     .btn:hover {
       -webkit-box-shadow: none;
       -moz-box-shadow: none;
@@ -628,37 +633,40 @@
     }
 
     .btn.btn-confirm:hover {
-      background-color: #d51e26;
+      background-color: @ca-red;
     }
 
     td {
       font-size: 13px !important;
     }
-
     .table-bordered {
-      border-width: 2px;
+      border-width: 1px;
+      border: none;
+      border-top: 1px solid @bg-contrast-high;
     }
-
     .table-striped > tbody > tr:nth-of-type(even) {
-      background-color: rgba(255, 255, 255, 1);
+      background-color: @bg-high;
     }
     .table thead tr {
-      border-bottom: 3px solid #0073a4;
-      color: #0073a4;
+      border-bottom: 2px solid @color-high;
+      color: @color-high;
+    }
+    .table {
+      margin-bottom: 4em;
     }
     .table thead tr th {
       text-align: center;
       text-transform: uppercase;
-      background-color: #fff;
+      background-color: @color-white;
     }
 
     .table tbody tr td {
-      color: #555;
+      color: @text-medium;
       text-align: center;
     }
 
     .table tbody tr td strong {
-      color: #555;
+      color: @text-medium;
     }
 
     .table tbody tr td:nth-child(2),
@@ -668,6 +676,8 @@
 
     .table thead tr th {
       padding: 8px;
+      font-size: .7em;
+      border-bottom: 1px solid transparent;
     }
     .table tbody tr td {
       padding: 16px 8px;
@@ -678,7 +688,7 @@
     }
 
     .table tbody tr td:last-child {
-      width: 170px;
+      //width: 170px;
     }
 
     .table tbody tr td:nth-child(2),
@@ -691,17 +701,16 @@
     }
 
     .status {
-      margin-bottom: 20px;
       display: inline-block;
     }
 
     .success {
-      color: #9AC91C;
+      color: @cl_ok;
     }
 
     .warning,
     .info {
-      color: #ff5a00;
+      color: @cl_warning;
     }
     .danger {
       color: red;
@@ -746,17 +755,20 @@
       padding:          4px 8px 6px !important;
       font-variant:     small-caps  !important;
       text-transform:   lowercase   !important;
-      color:            #fff        !important;
+      color:            @color-white        !important;
       width:            auto        !important;
     }
 
     .sln-rate-service {
-      background-color: #F75B17     !important;
+      background-color: @cl_warning     !important;
+    }
+    .btn {
+      margin-top: 1em;
     }
 
     .rating {
       width:            auto;
-      background-color: #eee;
+      background-color: @bg-high;
       padding:          4px 8px 6px;
       border-radius:    3px;
       font-size:        16px;
@@ -775,59 +787,78 @@
       font-size: 11px;
       color: red;
     }
-
-    @media screen and (max-width: 800px) {
+    .sln-my-account-message {
+      display: block;
+      border: solid 1px @bg-contrast-high;
+      min-height: 52px;
+      line-height: 52px;
+      padding: 0 1em;
+      margin: 1em 0 0 0;
+      text-transform: uppercase;
+      font-size: .7em;
+      color: @color-high;
+    }
+    &.mobile-version {
+      .sln-my-account-message {
+        margin: 1em 0 0 0;
+      }
+      > div:first-child {margin-bottom: 2em;}
       thead {
         display: none;
       }
-
+      .table-striped > tbody > tr:nth-of-type(even) {
+        background-color: @color-white;
+      }
+      .table tr {
+        display: block;
+        margin: 1em 0 2em 0;
+      }
       .table tbody tr td {
         width:        100%;
         display:      block;
         text-align:   left;
         border:       none;
-        padding-left: 8em;
+        padding-right: 10px;
+        padding-left: 10em;
         position:     relative;
         min-height: 52px;
+        border-bottom: solid 1px @bg-contrast-high;
+        &:last-child {border-bottom: none;}
       }
-
       .table tbody tr {
-        border: solid 1px #ddd;
+        border: solid 1px @bg-contrast-high;
       }
-
       td:nth-child(2),
       td:last-child {
         max-width:  initial !important;
         width:      100% !important;
       }
-
       td:before {
         content:        attr(data-th) ": ";
         font-weight:    bold;
         text-transform: uppercase;
         color:          #0073a4;
-        max-width:          8em;
+        max-width:          10em;
         display:        inline-block;
         position:       absolute;
-        left:           8px;
+        left:           1em;
       }
-
+      .status {
+        margin-right: 80% !important;
+      }
       .status ~ div {
         display: inline-block;
       }
-
-      * {
-        margin: 0;
-      }
-
-      > div {
+       div {
         padding: 0;
       }
-
       .table-bordered {
         border: none;
       }
-
+    }
+    @media screen and (max-width: 767px) {
+      &:extend(.mobile-version all);
+      h1 .icocal {display: none;}
     }
   }
 .timepicker {
@@ -866,12 +897,12 @@
   color: #7e7e7e;
 }
 .btn-dark-grey {
-  background-color: #555;
-  color: #fff;
+  background-color: @text-medium;
+  color: @color-white;
 }
 .btn-red {
   background-color: @ca-red;
-  color: #fff;
+  color: @color-white;
 }
 // MIXINS END
 #sln-salon {
@@ -918,7 +949,7 @@
     .form-control {
       width: 100%;
       padding: 0.8em;
-      background-color: #fff;
+      background-color: @color-white;
       border: none;
       font-family: @font-family;
       color: @color-high;
@@ -993,7 +1024,7 @@
       //height: 3rem;
       position: absolute;
       border-radius: 50%;
-      background-color: #fff;
+      background-color: @color-white;
       text-align: center;
     }
     @media @phone {
@@ -1019,7 +1050,7 @@
 .ext-messages-dang {
   &:after {
       content: "\e090";
-      color: #fff;
+      color: @color-white;
       background-color: @ca-red;
       font-size: 1.4rem;
       padding: .3rem;
@@ -1090,7 +1121,7 @@
       .glyphicon {
         top: 1.2em;
         left: .5em;
-        color: #fff;
+        color: @color-white;
       }
       &:hover {
         .btn-dark-grey;
@@ -1424,7 +1455,7 @@ img {
           background-color: @ca-red;
           border-color: @ca-red;
           &:before, &:after {
-            background-color: #fff;
+            background-color: @color-white;
           }
           &:before{
             .transform(rotate(-45deg));
@@ -1432,8 +1463,8 @@ img {
             height: .5em;
             border-radius: 0;
             background-color: transparent !important;
-            border-left: .16em solid #fff;
-            border-bottom: .16em solid #fff;
+            border-left: .16em solid @color-white;
+            border-bottom: .16em solid @color-white;
             top: ~"calc(50% - .35em)";
             left: ~"calc(50% - .27em)";
           }
@@ -1585,7 +1616,7 @@ img {
 		    background:    none;
 		    border:        none;
 		    position: relative;
-		    color:         #fff;
+		    color:         @color-white;
 			opacity:       initial;
 			text-shadow:   none;
 			margin: 10px 20px 0 0;
@@ -1593,7 +1624,7 @@ img {
 			&:before {
 				content: "\00d7";
 				border-radius: 50%;
-				background: #555;
+				background: @text-medium;
 				border: none;
 				width: 20px;
 				height: 20px;

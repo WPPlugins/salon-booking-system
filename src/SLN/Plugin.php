@@ -45,15 +45,15 @@ class SLN_Plugin
         add_action('init', array($this, 'action_init'));
         add_action('admin_init', array($this, 'add_admin_caps'));
         add_action('admin_enqueue_scripts', array($this, 'admin_enqueue_scripts'));
-
+        
         add_action('sln_sms_reminder', 'sln_sms_reminder');
         register_activation_hook(SLN_PLUGIN_BASENAME, array('SLN_Action_Install', 'execute'));
-        new SLN_PostType_Attendant($this, self::POST_TYPE_ATTENDANT);
-        new SLN_PostType_Service($this, self::POST_TYPE_SERVICE);
         new SLN_PostType_Booking($this, self::POST_TYPE_BOOKING);
+        new SLN_PostType_Service($this, self::POST_TYPE_SERVICE);
+        new SLN_PostType_Attendant($this, self::POST_TYPE_ATTENDANT);
         new SLN_TaxonomyType_ServiceCategory($this, self::TAXONOMY_SERVICE_CATEGORY, array(self::POST_TYPE_SERVICE, self::POST_TYPE_ATTENDANT));
     }
-
+    
     private function initAdmin()
     {
         new SLN_Metabox_Service($this, self::POST_TYPE_SERVICE);
@@ -62,6 +62,7 @@ class SLN_Plugin
         new SLN_Metabox_BookingActions($this, self::POST_TYPE_BOOKING);
         new SLN_Admin_Settings($this);
         new SLN_Admin_Calendar($this);
+        new SLN_Admin_Tools($this);
         add_action('admin_notices', array($this, 'admin_notices'));
         //http://codex.wordpress.org/AJAX_in_Plugins
         add_action('wp_ajax_salon', array($this, 'ajax'));
@@ -148,7 +149,7 @@ class SLN_Plugin
         wp_enqueue_script('salon-raty', SLN_PLUGIN_URL . '/js/jquery.raty.js', array('jquery'), '20140711', true); // algolplus
         wp_localize_script(
             'salon', 'salon', array(
-            'ajax_url' => admin_url('admin-ajax.php') . '?lang=' . (defined('ICL_LANGUAGE_CODE') ? 'ICL_LANGUAGE_CODE' : ''),
+            'ajax_url' => admin_url('admin-ajax.php') . '?lang=' . (defined('ICL_LANGUAGE_CODE') ? 'ICL_LANGUAGE_CODE' : $lang),
             'ajax_nonce' => wp_create_nonce('ajax_post_validation'),
             'loading' => SLN_PLUGIN_URL . '/img/preloader.gif',
             'txt_validating' => __('checking availability'),
