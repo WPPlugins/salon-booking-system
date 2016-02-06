@@ -73,14 +73,14 @@ function sln_holiday_row($prefix, $row, $rulenumber = 'New') {
 			<h6 class="sln-fake-label"><?php _e('Start on', 'salon-booking-system') ?></h6>
 			<?php $dateFormat = SLN_Enum_DateFormat::getPhpFormat(SLN_Plugin::getInstance()->getSettings()->get('date_format')); ?>
 			<?php $dateFrom = isset($row['from']) ? $row['from'] : date($dateFormat); ?>
-			<?php $dateFrom = DateTime::createFromFormat($dateFormat, $dateFrom); ?>
+            <?php $dateFrom = sln_date_create_from_format($dateFormat, $dateFrom); ?>
 
             <div class="sln_datepicker"><?php SLN_Form::fieldJSDate($prefix."[from]", $dateFrom) ?></div>
 		</div>
 		<div class="col-xs-12 col-md-4 sln-slider-wrapper">
 			<h6 class="sln-fake-label"><?php _e('End on', 'salon-booking-system') ?></h6>
 			<?php $dateTo = isset($row['to']) ? $row['to'] : date($dateFormat); ?>
-			<?php $dateTo = DateTime::createFromFormat($dateFormat, $dateTo); ?>
+			<?php $dateTo = sln_date_create_from_format($dateFormat, $dateTo); ?>
             <div class="sln_datepicker"><?php SLN_Form::fieldJSDate($prefix."[to]", $dateTo) ?></div>
 		</div>
         <div class="col-xs-12 col-sm-6 col-md-4 sln-box-maininfo  align-top">
@@ -90,6 +90,31 @@ function sln_holiday_row($prefix, $row, $rulenumber = 'New') {
 	</div>
 	<?php
 }
+
+function sln_date_create_from_format( $dformat, $dvalue )
+  {
+
+    $schedule = $dvalue;
+    $schedule_format = str_replace(array('Y','m','d', 'H', 'i','a', 'M'),array('%Y','%m','%d', '%I', '%M', '%p', '%b') ,$dformat);
+    // %Y, %m and %d correspond to date()'s Y m and d.
+    // %I corresponds to H, %M to i and %p to a
+    $ugly = strptime($schedule, $schedule_format);
+    $ymd = sprintf(
+        // This is a format string that takes six total decimal
+        // arguments, then left-pads them with zeros to either
+        // 4 or 2 characters, as needed
+        '%04d-%02d-%02d %02d:%02d:%02d',
+        $ugly['tm_year'] + 1900,  // This will be "111", so we need to add 1900.
+        $ugly['tm_mon'] + 1,      // This will be the month minus one, so we add one.
+        $ugly['tm_mday'], 
+        $ugly['tm_hour'], 
+        $ugly['tm_min'], 
+        $ugly['tm_sec']
+    );
+    $new_schedule = new DateTime($ymd);
+
+   return $new_schedule;
+  }
 ?>
 
 
@@ -161,7 +186,7 @@ function sln_holiday_row($prefix, $row, $rulenumber = 'New') {
                 <?php $field = "salon_settings[interval]"; ?>
                 <?php echo SLN_Form::fieldSelect(
                     $field,
-                    array('5', '10', '15', '30', '60'),
+                    SLN_Enum_Interval::toArray(),
                     $this->getOpt('interval') ? $this->getOpt('interval') : 15
                 ) ?>
             </div>

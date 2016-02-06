@@ -15,7 +15,7 @@ class SLN_Enum_PaymentMethodProvider
     public static function getLabel($key)
     {
         if (!isset(self::$labels[$key])) {
-            throw new \Exception(sprintf('label not found "%s"', $key));
+            throw new Exception(sprintf('label not found "%s"', $key));
         }
         return self::$labels[$key];
     }
@@ -34,7 +34,7 @@ class SLN_Enum_PaymentMethodProvider
 
     public static function getServiceName($key){
         if (!isset(self::$classes[$key])) {
-            throw new \Exception(sprintf('payment method "%s" not found',$key));
+            throw new Exception(sprintf('payment method "%s" not found',$key));
         }
         return self::$classes[$key];
     }
@@ -46,4 +46,6 @@ class SLN_Enum_PaymentMethodProvider
 }
 
 SLN_Enum_PaymentMethodProvider::addService('paypal', 'PayPal', 'SLN_PaymentMethod_Paypal');
-SLN_Enum_PaymentMethodProvider::addService('stripe', 'Stripe', 'SLN_PaymentMethod_Stripe');
+if (version_compare(PHP_VERSION, '5.3.0') >= 0) {
+    SLN_Enum_PaymentMethodProvider::addService('stripe', 'Stripe', 'SLN_PaymentMethod_Stripe');
+}
