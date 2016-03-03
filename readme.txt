@@ -3,53 +3,65 @@ Contributors: wordpresschef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
 Tested up to: 4.4
-Stable tag: 2.2.1
+Stable tag: 2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 
-Salon booking creates a complete and easy to manage appointment booking system inside your wordPress installation.
+A complete and easy to manage appointments booking system for busy Salons.
 
 
 == Description ==
 
-Salon booking, is a plugin for WordPress based websites that creates a complete and easy to manage booking system in order to give your customers the ability to book for one or more services on your website.
+Salon Booking is a complete and easy to manage appointments booking system to help your business getting more reservations on your website and saving a lot of time with your agenda management tasks.
 
 Salon booking  is the best solution for: 
 
-* Hair dresser salons
-* Barber shop
-* Beauty salons
-* Spas 
-* Car shop
-* Therapists
+* **HAIR DRESSERS SALON**
+* **BARBER SHOP**
+* **BEAUTY SALONS**
+* **SPAS** 
+* **CAR SHOPS**
+* **THERAPISTS**
+* **TUTORS**
 
 
-and all that kind of businesses that want to offer a quality online booking service to their clients.
+It’s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
 
-Salon booking works upon a double booking algorithm:
+Salon booking is provided with a intuitive back-end bookings calendar where administrator have a quick overview of all the upcoming reservations.
+
+Take a look at this video:
+
+https://www.youtube.com/watch?v=YdZ_-WPBOlc
+
+
+Salon booking works with double booking algorithms:
 
 * Basic - fixed booking duration
 * Advanced - booking duration is based on the sum of the services booked
 
-Salon booking is provided with a intuitive back-end bookings calendar where the administrator can have a quick overview of all the upcoming reservations.
 
 
 
 **LIST OF THE FEATURES**
 
 
-**BRAND NEW FEATURES**: 
+**Recently added**: 
+
+* Customers management archive
+* Holidays rules hourly range added
+* Week start on..
+* Email booking reminder 
+* Filter assistants by services
+
+
+**With Salon Booking you can also..**
 
 * Import / Export settings tool
 * More intervals available for "Session average duration" option
-* Auto hide columns on Booking my Account page when Assistant selection is not acrive and when "Hide price" is active
-
-
-**EXISTING FEATURES**:
-
+* Auto hide columns on Booking my Account page when Assistant selection is not active and when "Hide price" is active
 * Holidays rules - set your days off during the year
-* Offset between reservations - if you need to add an extra OFF interval between two sequencial reservations
+* Offset between reservations - if you need to add an extra OFF interval between two sequential reservations
 * New section added "Tool" where you can get debugging infos
 * Customer reviews - let your customers submit a feedback after each reservation
 * Back-end settings pages full redesign
@@ -60,10 +72,11 @@ Salon booking is provided with a intuitive back-end bookings calendar where the 
 * Full front-end access to administrator even when the free-version is expired
 * New "Payment pending" status for bookings taken from back-end that require a payment from customers
 
-* GOOGLE CALENDAR INTEGRATION
+
+**GOOGLE CALENDAR INTEGRATION**
 Synchronise all your reservations inside your own Google Calendar and share the information with your staff members
 
-* ADD BOOKINGS FROM BACK-END
+**ADD BOOKINGS FROM BACK-END**
 If you need to add a manual reservations, that ones received by phone for example, use the back-end interface with a real time
 control of your available date/time slots.
 
@@ -242,6 +255,18 @@ http://salon.wordpresschef.it
 
 == Changelog ==
 
+19.02.2016
+
+* Fixed bug with French and Deutsch languages
+* Fixed bug when payment on Paypal is cancelled
+* Fixed bug with "Not available days" on services
+
+
+08.02.2016
+
+* Fixed issue with timezone on Google Calendar integration
+* Fixed bug with services prices over 2000 as value
+
 05.02.2016
 
 * Fixed bug on booking algorithm
@@ -344,16 +369,16 @@ http://salon.wordpresschef.it
 
 1.0.3 22/05/2015
 
-Date-picker multilanguages support fix
+Date-picker multi-languages support fix
 
 
 1.0.2 19/05/2015
 
-Date-picker multilanguages support fix
+Date-picker multi-languages support fix
 
 1.0.1 13/05/2015
 
-* Added â€œAssistant selection" option
+* Added “Assistant selection" option
 * Added "SMS Verification" option
 * Add "Salon staff" new users role
 * Fixed booking system bug

@@ -6,8 +6,7 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
     {
         $post_id = $this->getId();
         $ret     = apply_filters('sln_booking_amount', get_post_meta($post_id, '_sln_booking_amount', true));
-        $ret     = number_format(empty($ret) ? 0 : floatval($ret), 2);
-
+        $ret     = empty($ret) ? 0 : floatval($ret);
         return $ret;
     }
 
@@ -15,7 +14,7 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
     {
         $post_id = $this->getId();
         $ret     = apply_filters('sln_booking_deposit', get_post_meta($post_id, '_sln_booking_deposit', true));
-        $ret     = number_format(empty($ret) ? 0 : floatval($ret), 2);
+        $ret     = empty($ret) ? 0 : floatval($ret);
 
         return $ret;
     }
@@ -124,21 +123,49 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
 
     function hasAttendant(SLN_Wrapper_Attendant $attendant)
     {
-        return $this->getAttendantId() == $attendant->getId();
+        return in_array($attendant->getId(), $this->getAttendantsIds());
     }
 
     function hasService(SLN_Wrapper_Service $service)
     {
         return in_array($service->getId(), $this->getServicesIds());
     }
-    function getAttendantId(){
-        return apply_filters('sln_booking_attendant', get_post_meta($this->getId(), '_sln_booking_attendant', true));
-    }
-    function getAttendant(){
-        if($id = $this->getAttendantId()){
-            return new SLN_Wrapper_Attendant($id);
+
+    function getAttendantsIds(){
+        $post_id = $this->getId();
+        $ret     = apply_filters('sln_booking_attendants', get_post_meta($post_id, '_sln_booking_attendants', true));
+        if(empty($ret)){
+            $ret     = array(apply_filters('sln_booking_attendant', get_post_meta($post_id, '_sln_booking_attendant', true)));
         }
+        return empty($ret) ? array() : $ret;
     }
+
+    /**
+     * @return SLN_Wrapper_Attendant|false
+     */
+    function getAttendant(){
+        $atts_ids = $this->getAttendantsIds();
+        $att = reset($atts_ids);
+        if ($att !== false) {
+            $tmp = new SLN_Wrapper_Attendant($att);
+            if(!$tmp->isEmpty()){
+                return $tmp;
+            }
+        }
+        return false;
+    }
+
+    function getAttendants(){
+        $ret = array();
+        foreach($this->getAttendantsIds() as $service_id => $id){
+            $tmp = new SLN_Wrapper_Attendant($id);
+            if(!$tmp->isEmpty()){
+                $ret[$service_id] = $tmp;
+            }
+        }
+        return $ret;
+    }
+
     function getServicesIds()
     {
         $post_id = $this->getId();
@@ -147,6 +174,10 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
             $ret = array_unique($ret); 
         return empty($ret) ? array() : $ret;
     }
+
+	/**
+     * @return SLN_Wrapper_Service[]
+     */
     function getServices(){
         $ret = array();
         foreach($this->getServicesIds() as $id){
@@ -240,6 +271,20 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
         $post_id = $this->getId();
 
         update_post_meta($post_id, '_sln_booking_remind', $remind);
+    }
+
+    function getEmailRemind()
+    {
+        $post_id = $this->getId();
+
+        return apply_filters('sln_booking_email_remind', get_post_meta($post_id, '_sln_booking_email_remind', true));
+    }
+
+    function setEmailRemind($remind)
+    {
+        $post_id = $this->getId();
+
+        update_post_meta($post_id, '_sln_booking_email_remind', $remind);
     }
 
     public function getUserData(){

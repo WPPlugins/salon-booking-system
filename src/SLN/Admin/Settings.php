@@ -138,6 +138,9 @@ class SLN_Admin_Settings {
         }
 
         public function processTabGeneral() {
+        $_POST['salon_settings']['email_subject'] = !empty($_POST['salon_settings']['email_subject']) ?
+                                                            $_POST['salon_settings']['email_subject'] :
+                                                            'Your booking reminder for [DATE] at [TIME] at [SALON NAME]';
             foreach (array(
         'gen_name',
         'gen_email',
@@ -146,6 +149,7 @@ class SLN_Admin_Settings {
         'gen_timetable',
         'ajax_enabled',
         'attendant_enabled',
+        'm_attendant_enabled',
         'attendant_email',
         'sms_enabled',
         'sms_account',
@@ -158,11 +162,15 @@ class SLN_Admin_Settings {
         'sms_new_attendant',
         'sms_remind',
         'sms_remind_interval',
+        'email_remind',
+        'email_remind_interval',
+        'email_subject',
         'soc_facebook',
         'soc_twitter',
         'soc_google',
         'date_format',
         'time_format',
+        'week_start',
         'no_bootstrap'
             ) as $k) {
                 $val = isset($_POST['salon_settings'][$k]) ? $_POST['salon_settings'][$k] : '';
@@ -171,6 +179,10 @@ class SLN_Admin_Settings {
             wp_clear_scheduled_hook('sln_sms_reminder');
             if (isset($_POST['salon_settings']['sms_remind']) && $_POST['salon_settings']['sms_remind']) {
                 wp_schedule_event(time(), 'hourly', 'sln_sms_reminder');
+            }
+            wp_clear_scheduled_hook('sln_email_reminder');
+            if (isset($_POST['salon_settings']['email_remind']) && $_POST['salon_settings']['email_remind']) {
+                wp_schedule_event(time(), 'hourly', 'sln_email_reminder');
             }
             $this->settings->save();
             $this->showAlert(
@@ -201,6 +213,7 @@ class SLN_Admin_Settings {
                 $tmp[] = $row;
             }
             $_POST['salon_settings']['availabilities'] = $tmp;
+            $_POST['salon_settings']['holidays'] = isset($_POST['salon_settings']['holidays']) ? array_values($_POST['salon_settings']['holidays']) : array();
             foreach (array(
         'confirmation',
         'thankyou',
@@ -282,7 +295,7 @@ class SLN_Admin_Settings {
         <div id="sln-salon--admin" class="wrap sln-bootstrap sln-salon--settings">
         <?php screen_icon(); ?>
         <div class="row">
-            <h2 class="col-xs-12 col-sm-12 col-md-4"><?php _e('Salon Settings', 'salon-booking-system'); ?></h2>
+            <h1><?php _e('Salon Settings', 'salon-booking-system'); ?></h1>
             <div class="sln-admin-nav hidden-xs hidden-sm col-sm-12 col-md-8">
                 <ul class="sln-admin-nav">
                 <li><a href="admin.php?page=salon-calendar" class="sln-btn--icon sln-icon--calendar">Calendar</a></li>

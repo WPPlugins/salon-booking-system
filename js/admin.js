@@ -11,6 +11,7 @@ function initDatepickers($) {
                 .addClass('started')
                 .datetimepicker({
                     format: $(this).data('format'),
+                    weekStart: $(this).data('weekstart'),
                     minuteStep: 60,
                     autoclose: true,
                     minView: 2,
@@ -174,6 +175,21 @@ function sln_adminDate($) {
             function(){ notifications.html('') }
         );
     });
+    $('#_sln_attendant_services').on('select2:open',function(){
+        var notifications = $('#sln-services-notifications');
+        $.each(dataServices, function (key, value) {
+            var box = $('.select2-results__option[id$="sln_attendant_services_' + key + '"]');
+            if(value)
+                box.addClass('red').data('message','<div class="alert alert-danger">' + value + '</div>');
+            else
+                box.removeClass('red').data('message', '');
+            box.unbind('hover').hover(function(){});
+        });
+        $('.select2-results__option[id*=sln_attendant_services]').unbind('hover').hover(
+            function(){ notifications.html($(this).data('message')) },
+            function(){ notifications.html('') }
+        );
+    });
     initDatepickers($);
     initTimepickers($);
     $('#resend-notification-submit').click(function(){
@@ -261,6 +277,7 @@ jQuery(function ($) {
     prototypeHoliday.remove();
 
     initDatepickers($);
+    initTimepickers($);
     bindRemove();
 
     $('button[data-collection="addnew"]').click(function () {
@@ -274,6 +291,7 @@ jQuery(function ($) {
         $('#sln-booking-holiday-rules-wrapper').append(htmlHoliday.replace(/__new__/g, countHoliday) );
         countHoliday++;
         initDatepickers($);
+        initTimepickers($);
         bindRemove();
         return false;
     });
@@ -564,5 +582,33 @@ jQuery(function ($) {
 
    $('input.sln-pay_method-radio').each(function() {
     if($(this).is(':checked')) { $('#payment-mode-'+$(this).data('method')).show().addClass('sln-box--fadein'); }
+    });
+    $('#salon_settings_m_attendant_enabled').change(function(){
+        if ($(this).is(':checked')) {
+            $('#salon_settings_attendant_enabled').attr('checked', 'checked').change();
+        }
+    }).change();
+
+   $('.sln-panel .collapse').on('shown.bs.collapse', function() {
+        $(this).parent().find('.sln-paneltrigger').addClass('sln-btn--active');
+        $(this).parent().addClass('sln-panel--active');
+    }).on('hide.bs.collapse', function() {
+        $(this).parent().find('.sln-paneltrigger').removeClass('sln-btn--active');
+        $(this).parent().removeClass('sln-panel--active');
+    });
+    $('.sln-panel--oncheck .sln-panel-heading input:checkbox').change(function () {
+        if($(this).is(':checked')) {
+            $(this).parent().parent().parent().find( '.sln-paneltrigger' ).removeClass('sln-btn--disabled');
+        } else {
+            $(this).parent().parent().parent().find( '.sln-paneltrigger' ).addClass('sln-btn--disabled');
+            $(this).parent().parent().parent().find( '.collapse' ).collapse('hide');
+        }
+    });
+    $('.sln-panel--oncheck .sln-panel-heading input').each(function() {
+        if($(this).is(':checked')) {
+            $(this).parent().parent().parent().find( '.sln-paneltrigger' ).removeClass('sln-btn--disabled');
+        } else {
+            $(this).parent().parent().parent().find( '.sln-paneltrigger' ).addClass('sln-btn--disabled');
+        }
     });
 });

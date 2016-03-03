@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2016-02-05 16:36+0100\n"
+"POT-Creation-Date: 2016-03-03 11:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,46 +16,46 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/SLN/Func.php:176 src/SLN/Func.php:192
+#: src/SLN/Func.php:182 src/SLN/Func.php:198
 msgid "hour"
 msgstr ""
 
-#: src/SLN/Func.php:177 src/SLN/Func.php:178 src/SLN/Func.php:179
-#: src/SLN/Func.php:180 src/SLN/Func.php:181 src/SLN/Func.php:182
-#: src/SLN/Func.php:183 src/SLN/Func.php:193 src/SLN/Func.php:194
-#: src/SLN/Func.php:195 src/SLN/Func.php:196 src/SLN/Func.php:197
+#: src/SLN/Func.php:183 src/SLN/Func.php:184 src/SLN/Func.php:185
+#: src/SLN/Func.php:186 src/SLN/Func.php:187 src/SLN/Func.php:188
+#: src/SLN/Func.php:189 src/SLN/Func.php:199 src/SLN/Func.php:200
+#: src/SLN/Func.php:201 src/SLN/Func.php:202 src/SLN/Func.php:203
 msgid "hours"
 msgstr ""
 
-#: src/SLN/Func.php:190
+#: src/SLN/Func.php:196
 msgid "Always"
 msgstr ""
 
-#: src/SLN/Func.php:191
+#: src/SLN/Func.php:197
 msgid "half hour"
 msgstr ""
 
-#: src/SLN/Func.php:198
+#: src/SLN/Func.php:204
 msgid "day"
 msgstr ""
 
-#: src/SLN/Func.php:199 src/SLN/Func.php:200 src/SLN/Func.php:201
+#: src/SLN/Func.php:205 src/SLN/Func.php:206 src/SLN/Func.php:207
 msgid "days"
 msgstr ""
 
-#: src/SLN/Func.php:202
+#: src/SLN/Func.php:208
 msgid "week"
 msgstr ""
 
-#: src/SLN/Func.php:203 src/SLN/Func.php:204
+#: src/SLN/Func.php:209 src/SLN/Func.php:210
 msgid "weeks"
 msgstr ""
 
-#: src/SLN/Func.php:205
+#: src/SLN/Func.php:211
 msgid "month"
 msgstr ""
 
-#: src/SLN/Func.php:206 src/SLN/Func.php:207
+#: src/SLN/Func.php:212 src/SLN/Func.php:213
 msgid "months"
 msgstr ""
 
@@ -83,41 +83,41 @@ msgstr ""
 msgid "Reset completed with success"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:177
+#: src/SLN/Admin/Settings.php:189
 msgid "general settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:177 src/SLN/Admin/Settings.php:228
-#: src/SLN/Admin/Settings.php:264 src/SLN/Admin/Settings.php:371
+#: src/SLN/Admin/Settings.php:189 src/SLN/Admin/Settings.php:241
+#: src/SLN/Admin/Settings.php:277 src/SLN/Admin/Settings.php:384
 msgid "Update completed with success"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:186
+#: src/SLN/Admin/Settings.php:198
 msgid "Test sms sent with success"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:228
+#: src/SLN/Admin/Settings.php:241
 msgid "booking settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:264
+#: src/SLN/Admin/Settings.php:277
 msgid "payments settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:278
+#: src/SLN/Admin/Settings.php:291
 msgid "try again"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:278
+#: src/SLN/Admin/Settings.php:291
 msgid "Page verification failed"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:371
+#: src/SLN/Admin/Settings.php:384
 msgid "Google Calendar settings are updated"
 msgstr ""
 
 #: src/SLN/Admin/Calendar.php:20 src/SLN/PostType/Service.php:207
-#: src/SLN/PostType/Attendant.php:126 src/SLN/PostType/Booking.php:169
+#: src/SLN/PostType/Attendant.php:138 src/SLN/PostType/Booking.php:169
 msgid "Salon"
 msgstr ""
 
@@ -129,6 +129,79 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
+#: src/SLN/Admin/Customers.php:24
+msgid "Salon Customers"
+msgstr ""
+
+#: src/SLN/Admin/Customers.php:25
+msgid "Customers"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:24
+msgid "Customer ID"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:25
+msgid "First Name"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:26
+msgid "Last Name"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:27 views/metabox/booking.php:125
+#: views/metabox/attendant.php:6
+msgid "E-mail"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:28 src/SLN/PostType/Attendant.php:27
+msgid "Telephone"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:29
+msgid "Total Reservations"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:30
+msgid "Customer Value"
+msgstr ""
+
+#: src/SLN/Admin/Customers/List.php:74
+msgid "Edit"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:27 src/SLN/PostType/Booking.php:35
+msgid "Booking ID"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:28 src/SLN/PostType/Booking.php:36
+msgid "Booking Date"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:29 src/SLN/PostType/Booking.php:37
+msgid "Status"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:30 src/SLN/PostType/Booking.php:39
+msgid "Attendant"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:31 src/SLN/PostType/Booking.php:41
+msgid "Booking Price"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:32 src/SLN/PostType/Booking.php:42
+msgid "Booking Services"
+msgstr ""
+
+#: src/SLN/Admin/Customers/BookingsList.php:33 src/SLN/PostType/Booking.php:43
+msgid "Booking Review"
+msgstr ""
+
+#: src/SLN/Shortcode/SalonMyAccount/Details.php:76
+msgid "already paid as deposit"
+msgstr ""
+
 #: src/SLN/Shortcode/Salon/DetailsStep.php:37
 msgid "E-mail exists"
 msgstr ""
@@ -137,23 +210,23 @@ msgstr ""
 msgid "Passwords are different"
 msgstr ""
 
-#: src/SLN/Shortcode/Salon/DetailsStep.php:69 src/SLN/Metabox/Booking.php:114
+#: src/SLN/Shortcode/Salon/DetailsStep.php:69 src/SLN/Metabox/Booking.php:126
 msgid "First name can't be empty"
 msgstr ""
 
-#: src/SLN/Shortcode/Salon/DetailsStep.php:72 src/SLN/Metabox/Booking.php:117
+#: src/SLN/Shortcode/Salon/DetailsStep.php:72 src/SLN/Metabox/Booking.php:129
 msgid "Last name can't be empty"
 msgstr ""
 
-#: src/SLN/Shortcode/Salon/DetailsStep.php:75 src/SLN/Metabox/Booking.php:120
+#: src/SLN/Shortcode/Salon/DetailsStep.php:75 src/SLN/Metabox/Booking.php:133
 msgid "e-mail can't be empty"
 msgstr ""
 
-#: src/SLN/Shortcode/Salon/DetailsStep.php:78 src/SLN/Metabox/Booking.php:123
+#: src/SLN/Shortcode/Salon/DetailsStep.php:78 src/SLN/Metabox/Booking.php:136
 msgid "Mobile phone can't be empty"
 msgstr ""
 
-#: src/SLN/Shortcode/Salon/DetailsStep.php:84 src/SLN/Metabox/Booking.php:129
+#: src/SLN/Shortcode/Salon/DetailsStep.php:84 src/SLN/Metabox/Booking.php:141
 msgid "e-mail is not valid"
 msgstr ""
 
@@ -182,15 +255,15 @@ msgstr ""
 msgid "You must choose at least one service"
 msgstr ""
 
-#: src/SLN/Plugin.php:94
+#: src/SLN/Plugin.php:98
 msgid "Rating"
 msgstr ""
 
-#: src/SLN/Plugin.php:155
+#: src/SLN/Plugin.php:159
 msgid "checking availability"
 msgstr ""
 
-#: src/SLN/Plugin.php:157
+#: src/SLN/Plugin.php:161
 msgid "Do you really want to cancel?"
 msgstr ""
 
@@ -210,48 +283,84 @@ msgstr ""
 msgid "Choose among your Calendars"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:707
+#: src/SLN/Third/GoogleScope.php:715
 msgid "Customer name"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:711
+#: src/SLN/Third/GoogleScope.php:719
 msgid "Services booked"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:718
+#: src/SLN/Third/GoogleScope.php:726
 msgid "Booking notes"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:718
+#: src/SLN/Third/GoogleScope.php:726
 msgid "None"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:719
+#: src/SLN/Third/GoogleScope.php:727
 msgid "Selected assistant"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:720
+#: src/SLN/Third/GoogleScope.php:728
 msgid "Booking status"
 msgstr ""
 
-#: src/SLN/Third/GoogleScope.php:721
+#: src/SLN/Third/GoogleScope.php:729
 msgid "Booking URL"
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:132 src/SLN/Helper/Availability.php:148
+#: src/SLN/Helper/Availability.php:124
+msgid "This assistant is not available for the selected service"
+msgstr ""
+
+#: src/SLN/Helper/Availability.php:140
+msgid "This assistant is not available for any of the selected services"
+msgstr ""
+
+#: src/SLN/Helper/Availability.php:161 src/SLN/Helper/Availability.php:177
 msgid "This assistant is not available  "
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:140 src/SLN/Helper/Availability.php:155
+#: src/SLN/Helper/Availability.php:169 src/SLN/Helper/Availability.php:184
 msgid "This assistant is unavailable during this period"
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:179
+#: src/SLN/Helper/Availability.php:208
 msgid "This service is unavailable "
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:189
+#: src/SLN/Helper/Availability.php:218
 msgid "The service for this hour is currently full"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:28
+msgid "Sunday"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:29
+msgid "Monday"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:30
+msgid "Tuesday"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:31
+msgid "Wednesday"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:32
+msgid "Thursday"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:33
+msgid "Friday"
+msgstr ""
+
+#: src/SLN/Enum/DaysOfWeek.php:34
+msgid "Saturday"
 msgstr ""
 
 #: src/SLN/Enum/BookingStatus.php:65
@@ -336,7 +445,7 @@ msgstr ""
 msgid "Service scheduled for: <strong>%1$s</strong>. "
 msgstr ""
 
-#: src/SLN/PostType/Service.php:179 src/SLN/PostType/Attendant.php:98
+#: src/SLN/PostType/Service.php:179 src/SLN/PostType/Attendant.php:110
 #: src/SLN/PostType/Booking.php:135
 msgid "M j, Y @ G:i"
 msgstr ""
@@ -346,6 +455,7 @@ msgid "Service draft updated."
 msgstr ""
 
 #: src/SLN/PostType/Service.php:205 src/SLN/PostType/Service.php:209
+#: views/metabox/attendant.php:15
 msgid "Services"
 msgstr ""
 
@@ -405,122 +515,94 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:27
-msgid "Telephone"
+#: src/SLN/PostType/Attendant.php:60
+msgid "All"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:67
+#: src/SLN/PostType/Attendant.php:79
 msgid "Enter the assistant name"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:80 src/SLN/PostType/Attendant.php:84
+#: src/SLN/PostType/Attendant.php:92 src/SLN/PostType/Attendant.php:96
 msgid "Assistant updated."
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:86
+#: src/SLN/PostType/Attendant.php:98
 #, php-format
 msgid "Assistant restored to revision from %s"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:89
+#: src/SLN/PostType/Attendant.php:101
 msgid "Assistant published."
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:91
+#: src/SLN/PostType/Attendant.php:103
 msgid "Assistant saved."
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:93
+#: src/SLN/PostType/Attendant.php:105
 msgid "Assistant submitted."
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:97
+#: src/SLN/PostType/Attendant.php:109
 #, php-format
 msgid "Assistant scheduled for: <strong>%1$s</strong>. "
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:101
+#: src/SLN/PostType/Attendant.php:113
 msgid "Assistant draft updated."
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:124 src/SLN/PostType/Attendant.php:128
+#: src/SLN/PostType/Attendant.php:136 src/SLN/PostType/Attendant.php:140
 msgid "Assistants"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:125
+#: src/SLN/PostType/Attendant.php:137
 msgid "Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:127
+#: src/SLN/PostType/Attendant.php:139
 msgid "Salon Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:129
+#: src/SLN/PostType/Attendant.php:141
 msgid "Add Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:130
+#: src/SLN/PostType/Attendant.php:142
 msgid "Add New Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:131
+#: src/SLN/PostType/Attendant.php:143
 msgid "Edit Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:132
+#: src/SLN/PostType/Attendant.php:144
 msgid "New Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:133
+#: src/SLN/PostType/Attendant.php:145
 msgid "View Assistant"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:134
+#: src/SLN/PostType/Attendant.php:146
 msgid "Search Assistants"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:135
+#: src/SLN/PostType/Attendant.php:147
 msgid "No assistants found"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:136
+#: src/SLN/PostType/Attendant.php:148
 msgid "No assistants found in trash"
 msgstr ""
 
-#: src/SLN/PostType/Attendant.php:137
+#: src/SLN/PostType/Attendant.php:149
 msgid "Assistants Archive"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:35
-msgid "Booking ID"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:36
-msgid "Booking Date"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:37
-msgid "Status"
 msgstr ""
 
 #: src/SLN/PostType/Booking.php:38
 msgid "User name"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:39
-msgid "Attendant"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:41
-msgid "Booking Price"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:42
-msgid "Booking Services"
-msgstr ""
-
-#: src/SLN/PostType/Booking.php:43
-msgid "Booking Review"
 msgstr ""
 
 #: src/SLN/PostType/Booking.php:104
@@ -625,11 +707,11 @@ msgstr ""
 msgid "Booking Actions"
 msgstr ""
 
-#: src/SLN/Metabox/Attendant.php:10
+#: src/SLN/Metabox/Attendant.php:11
 msgid "Assistant Details"
 msgstr ""
 
-#: src/SLN/Metabox/Attendant.php:19
+#: src/SLN/Metabox/Attendant.php:20
 msgid "Assistant description"
 msgstr ""
 
@@ -669,20 +751,24 @@ msgstr ""
 msgid "Not defined"
 msgstr ""
 
-#: src/SLN/Wrapper/Service.php:101 src/SLN/Wrapper/Attendant.php:75
+#: src/SLN/Wrapper/Service.php:112 src/SLN/Wrapper/Attendant.php:77
 msgid "on "
 msgstr ""
 
-#: src/SLN/Wrapper/Service.php:105 src/SLN/Wrapper/Attendant.php:79
+#: src/SLN/Wrapper/Service.php:116 src/SLN/Wrapper/Attendant.php:81
 msgid " from "
 msgstr ""
 
-#: src/SLN/Wrapper/Service.php:108 src/SLN/Wrapper/Attendant.php:82
+#: src/SLN/Wrapper/Service.php:119 src/SLN/Wrapper/Attendant.php:84
 msgid " to "
 msgstr ""
 
-#: src/SLN/Action/Install.php:32
+#: src/SLN/Action/Install.php:54
 msgid "Salon staff"
+msgstr ""
+
+#: src/SLN/Action/Install.php:55
+msgid "Salon customer"
 msgstr ""
 
 #: src/SLN/Action/Ajax/ResendNotification.php:15
@@ -740,6 +826,10 @@ msgid ""
 "different hour"
 msgstr ""
 
+#: src/SLN/PaymentMethod/Paypal.php:25
+msgid "Your payment has not been completed"
+msgstr ""
+
 #: src/SLN/PaymentMethod/Stripe.php:29
 msgid "Payment failed, please try again"
 msgstr ""
@@ -748,14 +838,8 @@ msgstr ""
 msgid "On-line booking is disabled"
 msgstr ""
 
-#: views/metabox/service.php:52 views/metabox/attendant.php:44
-#: views/settings/tab_booking.php:53
-msgid "From"
-msgstr ""
-
-#: views/metabox/service.php:61 views/metabox/attendant.php:53
-#: views/settings/tab_booking.php:53
-msgid "To"
+#: views/metabox/service.php:55 views/metabox/attendant.php:40
+msgid "Not available days checked and green."
 msgstr ""
 
 #: views/metabox/booking.php:107
@@ -766,11 +850,7 @@ msgstr ""
 msgid "Lastname"
 msgstr ""
 
-#: views/metabox/booking.php:125 views/metabox/attendant.php:14
-msgid "E-mail"
-msgstr ""
-
-#: views/metabox/booking.php:133 views/metabox/attendant.php:22
+#: views/metabox/booking.php:133 views/metabox/attendant.php:10
 msgid "Phone"
 msgstr ""
 
@@ -827,21 +907,33 @@ msgstr ""
 msgid "This is an e-mail notification of a new booking"
 msgstr ""
 
-#: views/mail/_summary_content.php:64
+#: views/mail/_summary_content.php:66
+msgid "Remind your booking at"
+msgstr ""
+
+#: views/mail/_summary_content.php:75
 msgid "This is an e-mail confirmation of your booking at"
 msgstr ""
 
-#: views/mail/_summary_content.php:102
+#: views/mail/_summary_content.php:115
+msgid "Customer address"
+msgstr ""
+
+#: views/mail/_summary_content.php:119
 #: views/mail/_status_canceled_content.php:123
 msgid "Our address"
 msgstr ""
 
-#: views/mail/_summary_content.php:115
+#: views/mail/_summary_content.php:138
+msgid "Customer contacts"
+msgstr ""
+
+#: views/mail/_summary_content.php:144
 #: views/mail/_status_canceled_content.php:136
 msgid "Contacts"
 msgstr ""
 
-#: views/mail/summary.php:10
+#: views/mail/summary.php:26
 msgid "New booking "
 msgstr ""
 
@@ -874,16 +966,28 @@ msgid ""
 "{email}"
 msgstr ""
 
-#: views/sms/remind.php:6
-msgid "Your booking is coming"
+#: views/sms/remind.php:7
+msgid "Hi "
+msgstr ""
+
+#: views/sms/remind.php:9
+msgid "don't forget your reservation at "
+msgstr ""
+
+#: views/sms/remind.php:10 views/sms/summary.php:8
+msgid " on "
+msgstr ""
+
+#: views/sms/remind.php:11
+msgid " at "
+msgstr ""
+
+#: views/sms/remind.php:12
+msgid " Booking ID "
 msgstr ""
 
 #: views/sms/summary.php:8
 msgid " has booked at "
-msgstr ""
-
-#: views/sms/summary.php:8
-msgid " on "
 msgstr ""
 
 #: views/settings/tab_homepage.php:9
@@ -894,50 +998,58 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: views/settings/tab_booking.php:215
+#: views/settings/tab_booking.php:53
+msgid "From"
+msgstr ""
+
+#: views/settings/tab_booking.php:53
+msgid "To"
+msgstr ""
+
+#: views/settings/tab_booking.php:232
 msgid "Enable offset"
 msgstr ""
 
-#: views/settings/tab_booking.php:216
+#: views/settings/tab_booking.php:233
 msgid ""
 "Select this option to add an OFF interval between two sequencial reservations"
 msgstr ""
 
-#: views/settings/tab_booking.php:307
+#: views/settings/tab_booking.php:324
 msgid "On-line booking available days"
 msgstr ""
 
-#: views/settings/tab_booking.php:337
+#: views/settings/tab_booking.php:356
 msgid "Holidays days"
 msgstr ""
 
-#: views/settings/tab_booking.php:373
+#: views/settings/tab_booking.php:392
 msgid "Booking confirmation"
 msgstr ""
 
-#: views/settings/tab_booking.php:374
+#: views/settings/tab_booking.php:393
 msgid "Select this option to manually confirm each booking."
 msgstr ""
 
-#: views/settings/tab_booking.php:378
+#: views/settings/tab_booking.php:397
 msgid "Booking page"
 msgstr ""
 
-#: views/settings/tab_booking.php:383
+#: views/settings/tab_booking.php:402
 msgid "Thank you page"
 msgstr ""
 
-#: views/settings/tab_booking.php:397
+#: views/settings/tab_booking.php:416
 msgid "Booking cancellation"
 msgstr ""
 
-#: views/settings/tab_booking.php:398
+#: views/settings/tab_booking.php:417
 msgid ""
 "Select this option if you want your users able to cancel a booking from the "
 "front-end."
 msgstr ""
 
-#: views/settings/tab_booking.php:454
+#: views/settings/tab_booking.php:473
 msgid "Booking is not available at the moment, please contact us at "
 msgstr ""
 
@@ -976,7 +1088,7 @@ msgid "Provide the full address of your Salon"
 msgstr ""
 
 #: views/settings/tab_general.php:60 views/settings/tab_general.php:86
-#: views/settings/tab_general.php:126 salon.php:26
+#: views/settings/tab_general.php:135 salon.php:26
 msgid "-"
 msgstr ""
 
@@ -990,67 +1102,75 @@ msgstr ""
 msgid "Enable assistant selection"
 msgstr ""
 
-#: views/settings/tab_general.php:108
-msgid "Let your customers choose their favourite staff member."
-msgstr ""
-
-#: views/settings/tab_general.php:114
+#: views/settings/tab_general.php:123
 msgid "Enable assistant email on new bookings"
 msgstr ""
 
-#: views/settings/tab_general.php:137
+#: views/settings/tab_general.php:146
 msgid "Enable SMS verification"
 msgstr ""
 
-#: views/settings/tab_general.php:158
+#: views/settings/tab_general.php:167
 msgid "Account ID"
 msgstr ""
 
-#: views/settings/tab_general.php:161
+#: views/settings/tab_general.php:170
 msgid "Auth Token"
 msgstr ""
 
-#: views/settings/tab_general.php:166
+#: views/settings/tab_general.php:175
 msgid "Number Prefix"
 msgstr ""
 
-#: views/settings/tab_general.php:169
+#: views/settings/tab_general.php:178
 msgid "Sender's number"
 msgstr ""
 
-#: views/settings/tab_general.php:188
+#: views/settings/tab_general.php:197
 msgid "Send SMS notification on new bookings"
 msgstr ""
 
-#: views/settings/tab_general.php:192
+#: views/settings/tab_general.php:201
 msgid "Staff member notification number"
 msgstr ""
 
-#: views/settings/tab_general.php:199
+#: views/settings/tab_general.php:208
 msgid "Remind the appointment to the client with an SMS"
 msgstr ""
 
-#: views/settings/tab_general.php:202
+#: views/settings/tab_general.php:211
 msgid "SMS Timing"
 msgstr ""
 
-#: views/settings/tab_general.php:224
+#: views/settings/tab_general.php:233
 msgid "Send an SMS to selected attendant on new bookings"
 msgstr ""
 
-#: views/settings/tab_general.php:239
+#: views/settings/tab_general.php:248
 msgid "Number"
 msgstr ""
 
-#: views/settings/tab_general.php:242
+#: views/settings/tab_general.php:251
 msgid "Message"
 msgstr ""
 
-#: views/settings/tab_general.php:298
+#: views/settings/tab_general.php:277
+msgid "Remind the appointment to the client with an Email"
+msgstr ""
+
+#: views/settings/tab_general.php:280
+msgid "Email Timing"
+msgstr ""
+
+#: views/settings/tab_general.php:300
+msgid "Email Subject"
+msgstr ""
+
+#: views/settings/tab_general.php:369
 msgid "Enable ajax steps"
 msgstr ""
 
-#: views/settings/tab_general.php:309
+#: views/settings/tab_general.php:380
 msgid "Hide Bootstrap CSS"
 msgstr ""
 
@@ -1165,6 +1285,12 @@ msgstr ""
 #: views/shortcode/_form_actions.php:46
 #, php-format
 msgid "step %s of %s"
+msgstr ""
+
+#: views/shortcode/_attendants.php:93 views/shortcode/_m_attendants.php:83
+msgid ""
+"No assistants available for the selected time/slot - please choose another "
+"one"
 msgstr ""
 
 #: views/shortcode/_services.php:85

@@ -6,7 +6,8 @@ class SLN_Metabox_Attendant extends SLN_Metabox_Abstract
     {
         $postType = $this->getPostType();
         add_meta_box(
-            $postType . '-details',
+//            $postType . '-details',
+            'sln_service-details',
             __('Assistant Details', 'salon-booking-system'),
             array($this, 'details_meta_box'),
             $postType,
@@ -66,6 +67,17 @@ class SLN_Metabox_Attendant extends SLN_Metabox_Abstract
             'notav_7'    => 'bool',
             'email'    => 'text',
             'phone'    => 'text',
+            'services'    => 'nofilter',
         );
+    }
+
+    public function save_post($post_id, $post)
+    {
+        if(isset($_POST['_sln_attendant_services'])) {
+            foreach($_POST['_sln_attendant_services'] as $k => $v){
+                $_POST['_sln_attendant_services'][$k] = str_replace('sln_attendant_services_','', $v);
+            }
+        }
+        parent::save_post($post_id, $post);
     }
 }

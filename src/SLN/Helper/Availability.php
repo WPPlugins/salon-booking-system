@@ -36,7 +36,7 @@ class SLN_Helper_Availability
         $count    = SLN_Func::countDaysBetweenDatetimes($from, $interval->getToDate());
         $ret      = array();
         $avItems  = $this->getItems();
-        $hItems  = $this->getHolidaysItems();
+        $hItems   = $this->getHolidaysItems();
         while ($count > 0) {
             $date = $from->format('Y-m-d');
             $count--;
@@ -54,6 +54,7 @@ class SLN_Helper_Availability
 
         $ret     = array();
         $avItems = $this->getItems();
+        $hItems  = $this->getHolidaysItems();
         $hb      = $this->getHoursBeforeHelper();
         $from = $hb->getFromDate();
         $to = $hb->getToDate();
@@ -62,6 +63,7 @@ class SLN_Helper_Availability
             $d = new SLN_DateTime($date->format('Y-m-d') . ' ' . $time);
             if (
                 $avItems->isValidDatetime($d)
+                && $hItems->isValidDatetime($d)
                 && $this->isValidDate($d)
                 && $this->isValidTime($d)
                 && $d > $from && $d < $to
@@ -112,6 +114,33 @@ class SLN_Helper_Availability
     public function getBookingsHourCount($hour = null, $minutes = null)
     {
         return $this->getDayBookings()->countBookingsByHour($hour, $minutes);
+    }
+
+    public function validateAttendantService(SLN_Wrapper_Attendant $attendant, SLN_Wrapper_Service $service)
+    {
+        if(!$attendant->hasAllServices()){
+            if (!$attendant->hasService($service)) {
+                return array(
+                    __('This assistant is not available for the selected service', 'salon-booking-system')
+                );
+            }
+        }
+    }
+
+    public function validateAttendantServices(SLN_Wrapper_Attendant $attendant, array $services)
+    {
+        if($attendant->hasAllServices()){
+            return;
+        }
+
+        /** @var SLN_Wrapper_Service $service */
+        foreach($services as $service) {
+            if (!$attendant->hasService($service)) {
+                return array(
+                    __('This assistant is not available for any of the selected services', 'salon-booking-system')
+                );
+            }
+        }
     }
 
     public function validateAttendant(SLN_Wrapper_Attendant $attendant, $duration = null)
