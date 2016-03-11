@@ -3,7 +3,7 @@ Contributors: wordpresschef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
 Tested up to: 4.4
-Stable tag: 2.3
+Stable tag: 2.3.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Salon booking  is the best solution for:
 * **TUTORS**
 
 
-It’s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
+Itâ€™s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
 
 Salon booking is provided with a intuitive back-end bookings calendar where administrator have a quick overview of all the upcoming reservations.
 
@@ -115,7 +115,7 @@ Avoid spam and verify your customers identity using an SMS verification process 
 
 * Staff user role
 
-You can give access to the back-end to your salon staff limiting them to manage only the booking and calendar settings pages using the custom Salon staff user role. 
+You can give access to the back-end to your salon staff limiting them to manage only the booking and calendar settings pages using the custom Salon staffÂ user role. 
 
 
 * Intuitive bookings calendar
@@ -134,7 +134,7 @@ Administrator can set the open and closing days and the time slots using our mul
 
 
 * Accept online Payments
-Salon booking is ready to accept online payments with Paypal. You can decide if user can pay in advance using credit cards or pay later once arrived at the salon.
+Salon booking is ready to accept online payments with Paypal. You can decide if user can pay in advance using credit cards or pay laterÂ once arrived at the salon.
 
 
 * Create as many services as you want
@@ -142,7 +142,7 @@ Easily create as many services as you need, edit or delete them as a simple post
 
 
 * Full control of every single service
-Set  its price, duration, days of non availability, and a brief description. You can even make a difference between main and optional services.
+Set  its price, duration, days of non availability, and a brief description. You can even make a difference between mainÂ and optionalÂ services.
 
 
 * Full control of every single booking
@@ -214,7 +214,7 @@ Languages available:
  
 = Are there any conflicts with other plugins? =
 
-At the moment we didn’t spot any conflicts with other plugins.
+At the moment we didnâ€™t spot any conflicts with other plugins.
 
  
 = Is it possible to customise the look and feel of the plugin front-end? =
@@ -255,6 +255,17 @@ http://salon.wordpresschef.it
 
 == Changelog ==
 
+11.03.2016
+
+* Fixed bug on calendar daily view 
+* Fixed bug on SMS verification code
+* Fixed bug on Holidays rules 
+* Fixed minor CSS bugs 
+
+03.03.2016
+
+* Fixed italian strings inside Assistant and Service detail page
+
 19.02.2016
 
 * Fixed bug with French and Deutsch languages
@@ -277,7 +288,7 @@ http://salon.wordpresschef.it
 
 * Fixed bug on booking algorithm 
 * Fixed minor Php Warnings and Notices
-* Changed the order of Salon booking back-end menù
+* Changed the order of Salon booking back-end menÃ¹
 * Layout improvements to the back-end Calendar
 
 12.01.2016
@@ -378,7 +389,7 @@ Date-picker multi-languages support fix
 
 1.0.1 13/05/2015
 
-* Added “Assistant selection" option
+* Added â€œAssistant selection" option
 * Added "SMS Verification" option
 * Add "Salon staff" new users role
 * Fixed booking system bug
