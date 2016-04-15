@@ -39,8 +39,14 @@ function sln_init($) {
 
     // CHECKBOXES
     $('#sln-salon input:checkbox').each(function () {
-        $(this).click(function () {
-            $(this).parent().toggleClass("is-checked");
+        $(this).change(function () {
+            if($(this).is(':checked')) {
+                $(this).parent().addClass("is-checked");
+            }
+            else {
+                $(this).parent().removeClass("is-checked");
+            }
+
         })
     });
     // RADIOBOXES
@@ -59,9 +65,9 @@ function sln_init($) {
 
 }
 function sln_loadStep($, data) {
-    var loadingMessage = '<img src="' + salon.loading + '" alt="loading .." width="16" height="16" /> loading..';
+    var loadingMessage = '<div class="sln-loader-wrapper"><div class="sln-loader">Loading...</div></div>';
     data += "&action=salon&method=salonStep&security=" + salon.ajax_nonce;
-    $('#sln-notifications').html(loadingMessage);
+    $('#sln-notifications').html(loadingMessage).addClass('sln-notifications--active');
     $.ajax({
         url: salon.ajax_url,
         data: data,
@@ -98,8 +104,8 @@ function sln_stepDate($) {
         });
 
         $.each(items.times, function(key, value) {
-           $('.hour[data-ymd="'+value+'"]').removeClass('disabled'); 
-           $('.minute[data-ymd="'+value+'"]').removeClass('disabled'); 
+           $('.hour[data-ymd="'+value+'"]').removeClass('disabled');
+           $('.minute[data-ymd="'+value+'"]').removeClass('disabled');
            $('.hour[data-ymd="'+value.split(':')[0]+':00"]').removeClass('disabled');
         });
             doingFunc = false;
@@ -111,10 +117,11 @@ function sln_stepDate($) {
 
     function validate(obj, autosubmit) {
         var form = $(obj).closest('form');
-        var validatingMessage = '<img src="' + salon.loading + '" alt="loading .." width="16" height="16" /> '+salon.txt_validating;
+        //var validatingMessage = '<img src="' + salon.loading + '" alt="loading .." width="16" height="16" /> '+salon.txt_validating;
+        var validatingMessage = '<div class="sln-alert sln-alert--wait">'+salon.txt_validating+'</div>';
         var data = form.serialize();
         data += "&action=salon&method=checkDate&security=" + salon.ajax_nonce;
-        $('#sln-notifications').html(validatingMessage);
+        $('#sln-notifications').addClass('sln-notifications--active').html(validatingMessage);
         $.ajax({
             url: salon.ajax_url,
             data: data,
@@ -122,7 +129,7 @@ function sln_stepDate($) {
             dataType: 'json',
             success: function (data) {
                 if (!data.success) {
-                    var alertBox = $('<div class="alert alert-danger"></div>');
+                    var alertBox = $('<div class="sln-alert sln-alert--problem"></div>');
                     $(data.errors).each(function () {
                         alertBox.append('<p>').html(this);
                     });
@@ -132,7 +139,7 @@ function sln_stepDate($) {
                     isValid = false;
                 } else {
                     $('#sln-step-submit').attr('disabled', false);
-                    $('#sln-notifications').html('');
+                    $('#sln-notifications').html('').removeClass('sln-notifications--active');
                     isValid = true;
                     if (autosubmit)
                         submit();
@@ -182,7 +189,6 @@ function sln_stepDate($) {
 function sln_serviceTotal($) {
     var $checkboxes = $('.sln-service-list input[type="checkbox"]');
     var $totalbox = $('#services-total');
-    var freeMinutes = parseInt($totalbox.data('minutes'));
     function evalTot() {
         var tot = 0;
         $checkboxes.each(function () {
@@ -193,26 +199,59 @@ function sln_serviceTotal($) {
         $totalbox.text($totalbox.data('symbol-left') + tot.formatMoney(2) + $totalbox.data('symbol-right'));
     }
 
-    function evalDuration(obj){
-        var minutes = parseInt($(obj).data('duration'));
-        if($(obj).is(':checked')){
-            freeMinutes -=  minutes;
-        }else{
-            freeMinutes +=  minutes;
+    function checkServices($) {
+        var form, data;
+        if ($('#salon-step-services').size()) {
+            form = $('#salon-step-services');
+            data = form.serialize() + "&action=salon&method=CheckServices&part=primaryServices&security=" + salon.ajax_nonce;
         }
-        if(freeMinutes < 0){
-            $('#availabilityerror').show();
-            $('#sln-step-submit').attr('disabled', true);
-        }else{
-            $('#availabilityerror').hide();
-            $('#sln-step-submit').attr('disabled', false);
+        else if ($('#salon-step-secondary').size()) {
+            form = $('#salon-step-secondary');
+            data = form.serialize() + "&action=salon&method=CheckServices&part=secondaryServices&security=" + salon.ajax_nonce;
         }
+        else {
+            return;
+        }
+
+        $.ajax({
+            url: salon.ajax_url,
+            data: data,
+            method: 'POST',
+            dataType: 'json',
+            success: function (data) {
+                if (!data.success) {
+                    var alertBox = $('<div class="sln-alert sln-alert--problem"></div>');
+                    $.each(data.errors, function () {
+                        alertBox.append('<p>').html(this);
+                    });
+                }
+                else {
+                    $('.alert').remove();
+                    $.each(data.services, function(index, value) {
+                        var checkbox = $('#sln_services_' + index);
+                        var errorsArea = $('#sln_services_' + index+ ' .errors-area');
+                        if (value.status == -1) {
+                            var alertBox = $('<div class="sln-alert sln-alert-medium sln-alert--problem"><p>' + value.error + '</p></div>');
+                            checkbox.attr('checked', false).attr('disabled', 'disabled').change();
+                            errorsArea.html(alertBox);
+                        }
+                        else if (value.status == 0) {
+                            checkbox.attr('checked', false).attr('disabled', false).change();
+                        }
+                        else if (value.status == 1) {
+                            checkbox.attr('checked', true).change();
+                        }
+                    });
+                    evalTot();
+                }
+            }
+        });
     }
 
     $checkboxes.click(function () {
-        evalTot();
-        evalDuration(this);
+        checkServices($);
     });
+    checkServices($);
     evalTot();
 }
 
@@ -274,7 +313,7 @@ function initTimepickers($) {
                 .on('place', function () {
                     $('body').trigger('sln_date');
                 })
- 
+
                .data('datetimepicker').picker;
             picker.addClass('timepicker');
         }

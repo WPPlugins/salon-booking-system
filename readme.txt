@@ -2,8 +2,8 @@
 Contributors: wordpresschef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
-Tested up to: 4.4
-Stable tag: 2.3.2
+Tested up to: 4.5
+Stable tag: 3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Salon booking  is the best solution for:
 * **TUTORS**
 
 
-Itâ€™s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
+It’s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
 
 Salon booking is provided with a intuitive back-end bookings calendar where administrator have a quick overview of all the upcoming reservations.
 
@@ -48,15 +48,19 @@ Salon booking works with double booking algorithms:
 
 **Recently added**: 
 
+* High End booking algorithm - controls availability of service and assigned assistant during a specific time frame
+* Multiple assistants selection
+* Weekly scheduling multiple rules even for assistants and services
+* Front-end booking form layout style
+
+
+**With Salon Booking you can also..**
+
 * Customers management archive
 * Holidays rules hourly range added
 * Week start on..
 * Email booking reminder 
 * Filter assistants by services
-
-
-**With Salon Booking you can also..**
-
 * Import / Export settings tool
 * More intervals available for "Session average duration" option
 * Auto hide columns on Booking my Account page when Assistant selection is not active and when "Hide price" is active
@@ -115,7 +119,7 @@ Avoid spam and verify your customers identity using an SMS verification process 
 
 * Staff user role
 
-You can give access to the back-end to your salon staff limiting them to manage only the booking and calendar settings pages using the custom Salon staffÂ user role. 
+You can give access to the back-end to your salon staff limiting them to manage only the booking and calendar settings pages using the custom Salon staff user role. 
 
 
 * Intuitive bookings calendar
@@ -134,7 +138,7 @@ Administrator can set the open and closing days and the time slots using our mul
 
 
 * Accept online Payments
-Salon booking is ready to accept online payments with Paypal. You can decide if user can pay in advance using credit cards or pay laterÂ once arrived at the salon.
+Salon booking is ready to accept online payments with Paypal. You can decide if user can pay in advance using credit cards or pay later once arrived at the salon.
 
 
 * Create as many services as you want
@@ -142,7 +146,7 @@ Easily create as many services as you need, edit or delete them as a simple post
 
 
 * Full control of every single service
-Set  its price, duration, days of non availability, and a brief description. You can even make a difference between mainÂ and optionalÂ services.
+Set  its price, duration, days of non availability, and a brief description. You can even make a difference between main and optional services.
 
 
 * Full control of every single booking
@@ -199,22 +203,25 @@ The plugin can be translated in any languages  creating a .po file or using WPML
 
 NOTE: Put your own translation files inside wp-content/languages/plugins
 
+Languages available:
+
+*Russian
+*Turkish
+*French
+*Italian
+*Spanish
+*Danish
+*German
+*Swedish
+
 If you want to contribuite to plugin translation please visit:
 
 https://www.transifex.com/projects/p/salon-booking-system/
 
-Languages available:
-
-*English
-*German
-*French
-*Italian
-*Dutch
-
  
 = Are there any conflicts with other plugins? =
 
-At the moment we didnâ€™t spot any conflicts with other plugins.
+At the moment we didn’t spot any conflicts with other plugins.
 
  
 = Is it possible to customise the look and feel of the plugin front-end? =
@@ -255,6 +262,19 @@ http://salon.wordpresschef.it
 
 == Changelog ==
 
+14.04.2016
+
+* Salon staff role bug fix
+* Parallel booking bug fix
+* Time format inside Booking My Account page
+* Resend SMS verification code bug fix
+* Wrong time format inside Calendar daily view
+* Google Calendar syncronization legal time bug fix
+* Improvement back-end calendar weekly view
+* Front-end booking form restyling
+* Blank page after reservation approval from back-end bug fix
+
+
 11.03.2016
 
 * Fixed bug on calendar daily view 
@@ -288,7 +308,7 @@ http://salon.wordpresschef.it
 
 * Fixed bug on booking algorithm 
 * Fixed minor Php Warnings and Notices
-* Changed the order of Salon booking back-end menÃ¹
+* Changed the order of Salon booking back-end menù
 * Layout improvements to the back-end Calendar
 
 12.01.2016
@@ -389,12 +409,29 @@ Date-picker multi-languages support fix
 
 1.0.1 13/05/2015
 
-* Added â€œAssistant selection" option
+* Added “Assistant selection" option
 * Added "SMS Verification" option
 * Add "Salon staff" new users role
 * Fixed booking system bug
 
 == Upgrade Notice ==
 
-= 2.0 =
-This new version brings a lot of new features, back-end settings redesign and some bug fixes. Probably you'll need to update your translations.
+= 3.0 =
+Read Carefully before update: <br />
+This is a major update of Salon Booking. <br /><br />
+
+We highly suggest you to: <br /><br />
+
+1 - back-up your files ( even Salon Booking 2.3.2 version )<br />
+2 - back-up your database<br />
+3 - back-up your translations<br />
+4 - back-up your CSS customisations<br /><br />
+
+The 2.4 version has changed the front-end booking form layout and some CSS classes has been changed too. Be prepared to update your CSS customisations once the update of Salon Booking has been completed.<br /><br />
+
+The 2.4 version has a new algorithm, more precise, and require a “Database updater” to be launched once the new version has been installed.<br /><br />
+
+In case of doubts you could install this new version on a development website first and check what’s new.<br />
+If you feel confident with the new version you can proceed with the plugin update on your production webiste.<br /><br />
+
+You could also contact us on support@wordpresschef.it

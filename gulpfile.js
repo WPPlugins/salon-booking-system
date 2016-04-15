@@ -14,8 +14,16 @@ var sassOptions = {
   outputStyle: 'expanded'
 };
 
+//gulp.task('sass', function () {
+//  gulp.src('./scss/**/*.scss')
+//    //.pipe(sourcemaps.init())
+//    .pipe(sass().on('error', sass.logError))
+//    //.pipe(sourcemaps.write())
+//    .pipe(gulp.dest('./css'))
+//    .pipe( livereload() );
+//});
 gulp.task('sass', function () {
-  gulp.src('./scss/**/*.scss')
+  gulp.src('./scss/salon.scss')
     //.pipe(sourcemaps.init())
     .pipe(sass().on('error', sass.logError))
     //.pipe(sourcemaps.write())
@@ -23,8 +31,25 @@ gulp.task('sass', function () {
     .pipe( livereload() );
 });
 
+gulp.task('adminsass', function () {
+  gulp.src('./scss/admin.scss')
+    //.pipe(sourcemaps.init())
+    .pipe(sass().on('error', sass.logError))
+    //.pipe(sourcemaps.write())
+    .pipe(gulp.dest('./css'))
+    .pipe( livereload() );
+});
 gulp.task('less', function () {
   return gulp.src('less/salon.less')
+    .pipe(less({
+      paths: [ path.join(__dirname, 'less', 'includes') ]
+    }))
+    .pipe(gulp.dest('css'))
+    .pipe( livereload() );
+});
+
+gulp.task('admindtepicker', function () {
+  return gulp.src('less/datepicker_admin.less')
     .pipe(less({
       paths: [ path.join(__dirname, 'less', 'includes') ]
     }))
