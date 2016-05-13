@@ -10,11 +10,13 @@ class SLN_Helper_Availability
     private $dayBookings;
     /** @var  SLN_Helper_HoursBefore */
     private $hoursBefore;
+    private $attendantsEnabled;
 
     public function __construct(SLN_Plugin $plugin)
     {
         $this->settings = $plugin->getSettings();
         $this->initialDate = $plugin->getBookingBuilder()->getEmptyValue();
+        $this->attendantsEnabled = $this->settings->isAttendantsEnabled();
     }
 
     public function getHoursBeforeHelper()
@@ -122,6 +124,10 @@ class SLN_Helper_Availability
         return $this->getDayBookings()->countBookingsByHour($hour, $minutes);
     }
 
+    public function getMinutesIntervals(){
+        return $this->getDayBookings()->getMinutesIntervals();
+    }
+
     public function validateAttendantService(SLN_Wrapper_Attendant $attendant, SLN_Wrapper_Service $service)
     {
         if (!$attendant->hasAllServices()) {
@@ -170,34 +176,28 @@ class SLN_Helper_Availability
         $endAt = clone $date;
         $endAt->modify('+'.SLN_Func::getMinutesFromDuration($duration).'minutes');
 
-        $interval = min(SLN_Enum_Interval::toArray());
-        $times = SLN_Func::filterTimes(SLN_Func::getMinutesIntervals($interval), $startAt, $endAt);
+        $times = SLN_Func::filterTimes($this->getMinutesIntervals(), $startAt, $endAt);
         foreach ($times as $time) {
-            SLN_Plugin::addLog(__CLASS__.sprintf(' checking time %s', $time->format('Ymd H:i')));
-            $time = $this->getDayBookings()->getTime($time->format('H'), $time->format('i'));
-            if ($attendant->isNotAvailableOnDate($time)) {
-                SLN_Plugin::addLog(
-                    __CLASS__.sprintf(' - attendant %s by date(%s) not available', $attendant, $time->format('Ymd H:i'))
-                );
-
-                return array(
-                    __('This attendant is unavailable ', 'salon-booking-system').$attendant->getNotAvailableString(),
-                );
+            if ($ret = $this->validateAttendantOnTime($attendant, $time)) {
+                return $ret;
             }
+        }
+    }
 
-            $ids = $this->getDayBookings()->countAttendantsByHour($time->format('H'), $time->format('i'));
-            if (
-                isset($ids[$attendant->getId()])
-                && $ids[$attendant->getId()] >= 0
-            ) {
-                SLN_Plugin::addLog(
-                    __CLASS__.sprintf(' - attendant %s by date(%s) busy', $attendant, $time->format('Ymd H:i'))
-                );
+    private function validateAttendantOnTime(SLN_Wrapper_Attendant $attendant, DateTime $time)
+    {
+        SLN_Plugin::addLog(__CLASS__.sprintf(' checking time %s', $time->format('Ymd H:i')));
+        $time = $this->getDayBookings()->getTime($time->format('H'), $time->format('i'));
+        if ($attendant->isNotAvailableOnDate($time)) {
+            return SLN_Helper_Availability_ErrorHelper::doAttendantNotAvailable($attendant, $time);
+        }
 
-                return array(
-                    sprintf(__('This assistant is full at %s', 'salon-booking-system'), $time->format('H:i')),
-                );
-            }
+        $ids = $this->getDayBookings()->countAttendantsByHour($time->format('H'), $time->format('i'));
+        if (
+            isset($ids[$attendant->getId()])
+            && $ids[$attendant->getId()] >= 0
+        ) {
+            return SLN_Helper_Availability_ErrorHelper::doAttendantBusy($attendant, $time);
         }
     }
 
@@ -219,68 +219,60 @@ class SLN_Helper_Availability
         $endAt = clone $date;
         $endAt->modify('+'.SLN_Func::getMinutesFromDuration($duration).'minutes');
 
-        $attendants = $service->getAttendants();
-        $interval = min(SLN_Enum_Interval::toArray());
-        $times = SLN_Func::filterTimes(SLN_Func::getMinutesIntervals($interval), $startAt, $endAt);
+        $times = SLN_Func::filterTimes($this->getMinutesIntervals(), $startAt, $endAt);
         foreach ($times as $time) {
-            SLN_Plugin::addLog(__CLASS__.sprintf(' checking time %s', $time->format('Ymd H:i')));
-            $time = $this->getDayBookings()->getTime($time->format('H'), $time->format('i'));
-
-            if (!$this->isValidOnlyTime($time)) {
-                SLN_Plugin::addLog(
-                    __CLASS__.sprintf(' - limit of parallels bookings at date(%s)', $time->format('Ymd H:i'))
-                );
-
-                return array(
-                    __('Limit of parallels bookings at ', 'salon-booking-system').$time->format('H:i'),
-                );
+            if ($ret = $this->validateServiceOnTime($service, $time)) {
+                return $ret;
             }
 
-            if ($service->isNotAvailableOnDate($time)) {
-                SLN_Plugin::addLog(
-                    __CLASS__.sprintf(' - service %s by date(%s) not available', $service, $time->format('Ymd H:i'))
-                );
+        }
+    }
 
-                return array(
-                    __('This service is unavailable ', 'salon-booking-system').'<br/>'.
-                    __('Availability: ', 'salon-booking-system').$service->getNotAvailableString(),
-                );
+    private function validateServiceOnTime(SLN_Wrapper_Service $service, DateTime $time)
+    {
+        SLN_Plugin::addLog(__CLASS__.sprintf(' checking time %s', $time->format('Ymd H:i')));
+        $time = $this->getDayBookings()->getTime($time->format('H'), $time->format('i'));
+
+        $avItems = $this->getItemsWithoutServiceOffset();
+        if (!$avItems->isValidDatetime($time)) {
+            return SLN_Helper_Availability_ErrorHelper::doServiceNotEnoughTime($service, $time);
+        }
+
+        if (!$this->isValidOnlyTime($time)) {
+            return SLN_Helper_Availability_ErrorHelper::doLimitParallelBookings($time);
+        }
+
+        if ($service->isNotAvailableOnDate($time)) {
+            return SLN_Helper_Availability_ErrorHelper::doServiceNotAvailableOnDate($service, $time);
+        }
+
+        if ($ret = $this->validateServiceAttendantsOnTime($service, $time)) {
+            return $ret;
+        }
+        $ids = $this->getDayBookings()->countServicesByHour($time->format('H'), $time->format('i'));
+        if (
+            $service->getUnitPerHour() > 0
+            && isset($ids[$service->getId()])
+            && $ids[$service->getId()] >= $service->getUnitPerHour()
+        ) {
+            return SLN_Helper_Availability_ErrorHelper::doServiceFull($service, $time);
+        }
+    }
+
+    private function validateServiceAttendantsOnTime(SLN_Wrapper_Service $service, DateTime $time)
+    {
+        if (!$this->attendantsEnabled) {
+            return;
+        }
+        $attendants = $service->getAttendants();
+        foreach ($attendants as $k => $attendant) {
+            if ($this->validateAttendant($attendant, $time)) {
+                unset($attendants[$k]);
             }
+        }
 
-            foreach ($attendants as $k => $attendant) {
-                if ($this->validateAttendant($attendant, $time)) {
-                    unset($attendants[$k]);
-                }
-            }
-
-            if (empty($attendants)) {
-                SLN_Plugin::addLog(
-                    __CLASS__.sprintf(
-                        ' - all of the assistants for service %s by date(%s) are busy',
-                        $service,
-                        $time->format('Ymd H:i')
-                    )
-                );
-
-                return array(
-                    __('No assistants available for this service at ', 'salon-booking-system').$time->format('H:i'),
-                );
-            }
-
-            $ids = $this->getDayBookings()->countServicesByHour($time->format('H'), $time->format('i'));
-            if (
-                $service->getUnitPerHour() > 0
-                && isset($ids[$service->getId()])
-                && $ids[$service->getId()] >= $service->getUnitPerHour()
-            ) {
-                SLN_Plugin::addLog(
-                    __CLASS__.sprintf(' - service %s by date(%s) busy', $service, $time->format('Ymd H:i'))
-                );
-
-                return array(
-                    sprintf(__('The service for %s is currently full', 'salon-booking-system'), $time->format('H:i')),
-                );
-            }
+        if (empty($attendants)) {
+            return SLN_Helper_Availability_ErrorHelper::doServiceAllAttendantsBusy($service, $time);
         }
     }
 
@@ -317,9 +309,10 @@ class SLN_Helper_Availability
         $ret = array();
         $date = $this->date;
 
-        $bookingOffsetEnabled = SLN_Plugin::getInstance()->getSettings()->get('reservation_interval_enabled');
-        $bookingOffset = SLN_Plugin::getInstance()->getSettings()->get('minutes_between_reservation');
-        $isMultipleAttSelection = SLN_Plugin::getInstance()->getSettings()->get('m_attendant_enabled');
+        $s = $this->settings;
+        $bookingOffsetEnabled = $s->get('reservation_interval_enabled');
+        $bookingOffset = $s->get('minutes_between_reservation');
+        $isMultipleAttSelection = $s->get('m_attendant_enabled');
         $interval = min(SLN_Enum_Interval::toArray());
 
         foreach ($newServices as $service) {
@@ -343,22 +336,8 @@ class SLN_Helper_Availability
                             $bookingService->getStartsAt()
                         );
                     }
-                    if (empty($serviceErrors) && !$isMultipleAttSelection) {
-                        if (is_null($availAtts)) {
-                            $availAtts = $this->getAvailableAttsIdsForServiceOnTime(
-                                $bookingService->getService(),
-                                $bookingService->getEndsAt(),
-                                $bookingService->getDuration()
-                            );
-                        }
-                        $availAtts = array_intersect(
-                            $availAtts,
-                            $this->getAvailableAttsIdsForServiceOnTime(
-                                $bookingService->getService(),
-                                $bookingService->getEndsAt(),
-                                $bookingService->getDuration()
-                            )
-                        );
+                    if (empty($serviceErrors) && $this->attendantsEnabled && !$isMultipleAttSelection) {
+                        $availAtts = $this->getAvailableAttendantForService($availAtts, $bookingService);
                         if (empty($availAtts)) {
                             $errorMsg = __(
                                 'An assistant for selected services can\'t perform this service',
@@ -369,16 +348,12 @@ class SLN_Helper_Availability
                     }
 
                     if (!empty($serviceErrors)) {
-                        if ($bookingService->getService()->getId() == $service->getId()) {
-                            $error = $serviceErrors[0];
-                        } else {
-                            $tmp = $bookingServices->findByService($service->getId());
-                            $error = !empty($errorMsg) ? $errorMsg : __(
-                                    'You already selected service at',
-                                    'salon-booking-system'
-                                ).($tmp ? ' '.$tmp->getStartsAt()->format('H:i') : '');
-                        }
-                        $ret[$service->getId()] = array($error);
+                        $ret[$service->getId()] = $this->processServiceErrors(
+                            $bookingServices,
+                            $bookingService,
+                            $service,
+                            $serviceErrors
+                        );
                         break;
                     }
                 }
@@ -390,6 +365,46 @@ class SLN_Helper_Availability
         }
 
         return $ret;
+    }
+
+    private function processServiceErrors(
+        SLN_Wrapper_Booking_Services $bookingServices,
+        SLN_Wrapper_Booking_Service $bookingService,
+        SLN_Wrapper_Service $service,
+        $serviceErrors
+    ) {
+        if ($bookingService->getService()->getId() == $service->getId()) {
+            $error = $serviceErrors[0];
+        } else {
+            $tmp = $bookingServices->findByService($service->getId());
+            $error = !empty($errorMsg) ? $errorMsg : __(
+                    'You already selected service at',
+                    'salon-booking-system'
+                ).($tmp ? ' '.$tmp->getStartsAt()->format('H:i') : '');
+        }
+
+        return array($error);
+    }
+
+    private function getAvailableAttendantForService($availAtts = null, SLN_Wrapper_Booking_Service $bookingService)
+    {
+        if (is_null($availAtts)) {
+            $availAtts = $this->getAvailableAttsIdsForServiceOnTime(
+                $bookingService->getService(),
+                $bookingService->getEndsAt(),
+                $bookingService->getDuration()
+            );
+        }
+        $availAtts = array_intersect(
+            $availAtts,
+            $this->getAvailableAttsIdsForServiceOnTime(
+                $bookingService->getService(),
+                $bookingService->getEndsAt(),
+                $bookingService->getDuration()
+            )
+        );
+
+        return $availAtts;
     }
 
     public function getAvailableAttsIdsForServiceOnTime(
@@ -407,7 +422,7 @@ class SLN_Helper_Availability
 
         $attendants = $service->getAttendants();
         $interval = min(SLN_Enum_Interval::toArray());
-        $times = SLN_Func::filterTimes(SLN_Func::getMinutesIntervals($interval), $startAt, $endAt);
+        $times = SLN_Func::filterTimes($this->getMinutesIntervals(), $startAt, $endAt);
         foreach ($times as $time) {
             foreach ($attendants as $k => $attendant) {
                 if ($this->validateAttendant($attendant, $time)) {
@@ -424,7 +439,7 @@ class SLN_Helper_Availability
 
     public function validateTimePeriod($interval, $start, $end)
     {
-        $times = SLN_Func::filterTimes(SLN_Func::getMinutesIntervals($interval), $start, $end);
+        $times = SLN_Func::filterTimes($this->getMinutesIntervals(), $start, $end);
         foreach ($times as $time) {
             $time = $this->getDayBookings()->getTime($time->format('H'), $time->format('i'));
             if (!$this->isValidOnlyTime($time)) {
@@ -441,10 +456,24 @@ class SLN_Helper_Availability
     public function getItems()
     {
         if (!isset($this->items)) {
-            $this->items = new SLN_Helper_AvailabilityItems($this->settings->get('availabilities'));
+            $duration = SLN_Plugin::getInstance()->getRepository(SLN_Plugin::POST_TYPE_SERVICE)->getMinPrimaryServiceDuration();
+            $offset = SLN_Func::getMinutesFromDuration($duration)*60;
+            $this->items = new SLN_Helper_AvailabilityItems($this->settings->get('availabilities'), $offset);
         }
 
         return $this->items;
+    }
+
+    /**
+     * @return SLN_Helper_AvailabilityItems
+     */
+    public function getItemsWithoutServiceOffset()
+    {
+        if (!isset($this->itemsWithoutServiceOffset)) {
+            $this->itemsWithoutServiceOffset = new SLN_Helper_AvailabilityItems($this->settings->get('availabilities'));
+        }
+
+        return $this->itemsWithoutServiceOffset;
     }
 
     /**

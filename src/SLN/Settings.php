@@ -100,8 +100,14 @@ class SLN_Settings
 
     public function getThankyouPageId()
     {
-        return $this->settings['thankyou'];
+        return $this->get('thankyou');
     }
+    
+    public function getBookingmyaccountPageId()
+    {
+        return $this->get('bookingmyaccount');
+    }
+
 
     public function isDisabled()
     {
@@ -183,5 +189,27 @@ class SLN_Settings
     public function isHidePrices()
     {
         return $this->get('hide_prices') == 1 ? true : false;
+    }
+
+    public function isAttendantsEnabled()
+    {
+        return $this->get('attendants_enabled') ? true : false;
+    }
+
+    public function getCustomText($key) {
+        $custom_texts = $this->get('custom_texts');
+        if (isset($custom_texts[$key]) && !empty($custom_texts[$key])) {
+            return $custom_texts[$key];
+        }
+
+        return $key;
+    }
+
+    public function setCustomText($key, $value) {
+        $custom_texts = $this->get('custom_texts');
+        $custom_texts[$key] = $value;
+        $this->set('custom_texts', $custom_texts);
+
+        return true;
     }
 }

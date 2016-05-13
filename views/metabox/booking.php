@@ -11,7 +11,7 @@ $allServices = $sRepo->getAll();
 /** @var SLN_Repository_AttendantRepository $sRepo */
 $sRepo =  $plugin->getRepository(SLN_Plugin::POST_TYPE_ATTENDANT);
 $allAttendants = $sRepo->getAll();
-
+SLN_Action_InitScripts::enqueueCustomBookingUser()
 ?>
 <?php if(isset($_SESSION['_sln_booking_user_errors'])): ?>
     <div class="error">
@@ -66,8 +66,15 @@ $allAttendants = $sRepo->getAll();
                 ); ?>
             </div>
         </div>
-        <div class="col-md-3 col-sm-6" id="sln-notifications"  data-valid-message="<?php _e('OK! the date and time slot you selected is available','salon-booking-system'); ?>"></div>
+       
     </div>
+
+ <div class="row form-inline">
+
+     <div class="col-md-6 col-sm-6" id="sln-notifications"  data-valid-message="<?php _e('OK! the date and time slot you selected is available','salon-booking-system'); ?>"></div>
+
+ </div>
+
 </span>
 
     <div class="sln_booking-topbuttons">
@@ -96,7 +103,7 @@ $allAttendants = $sRepo->getAll();
     </div>
 
 <div class="row">
-        <div class="col-md-6 col-sm-6 sln-select">
+        <div class="col-md-6 col-sm-6">
         <label for="sln-update-user-field"><?php _e('Search for existing users', 'salon-booking-system') ?></label>
             <select id="sln-update-user-field"
                  data-nomatches="<?php _e('no users found','salon-booking-system')?>"
@@ -244,8 +251,8 @@ $allAttendants = $sRepo->getAll();
                 <div class="col-xs-6 col-sm-1 col-md-1"><h4><?php _e('End at', 'salon-booking-system') ?></h4></div>
             <?php endif; ?>
             <div class="col-xs-12 col-sm-4 col-md-4"><h4><?php _e('Service', 'salon-booking-system') ?></h4></div>
-            <div class="col-xs-12 col-sm-2 col-md-2"><h4><?php _e('Attendant', 'salon-booking-system') ?></h4></div>
-            <div class="col-xs-12 col-sm-4 col-md-4"><h4><?php _e('', 'salon-booking-system') ?></h4></div>
+            <div class="col-xs-12 col-sm-3 col-md-3"><h4><?php _e('Attendant', 'salon-booking-system') ?></h4></div>
+            <div class="col-xs-12 col-sm-2 col-md-2"><h4><?php _e('', 'salon-booking-system') ?></h4></div>
         </div>
         <?php
 
@@ -309,7 +316,7 @@ $allAttendants = $sRepo->getAll();
                 )
                 ?>
             </div>
-            <div class="col-xs-12 col-sm-2 col-md-2 sln-select">
+            <div class="col-xs-12 col-sm-3 col-md-3 sln-select">
                 <?php SLN_Form::fieldSelect(
                     '_sln_booking[attendants][' . $bookingService->getService()->getId() . ']',
                     array($bookingService->getAttendant()->getId() => $bookingService->getAttendant()->getName()),
@@ -318,7 +325,7 @@ $allAttendants = $sRepo->getAll();
                     true
                 ) ?>
             </div>
-            <div class="col-xs-12 col-sm-4 col-md-4">
+            <div class="col-xs-12 col-sm-2 col-md-2">
                 <div>
                     <button class="sln-btn sln-btn--problem sln-btn--big sln-btn--icon sln-icon--trash" data-collection="remove"><?php echo __('Remove', 'salon-booking-system')?></button>
                 </div>
@@ -363,20 +370,20 @@ $allAttendants = $sRepo->getAll();
                 }
                 ?>
             </div>
-            <div class="col-xs-12 col-sm-2 col-md-2 sln-select">
+            <div class="col-xs-12 col-sm-3 col-md-3 sln-select">
                 <select class="sln-select" name="_sln_booking_attendant_select" id="_sln_booking_attendant_select">
                     <option value=""><?php _e('Select an assistant','salon-booking-system') ?></option>
                 </select>
             </div>
-            <div class="col-xs-12 col-sm-4 col-md-4">
+            <div class="col-xs-12 col-sm-2 col-md-2">
                 <button data-collection="addnewserviceline"class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--file">
-                    <?php _e('Add new','salon-booking-system') ?>
+                    <?php _e('Add service','salon-booking-system') ?>
                 </button>
             </div>
         </div>
         <script>
-            var servicesData = '<?php echo json_encode($servicesData); ?>';
-            var attendantsData = '<?php echo json_encode($attendantsData); ?>';
+            var servicesData = '<?php echo addslashes(json_encode($servicesData)); ?>';
+            var attendantsData = '<?php echo addslashes(json_encode($attendantsData)); ?>';
             var lineItem = '<?php echo $lineItem; ?>';
         </script>
     </div>
