@@ -45,11 +45,12 @@ class SLN_Action_Init
             SLN_Plugin::TAXONOMY_SERVICE_CATEGORY,
             array(SLN_Plugin::POST_TYPE_SERVICE)
         );
-        
+
         add_action('sln_sms_reminder', 'sln_sms_reminder');
         add_action('sln_email_reminder', 'sln_email_reminder');
 
         new SLN_Action_InitScripts($this->plugin, is_admin());
+        $this->initPolylangSupport();
     }
 
 
@@ -112,13 +113,21 @@ class SLN_Action_Init
                 $dismissUrl = add_query_arg(array('sln-dismiss' => 'dismiss_admin_notices'));
                 echo $this->plugin->loadView('admin_notices', compact('dismissUrl'));
             }
-            $cnt = get_option(SLN_PLUGIN::F);
-            if ($cnt > SLN_Plugin::F1) {
-                echo $this->plugin->loadView('trial/admin_end');
-            } elseif ($cnt > SLN_Plugin::F2) {
-                echo $this->plugin->loadView('trial/admin_near');
-            }
         }
     }
 
+    public function initPolylangSupport()
+    {
+        add_filter('pll_get_post_types', array($this, 'hook_pll_get_post_types'));
+    }
+
+    public function hook_pll_get_post_types($types)
+    {
+        unset ($types['sln_booking']);
+        //decomment this to have "single language services and attendant
+        //unset($types['sln_service']);
+        //unset($types['sln_attendant']);
+
+        return $types;
+    }
 }

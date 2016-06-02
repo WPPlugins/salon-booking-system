@@ -5,10 +5,7 @@
  */
 echo
     $booking->getFirstname() . ' ' . $booking->getLastname()
-    . __(' has booked at ','salon-booking-system') . $plugin->getSettings()->getSalonName() . __(' on ','salon-booking-system')
+    .' '. __('has booked at','salon-booking-system') .' ' .$plugin->getSettings()->getSalonName() .' ' .__('on','salon-booking-system')
     . ' ' . $plugin->format()->date($booking->getDate()) 
-    . ' ' . $plugin->format()->time($booking->getTime())
-    . ' - ' .$booking->getId();
-
-
-
+    . ' ' .__('at','salon-booking-system').' ' . $plugin->format()->time($booking->getTime())
+    . ' - '.__('BOOKING ID','salon-booking-system').' '.$booking->getId();

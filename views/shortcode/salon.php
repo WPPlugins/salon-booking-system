@@ -18,8 +18,6 @@ $class = SLN_Enum_ShortcodeStyle::getClass($style);
             echo $class;
             echo ' sln-step-' . $salon->getCurrentStep(); ?>">
     <?php
-    if ($trial_exp)
-        echo '<h2 class="sln_notice">' . __('Your free version is expired - upgrade to PRO', 'salon-booking-system') . '</h2>';
 
     $label = __('Book an appointment', 'salon-booking-system');
     $value = SLN_Plugin::getInstance()->getSettings()->getCustomText($label);

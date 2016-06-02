@@ -32,6 +32,10 @@ class SLN_Settings
         }
     }
 
+    public function all(){
+        return $this->settings;
+    }
+
     public function save()
     {
         update_option(self::KEY, $this->settings);
@@ -191,10 +195,22 @@ class SLN_Settings
         return $this->get('hide_prices') == 1 ? true : false;
     }
 
+    /**
+     * @return bool
+     */
     public function isAttendantsEnabled()
     {
         return $this->get('attendants_enabled') ? true : false;
     }
+
+    /**
+     * @return bool
+     */
+    public function isMultipleAttendantsEnabled()
+    {
+        return $this->get('m_attendant_enabled') ? true : false;
+    }
+
 
     public function getCustomText($key) {
         $custom_texts = $this->get('custom_texts');

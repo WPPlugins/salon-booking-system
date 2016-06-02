@@ -9,9 +9,6 @@ class SLN_Plugin
     const USER_ROLE_STAFF = 'sln_staff';
     const USER_ROLE_CUSTOMER = 'sln_customer';
     const TEXT_DOMAIN = 'salon-booking-system';
-    const F = 'slnc';
-    const F1 = 30;
-    const F2 = 20;
     const DEBUG_ENABLED = 0;
     const CATEGORY_ORDER = 'sln_service_category_order';
 
@@ -84,9 +81,15 @@ class SLN_Plugin
         return $ret;
     }
 
+    /**
+     * @return SLN_Wrapper_Booking_Builder
+     */
     public function getBookingBuilder()
     {
-        return new SLN_Wrapper_Booking_Builder($this);
+        if(!isset($this->phpServices['bookingBuilder'])){
+            $this->phpServices['bookingBuilder'] = new SLN_Wrapper_Booking_Builder($this);
+        }
+        return $this->phpServices['bookingBuilder'];
     }
 
     public function getViewFile($view)
@@ -137,13 +140,16 @@ class SLN_Plugin
         return $this->formatter;
     }
 
+    /**
+     * @return SLN_Helper_Availability
+     */
     public function getAvailabilityHelper()
     {
-        if (!isset($this->availabilityHelper)) {
-            $this->availabilityHelper = new SLN_Helper_Availability($this);
+        if (!isset($this->phpServices['availabilityHelper'])) {
+            $this->phpServices['availabilityHelper'] = new SLN_Helper_Availability($this);
         }
 
-        return $this->availabilityHelper;
+        return $this->phpServices['availabilityHelper'];
     }
 
     /**
@@ -261,12 +267,12 @@ class SLN_Plugin
 
 function sln_sms_reminder()
 {
-    $obj = new SLN_Action_Reminder();
+    $obj = new SLN_Action_Reminder(SLN_Plugin::getInstance());
     $obj->executeSms();
 }
 
 function sln_email_reminder()
 {
-    $obj = new SLN_Action_Reminder();
+    $obj = new SLN_Action_Reminder(SLN_Plugin::getInstance());
     $obj->executeEmail();
 }
