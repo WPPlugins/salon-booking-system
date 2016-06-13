@@ -38,9 +38,13 @@ class SLN_Helper_Availability_Advanced_DayBookings extends SLN_Helper_Availabili
                 );
                 foreach ($times as $time) {
                     $time = $time->format('H:i');
-                    $ret[$time]['booking'][] = $booking->getId();
+                    if (!in_array($booking->getId(), $ret[$time]['booking'])) {
+                        $ret[$time]['booking'][] = $booking->getId();
+                    }
                     @$ret[$time]['service'][$bookingService->getService()->getId()]++;
-                    @$ret[$time]['attendant'][$bookingService->getAttendant()->getId()]++;
+                    if ($bookingService->getAttendant()) {
+                        @$ret[$time]['attendant'][$bookingService->getAttendant()->getId()]++;
+                    }
                 }
 
                 if ($bookingServices->isLast($bookingService) && $bookingOffsetEnabled) {

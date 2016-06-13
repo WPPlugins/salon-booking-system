@@ -62,6 +62,7 @@ class SLN_Action_Init
         new SLN_Metabox_Booking($p, SLN_Plugin::POST_TYPE_BOOKING);
         new SLN_Metabox_BookingActions($p, SLN_Plugin::POST_TYPE_BOOKING);
         new SLN_Admin_Customers($p);
+        new SLN_Admin_Reports($p);
         new SLN_Admin_Settings($p);
         new SLN_Admin_Calendar($p);
         new SLN_Admin_Tools($p);
@@ -91,7 +92,6 @@ class SLN_Action_Init
             session_start();
         }
         $p = $this->plugin;
-        load_plugin_textdomain(SLN_Plugin::TEXT_DOMAIN, false, dirname(SLN_PLUGIN_BASENAME).'/languages');
         SLN_Shortcode_Salon::init($p);
         SLN_Shortcode_SalonMyAccount::init($p);
         SLN_Shortcode_SalonMyAccount_Details::init($p);
@@ -112,6 +112,12 @@ class SLN_Action_Init
             if (!$s->getNoticesDisabled()) {
                 $dismissUrl = add_query_arg(array('sln-dismiss' => 'dismiss_admin_notices'));
                 echo $this->plugin->loadView('admin_notices', compact('dismissUrl'));
+            }
+            $cnt = get_option(SLN_PLUGIN::F);
+            if ($cnt > SLN_Plugin::F1) {
+                echo $this->plugin->loadView('trial/admin_end');
+            } elseif ($cnt > SLN_Plugin::F2) {
+                echo $this->plugin->loadView('trial/admin_near');
             }
         }
     }

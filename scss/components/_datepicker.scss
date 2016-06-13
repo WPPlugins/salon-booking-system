@@ -78,7 +78,7 @@
     &.datetimepicker-dropdown-bottom-right {
       border-width: 0;
       border-top-width: 10px;
-      @extend %bd-color--contrast--alpha;
+      //@extend %bd-color--contrast--alpha;
       &:before, &:after {
         left: 20%;
       }
@@ -249,6 +249,15 @@
     //}
 }
 
+.datetimepicker.sln-datetimepicker table tr td span.hour,
+.datetimepicker.sln-datetimepicker table tr td span.minute,
+.datetimepicker.sln-datetimepicker table tr td span.month,
+.datetimepicker.sln-datetimepicker table tr td span.year,
+.datetimepicker.sln-datetimepicker td,
+.datetimepicker.sln-datetimepicker th,
+.datetimepicker.sln-datetimepicker table tr td.day {
+    font-size: 1em
+}
 
 .sln_datepicker #sln_date.form-control[readonly],
 .sln_timepicker #sln_time.form-control[readonly] {cursor: pointer;}
@@ -313,6 +322,16 @@
     margin-bottom: 0;
   }
 }
-
-
+/////
+.datetimepicker.sln-datetimepicker table tr td.day,
+.datetimepicker.sln-datetimepicker table tr td span.hour,
+.datetimepicker.sln-datetimepicker table tr td span.minute,
+.datetimepicker.sln-datetimepicker table tr td span.month,
+.datetimepicker.sln-datetimepicker table tr td span.year {
+  font-size: 1em;
+}
+.datetimepicker.sln-datetimepicker td, .datetimepicker.sln-datetimepicker th {font-size: 1em;}
+.sln_timepicker:after, .sln_datepicker:after {
+  pointer-events: none;
+}
 

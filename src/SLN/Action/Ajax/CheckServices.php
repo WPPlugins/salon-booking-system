@@ -2,15 +2,12 @@
 // TODO: REFACTORING
 class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
 {
-    private $date;
-    private $time;
-    private $errors = array();
+    protected $date;
+    protected $time;
+    protected $errors = array();
 
     public function execute()
     {
-        if($timezone = get_option('timezone_string'))
-            date_default_timezone_set($timezone);
-
         if (!isset($this->date)) {
             if(isset($_POST['sln'])){
                 $this->date = $_POST['sln']['date'];
@@ -24,26 +21,29 @@ class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
         $ret = array();
 
         if (isset($_POST['part']) && $_POST['part'] == 'primaryServices') { // for frontend user
-            $services = isset($_POST['sln']['services']) ? $_POST['sln']['services'] : array();
-            $bb = SLN_Plugin::getInstance()->getBookingBuilder();
-            $bbSecServices = $bb->getSecondaryServicesIds();
-            $services = array_merge(array_keys($services), $bbSecServices); // merge primary services from form & secondary services from booking builder
+            
+            $services       = isset($_POST['sln']['services']) ? $_POST['sln']['services'] : array();
 
-            $date = $bb->getDateTime();
+            $bb             = SLN_Plugin::getInstance()->getBookingBuilder();
 
+            $bbSecServices  = $bb->getSecondaryServicesIds();
+            $services       = array_merge(array_keys($services), $bbSecServices); // merge primary services from form & secondary services from booking builder
             $ah = SLN_Plugin::getInstance()->getAvailabilityHelper();
-            $ah->setDate($date);
-            $validated = $ah->returnValidatedServices($services); // return ids for validated services
-            $validatedPrimary = array_intersect($this->getPrimaryServicesIds(), $validated);
 
-            $bb->clearServices();
+            $ah->setDate($bb->getDateTime());
+
+            $validated = $ah->returnValidatedServices($services);
+
+            $validatedPrimary   = array_intersect($this->getPrimaryServicesIds(), $validated);
+
+            $bb->removeServices();
+
             if (!empty($validatedPrimary)) { // if order primary services count > 0  --->  set validated services
                 foreach($validated as $sId) {
                     $bb->addService(new SLN_Wrapper_Service($sId));
                     $ret[$sId] = array('status' => 1, 'error' => '');
                 }
-            }
-            else {
+            } else {
                 $validated = array();
             }
             $bb->save();
@@ -52,12 +52,12 @@ class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
             foreach($servicesErrors as $sId => $error) {
                 if (empty($error)) {
                     $ret[$sId] = array('status' => 0, 'error' => '');
-                }
-                else {
+                } else {
                     $ret[$sId] = array('status' => -1, 'error' => $error[0]);
                 }
             }
         } elseif (isset($_POST['part']) && $_POST['part'] == 'secondaryServices') { // for frontend user
+           
             $services = isset($_POST['sln']['services']) ? $_POST['sln']['services'] : array();
             $bb = SLN_Plugin::getInstance()->getBookingBuilder();
             $bbPrimServices = $bb->getPrimaryServicesIds();
@@ -67,17 +67,18 @@ class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
             $date = $bb->getDateTime();
 
             $ah = SLN_Plugin::getInstance()->getAvailabilityHelper();
+
             $ah->setDate($date);
+
             $validated = $ah->returnValidatedServices($services);
             $validatedPrimary = array_intersect($this->getPrimaryServicesIds(), $validated);
-            $bb->clearServices();
+            $bb->removeServices();
             if (!empty($validatedPrimary)) { // if order primary services count > 0  --->  set validated services
                 foreach($validated as $sId) {
                     $bb->addService(new SLN_Wrapper_Service($sId));
                     $ret[$sId] = array('status' => 1, 'error' => '');
                 }
-            }
-            else {
+            } else {
                 $validated = array();
             }
             $bb->save();
@@ -86,8 +87,7 @@ class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
             foreach($servicesErrors as $sId => $error) {
                 if (empty($error)) {
                     $ret[$sId] = array('status' => 0, 'error' => '');
-                }
-                else {
+                } else {
                     $ret[$sId] = array('status' => -1, 'error' => $error[0]);
                 }
             }
@@ -132,13 +132,13 @@ class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
 
                 if (!$isMultipleAttSelection) {
                     if (!$firstSelectedAttendant) {
-                        $firstSelectedAttendant = $bookingService->getAttendant()->getId();
+                        $firstSelectedAttendant = ($bookingService->getAttendant() ? $bookingService->getAttendant()->getId() : false);
                     }
-                    if ($bookingService->getAttendant()->getId() != $firstSelectedAttendant) {
+                    if ($bookingService->getAttendant() && $bookingService->getAttendant()->getId() != $firstSelectedAttendant) {
                         $attendantErrors = array(__('Multiple attendants selection is disabled. You must select one attendant for all services.', 'salon-booking-system'));
                     }
                 }
-                if (empty($attendantErrors)) {
+                if (empty($attendantErrors) && $bookingService->getAttendant()) {
                     $attendantErrors = $ah->validateAttendantService($bookingService->getAttendant(), $bookingService->getService());
                     if (empty($attendantErrors)) {
                         $attendantErrors = $ah->validateAttendant($bookingService->getAttendant(), $bookingService->getStartsAt(), $bookingService->getDuration());
@@ -185,8 +185,7 @@ class SLN_Action_Ajax_CheckServices extends SLN_Action_Ajax_Abstract
         foreach ($repo->sortByExec($repo->getAll()) as $service) {
             if ($secondary && $service->isSecondary()) {
                 $services[] = $service;
-            }
-            elseif ($primary && !$service->isSecondary()) {
+            } elseif ($primary && !$service->isSecondary()) {
                 $services[] = $service;
             }
         }

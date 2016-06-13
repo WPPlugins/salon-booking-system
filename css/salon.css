@@ -1,6 +1,5 @@
 /*! normalize.css v3.0.3 | MIT License | github.com/necolas/normalize.css */
 @import url(https://fonts.googleapis.com/css?family=Open+Sans:400,300,700,600);
-@import url(https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css);
 html {
   font-family: sans-serif;
   -ms-text-size-adjust: 100%;
@@ -325,7 +324,7 @@ th {
 .sln-text--grey, .sln-stepper .step .step-label {
   color: #888; }
 
-.sln-text--grey, .sln-stepper .step .step-label {
+.datetimepicker.sln-datetimepicker table tr td.disabled {
   color: #e4e7e7; }
 
 #sln-salon .sln-panel .sln-panel-heading .sln-btn--borderonly, #sln-salon .sln-panel .sln-panel-heading .sln-btn--nobkg, #sln-salon .sln-panel .sln-panel-heading.collapsed .sln-btn--borderonly:hover, #sln-salon .sln-panel .sln-panel-heading.collapsed .sln-btn--nobkg:hover, .datetimepicker.sln-datetimepicker .sln-datetimepicker-close:hover, .datetimepicker.sln-datetimepicker table tr td.day:not(.disabled),
@@ -442,7 +441,10 @@ th {
   border-color: #004258 !important; }
 
 .datetimepicker.sln-datetimepicker.datetimepicker-dropdown-bottom-right, #sln-salon .sln-input input, #sln-salon .sln-input textarea, .sln-btn--borderonly,
-.sln-bootstrap .sln-btn--borderonly, .snl-error-list-item, #sln-salon, .sln-steps-description hr, .sln-list--dashed li, #sln-salon .sln-attendant-list--multiple .sln-steps-name.sln-service-name, .sln-attendant hr, .sln-summary-row hr, #sln-salon .sln-thankyou--okbox hr {
+.sln-bootstrap .sln-btn--borderonly, .snl-error-list-item, #sln-salon, .sln-steps-description hr, .sln-list--dashed li,
+ul.sln-list--dashed li,
+#sln-salon .sln-list--dashed li,
+#sln-salon ul.sln-list--dashed li, #sln-salon .sln-attendant-list--multiple .sln-steps-name.sln-service-name, .sln-attendant hr, .sln-summary-row hr, #sln-salon .sln-thankyou--okbox hr {
   border-color: rgba(0, 66, 88, 0.3) !important; }
 
 #sln-salon .sln-panel .sln-panel-heading .sln-btn--borderonly, .sln-checkbox input + label:before, .sln-radiobox input + label:before {
@@ -1027,6 +1029,15 @@ th {
   border-top: 0;
   margin: 0 -.05em; }
 
+.datetimepicker.sln-datetimepicker table tr td span.hour,
+.datetimepicker.sln-datetimepicker table tr td span.minute,
+.datetimepicker.sln-datetimepicker table tr td span.month,
+.datetimepicker.sln-datetimepicker table tr td span.year,
+.datetimepicker.sln-datetimepicker td,
+.datetimepicker.sln-datetimepicker th,
+.datetimepicker.sln-datetimepicker table tr td.day {
+  font-size: 1em; }
+
 .sln_datepicker #sln_date.form-control[readonly],
 .sln_timepicker #sln_time.form-control[readonly] {
   cursor: pointer; }
@@ -1080,6 +1091,19 @@ th {
 
 #sln-salon.sln-salon--m .sln_datepicker, #sln-salon.sln-salon--m .sln_timepicker {
   margin-bottom: 0; }
+
+.datetimepicker.sln-datetimepicker table tr td.day,
+.datetimepicker.sln-datetimepicker table tr td span.hour,
+.datetimepicker.sln-datetimepicker table tr td span.minute,
+.datetimepicker.sln-datetimepicker table tr td span.month,
+.datetimepicker.sln-datetimepicker table tr td span.year {
+  font-size: 1em; }
+
+.datetimepicker.sln-datetimepicker td, .datetimepicker.sln-datetimepicker th {
+  font-size: 1em; }
+
+.sln_timepicker:after, .sln_datepicker:after {
+  pointer-events: none; }
 
 .sln-icon {
   position: relative;
@@ -1407,7 +1431,7 @@ th {
 
 #sln-salon .sln-btn--medium input, #sln-salon .sln-btn--medium button, #sln-salon .sln-btn--medium a {
   display: inline-block;
-  padding: 0 .5em;
+  padding: 0 .5em !important;
   line-height: 3.6em;
   font-weight: normal;
   height: 3.6em;
@@ -1812,9 +1836,6 @@ th {
     opacity: 1; }
   #sln-salon-my-account .btn {
     background-color: silver; }
-  #sln-salon-my-account .btn.btn-primary {
-    background-color: #428bca;
-    color: #fff; }
   #sln-salon-my-account .btn.btn-confirm {
     background-color: #d51e26;
     color: #fff; }
@@ -2112,21 +2133,33 @@ h1[class^="col-"], h2[class^="col-"], h3[class^="col-"], h4[class^="col-"], h5[c
     .sln-steps-price {
       text-align: right; } }
 
-.sln-list--dashed {
+.sln-list--dashed,
+ul.sln-list--dashed,
+#sln-salon .sln-list--dashed,
+#sln-salon ul.sln-list--dashed {
   list-style: none;
   display: inline-block;
   margin-bottom: 1em;
   margin-left: 0;
   padding-left: 0; }
-  .sln-list--dashed li {
+  .sln-list--dashed li,
+  ul.sln-list--dashed li,
+  #sln-salon .sln-list--dashed li,
+  #sln-salon ul.sln-list--dashed li {
     padding-bottom: .4em;
     margin-bottom: .75em;
     border-bottom-style: dotted;
     border-bottom-width: .05em; }
-    .sln-list--dashed li:last-child {
+    .sln-list--dashed li:last-child,
+    ul.sln-list--dashed li:last-child,
+    #sln-salon .sln-list--dashed li:last-child,
+    #sln-salon ul.sln-list--dashed li:last-child {
       padding-bottom: 0;
       margin-bottom: 0;
       border-bottom: 0; }
+
+#sln-salon ul li {
+  list-style: none; }
 
 #sln-salon.sln-salon--s .sln-list--dashed {
   display: block; }
@@ -2395,55 +2428,49 @@ h1[class^="col-"], h2[class^="col-"], h3[class^="col-"], h4[class^="col-"], h5[c
   margin-bottom: 3em; }
 
 .editable input {
-  background-color: white;
-  border: medium none;
-  padding: 10px 0 10px 5px;
-}
+  background-color: #fff;
+  border: none;
+  padding: 10px 0 10px 5px; }
 
 .editable .text {
-  padding: 5px 0 5px 5px;
-}
+  padding: 5px 0 5px 5px; }
 
-.editable:hover,
-.editable.focus {
-  border: 1px solid orange;
-}
+.editable.focus,
+.editable:hover {
+  border: 1px solid orange; }
 
 .editable .fa-gear {
   font-size: 25px;
   vertical-align: middle;
-  color: orange;
-}
+  color: orange; }
 
 .editable .fa-gear,
-.editable.focus .text,
-.editable .input {
-  display: none;
-}
+.editable .input,
+.editable.focus .text {
+  display: none; }
 
-.editable.focus .fa-gear,
-.editable:hover .fa-gear,
 .editable .text,
-.editable.focus .input {
-  display: inline-block;
-}
+.editable.focus .fa-gear,
+.editable.focus .input,
+.editable:hover .fa-gear {
+  display: inline-block; }
 
 .editable.focus,
 .editable.focus .input,
 .editable.focus .input input {
-  background-color: #ccc;
-}
+  background-color: #ccc; }
 
 .editable.focus .input input {
-  width: 100%;
-}
+  width: 100%; }
 
-.editable .text,
-.editable .input {
-  width: 90%;
-}
+.editable .input,
+.editable .text {
+  width: 90%; }
 
-.editable .text-min,
-.editable .input-min {
-  width: 85%;
-}
+.editable .input-min,
+.editable .text-min {
+  width: 85%; }
+
+.alert > p,
+.alert > ul {
+  padding-bottom: 0; }

@@ -61,7 +61,7 @@ if(!String.prototype.formatNum) {
 		// Path to templates should end with slash /. It can be as relative
 		// /component/bootstrap-calendar/tmpls/
 		// or absolute
-		// http://localhost/component/bootstrap-calendar/tmpls/
+		// http://.../component/bootstrap-calendar/tmpls/
 		tmpl_path:          'tmpls/',
 		tmpl_cache:         true,
 		classes:            {
@@ -462,6 +462,8 @@ if(!String.prototype.formatNum) {
 		data.after_time = [];
 		data.before_time = [];
 		$.each(data.events, function(k, e) {
+			e.start = e.start + (new Date).getTimezoneOffset()*60*1000;
+			e.end = e.end + (new Date).getTimezoneOffset()*60*1000;
 			var s = new Date(parseInt(e.start));
 			var f = new Date(parseInt(e.end));
 

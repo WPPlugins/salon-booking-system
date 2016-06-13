@@ -6,9 +6,6 @@ class SLN_Action_Ajax_CancelBooking extends SLN_Action_Ajax_Abstract
 
 	public function execute()
 	{
-		if($timezone = get_option('timezone_string'))
-			date_default_timezone_set($timezone);
-
 		if (!is_user_logged_in()) {
 			return array( 'redirect' => wp_login_url());
 		}
@@ -28,7 +25,7 @@ class SLN_Action_Ajax_CancelBooking extends SLN_Action_Ajax_Abstract
 			$args = compact('booking');
 
 			$args['forAdmin'] = true;
-			$args['to'] = get_option('admin_email');
+			$args['to'] = $plugin->getSettings()->getSalonEmail();
 			$plugin->sendMail('mail/status_canceled', $args);
 		} elseif (!$available) {
 			$this->addError(__("You don't have access", 'salon-booking-system'));

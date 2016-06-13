@@ -50,6 +50,7 @@ class SLN_Admin_Tools {
 			'info' => $info,
 			'versionToRollback' => $versionToRollback,
 			'currentVersion'    => $current_version,
+			'isFree'            => defined('SLN_Plugin::F1'),
 		)
 		);
 	}

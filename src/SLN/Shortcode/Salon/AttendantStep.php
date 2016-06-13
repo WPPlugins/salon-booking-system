@@ -13,14 +13,23 @@ class SLN_Shortcode_Salon_AttendantStep extends SLN_Shortcode_Salon_Step
         $ah->setDate($bb->getDateTime());
         $bb->removeAttendants();
 
+        $bservices = $bb->getAttendantsIds();
+        $date = $bb->getDateTime();
 
         if ($isMultipleAttSelection) {
             $ids = isset($values['attendants']) ? $values['attendants'] : array();
-            $ret = $this->dispatchMultiple($ids);
+
+            $ret = $this->dispatchMultiple($bservices, $date, $ids);
         } else {
             $id = isset($values['attendant']) ? $values['attendant'] : null;
-            $ret = $this->dispatchSingle($id);
+
+            $ret = $this->dispatchSingle($bservices, $date, $id);
         }
+
+        if (is_array($ret)) {
+            $bb->setServicesAndAttendants($ret);
+        }
+
         if ($ret) {
             $bb->save();
 
@@ -30,16 +39,20 @@ class SLN_Shortcode_Salon_AttendantStep extends SLN_Shortcode_Salon_Step
         }
     }
 
-    private function dispatchMultiple($selected)
+    public function dispatchMultiple($services, $date, $selected)
     {
         $ah = $this->getPlugin()->getAvailabilityHelper();
-        $bb = $this->getPlugin()->getBookingBuilder();
+        $ah->setDate($date);
+        $bookingServices = SLN_Wrapper_Booking_Services::build($services, $date);
+
         $availAtts = null;
         $availAttsForEachService = array();
 
-        foreach ($bb->getBookingServices()->getItems() as $bookingService) {
+        foreach ($bookingServices->getItems() as $bookingService) {
             $service = $bookingService->getService();
-            $attendantId = $selected[$service->getId()];
+            if (!$service->isAttendantsEnabled()) {
+                continue;
+            }
             $tmp = $ah->getAvailableAttsIdsForBookingService($bookingService);
             $availAttsForEachService[$service->getId()] = $tmp;
             if (empty($tmp)) {
@@ -51,7 +64,8 @@ class SLN_Shortcode_Salon_AttendantStep extends SLN_Shortcode_Salon_Step
                 );
 
                 return false;
-            } elseif (isset($selected[$service->getId()])) {
+            } elseif (!empty($selected[$service->getId()])) {
+                $attendantId = $selected[$service->getId()];
                 $hasAttendant = in_array($attendantId, $availAttsForEachService[$service->getId()]);
                 if (!$hasAttendant) {
                     $attendant = $this->getPlugin()->createAttendant($attendantId);
@@ -73,25 +87,39 @@ class SLN_Shortcode_Salon_AttendantStep extends SLN_Shortcode_Salon_Step
 
         }
 
-        foreach ($bb->getServices() as $service) {
-            if (isset($selected[$service->getId()])) {
+        $ret = array();
+
+        foreach ($bookingServices->getItems() as $bookingService) {
+            $service = $bookingService->getService();
+
+            if (!$service->isAttendantsEnabled()) {
+                $ret[$service->getId()] = 0;
+                continue;
+            }
+
+            if (!empty($selected[$service->getId()])) {
                 $attId = $selected[$service->getId()];
             } else {
                 $index = mt_rand(0, count($availAttsForEachService[$service->getId()]) - 1);
                 $attId = $availAttsForEachService[$service->getId()][$index];
             }
-            $bb->setAttendant($this->getPlugin()->createAttendant($attId), $service);
+
+            $ret[$service->getId()] = $attId;
         }
-        return true;
+        return $ret;
     }
 
-    private function dispatchSingle($selected)
+    public function dispatchSingle($services, $date, $selected)
     {
         $ah = $this->getPlugin()->getAvailabilityHelper();
-        $bb = $this->getPlugin()->getBookingBuilder();
+        $ah->setDate($date);
+        $bookingServices = SLN_Wrapper_Booking_Services::build($services, $date);
 
         $availAtts = null;
-        foreach ($bb->getBookingServices()->getItems() as $bookingService) {
+        foreach ($bookingServices->getItems() as $bookingService) {
+            if (!$bookingService->getService()->isAttendantsEnabled()) {
+                continue;
+            }
             if (is_null($availAtts)) {
                 $availAtts = $ah->getAvailableAttsIdsForBookingService($bookingService);
             }
@@ -105,14 +133,30 @@ class SLN_Shortcode_Salon_AttendantStep extends SLN_Shortcode_Salon_Step
             }
         }
         if (!$selected) {
-            $index = mt_rand(0, count($availAtts) - 1);
-            $selected = $availAtts[$index];
+            if (count($availAtts)) {
+                $index = mt_rand(0, count($availAtts) - 1);
+                $attId = $availAtts[$index];
+            }
+            else {
+                $attId = 0;
+            }
         }
-        $attendant = $this->getPlugin()->createAttendant($selected);
-        foreach ($bb->getServices() as $service) {
-            $bb->setAttendant($attendant, $service);
+        else {
+            $attId = $selected;
         }
-        return true;
+
+        $ret = array();
+        foreach ($bookingServices->getItems() as $bookingService) {
+            $service = $bookingService->getService();
+
+            if (!$service->isAttendantsEnabled()) {
+                $ret[$service->getId()] = 0;
+                continue;
+            }
+
+            $ret[$service->getId()] = $attId;
+        }
+        return $ret;
     }
 
 

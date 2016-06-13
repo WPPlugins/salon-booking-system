@@ -36,7 +36,7 @@ class SLN_Helper_Availability
     public function getDays()
     {
         $interval = $this->getHoursBeforeHelper();
-        $from = $interval->getFromDate();
+        $from = clone $interval->getFromDate();
         $count = $interval->getCountDays();
         $ret = array();
         $avItems = $this->getItems();
@@ -100,7 +100,7 @@ class SLN_Helper_Availability
             SLN_Plugin::addLog(__CLASS__.sprintf(' - started %s', get_class($obj)));
             $this->dayBookings = $obj;
         }
-
+        $this->dayBookings->setTime($date->format('H'), $date->format('i'));
         $this->date = $date;
 
         return $this;
@@ -263,6 +263,9 @@ class SLN_Helper_Availability
     private function validateServiceAttendantsOnTime(SLN_Wrapper_Service $service, DateTime $time)
     {
         if (!$this->attendantsEnabled) {
+            return;
+        }
+        if (!$service->isAttendantsEnabled()) {
             return;
         }
         $attendants = $service->getAttendants();

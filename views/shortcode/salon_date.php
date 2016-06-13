@@ -19,7 +19,16 @@ if ($plugin->getSettings()->isDisabled()) {
     $intervals = $plugin->getIntervals($bb->getDateTime());
     $date = $intervals->getSuggestedDate();
     $intervalsArray = $intervals->toArray();
-    if (!$intervalsArray['times']):
+
+    if ($plugin->getSettings()->isFormStepsAltOrder()) {
+        $obj = new SLN_Action_Ajax_CheckDateAlt($plugin);
+        $obj->setDate(SLN_Func::filter($date, 'date'))->setTime(SLN_Func::filter($date, 'time'));
+        $intervalsArray = $obj->getIntervalsArray();
+        $date = new SLN_DateTime($intervalsArray['suggestedYear'].'-'.$intervalsArray['suggestedMonth'].'-'.$intervalsArray['suggestedDay'].' '.$intervalsArray['suggestedTime']);
+        $errors = $obj->checkDateTimeServicesAndAttendants($bb->getAttendantsIds(), $date);
+    }
+
+    if (!$plugin->getSettings()->isFormStepsAltOrder() && !$intervalsArray['times']):
         $hb = $plugin->getAvailabilityHelper()->getHoursBeforeHelper()->getToDate();
         ?>
         <div class="sln-alert sln-alert--problem">
@@ -28,7 +37,7 @@ if ($plugin->getSettings()->isDisabled()) {
         </div>
     <?php else: ?>
         <form method="post" action="<?php echo $formAction ?>" id="salon-step-date"
-              data-intervals="<?php echo esc_attr(json_encode($intervals->toArray())); ?>">
+              data-intervals="<?php echo esc_attr(json_encode($intervalsArray)); ?>">
             <?php
             $label = __('When do you want to come?', 'salon-booking-system');
             $value = SLN_Plugin::getInstance()->getSettings()->getCustomText($label);

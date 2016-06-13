@@ -130,12 +130,12 @@ class SLN_Settings
 
     public function getDateFormat()
     {
-        return $this->get('date_format');
+        return $this->get('date_format') ? $this->get('date_format') : SLN_Enum_DateFormat::_DEFAULT; 
     }
 
     public function getTimeFormat()
     {
-        return $this->get('time_format');
+        return $this->get('time_format') ? $this->get('time_format') : SLN_Enum_TimeFormat::_DEFAULT; 
     }
 
     public function getSalonName()
@@ -200,7 +200,7 @@ class SLN_Settings
      */
     public function isAttendantsEnabled()
     {
-        return $this->get('attendants_enabled') ? true : false;
+        return $this->get('attendant_enabled') ? true : false;
     }
 
     /**
@@ -227,5 +227,10 @@ class SLN_Settings
         $this->set('custom_texts', $custom_texts);
 
         return true;
+    }
+    
+    public function isFormStepsAltOrder()
+    {
+        return $this->get('form_steps_alt_order') ? true : false;
     }
 }

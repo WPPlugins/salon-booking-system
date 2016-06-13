@@ -185,7 +185,8 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
         $ret = array();
         if (is_array($data)) {
             foreach ($data as $item) {
-                $ret[$item['service']] = $item['attendant'];
+                if($item['attendant'])
+                    $ret[$item['service']] = $item['attendant'];
             }
         }
 
@@ -213,6 +214,9 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
             $this->attendants = array();
             $attIds = $this->getAttendantsIds($unique);
             foreach ($attIds as $service_id => $id) {
+                if (!$id) {
+                    continue;
+                }
                 /** @var SLN_Wrapper_Attendant $tmp */
                 $tmp = $repo->create($id);
                 if (!$tmp->isEmpty()) {
@@ -227,15 +231,15 @@ class SLN_Wrapper_Booking extends SLN_Wrapper_Abstract
     function getAttendantsString()
     {
         $attendants = $this->getAttendants(true);
-        if (!empty($attendants)) {
+        if (empty($attendants)) {
+            return '';
+        } else {
             $ret = array();
             foreach ($attendants as $attendant) {
                 $ret[] = $attendant->getName();
             }
 
             return implode(', ', $ret);
-        } else {
-            return SLN_Plugin::getInstance()->createAttendant(null)->getName();
         }
     }
 

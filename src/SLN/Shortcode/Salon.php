@@ -25,17 +25,13 @@ class SLN_Shortcode_Salon
 
     public static function create($attrs)
     {
-        if ($timezone = get_option('timezone_string')) {
-            date_default_timezone_set($timezone);
-        }
-
+        SLN_TimeFunc::startRealTimezone();
 
         $obj = new self(SLN_Plugin::getInstance(), $attrs);
 
         $ret = $obj->execute();
-        if ($timezone = get_option('timezone_string')) {
-            date_default_timezone_set('UTC');
-        }
+
+        SLN_TimeFunc::endRealTimezone();
 
         return $ret;
     }
@@ -68,7 +64,15 @@ class SLN_Shortcode_Salon
     private function getStepObject($step)
     {
         $class = __CLASS__.'_'.ucwords($step).'Step';
-        $obj = new $class($this->plugin, $this, $step);
+        $class_alt = __CLASS__.'_'.ucwords($step).'AltStep';
+
+        if ($this->plugin->getSettings()->isFormStepsAltOrder() && class_exists($class_alt)) {
+            $obj = new $class_alt($this->plugin, $this, $step);
+        }
+        else {
+            $obj = new $class($this->plugin, $this, $step);
+        }
+
         if ($obj instanceof SLN_Shortcode_Salon_Step) {
             return $obj;
         } else {
@@ -79,14 +83,28 @@ class SLN_Shortcode_Salon
     protected function render($content)
     {
         $salon = $this;
-        return $this->plugin->loadView('shortcode/salon', compact('content', 'salon'));
+
+        if (get_option(SLN_Plugin::F) > SLN_Plugin::F1 and !current_user_can('activate_plugins')) {
+            return $this->plugin->loadView('trial/shortcode', compact('salon'));
+        } else {
+            $trial_exp = get_option(SLN_Plugin::F) > SLN_Plugin::F1;
+
+            return $this->plugin->loadView('shortcode/salon', compact('content', 'salon', 'trial_exp'));
+        }
     }
 
 
     public function getCurrentStep()
     {
         if (!isset($this->currentStep)) {
-            $this->currentStep = isset($_GET[self::STEP_KEY]) ? $_GET[self::STEP_KEY] : self::STEP_DEFAULT;
+            $steps = $this->getSteps();
+            $stepDefault = array_shift($steps);
+
+            if (!$stepDefault) {
+                $stepDefault = self::STEP_DEFAULT;
+            }
+            $this->currentStep = isset($_GET[self::STEP_KEY]) ? $_GET[self::STEP_KEY] : $stepDefault;
+            unset($steps);
         }
 
         return $this->currentStep;
@@ -123,7 +141,15 @@ class SLN_Shortcode_Salon
 
     private function needAttendant()
     {
-        return $this->plugin->getSettings()->get('attendant_enabled') ? true : false;
+        if(!$this->plugin->getSettings()->isAttendantsEnabled())
+            return false;
+        $bb = $this->plugin->getBookingBuilder();
+        foreach ($bb->getServices() as $service) {
+            if ($service->isAttendantsEnabled()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function needSms()
@@ -137,32 +163,52 @@ class SLN_Shortcode_Salon
     public function getSteps()
     {
         if (!isset($this->steps)) {
-            $this->steps = array(
-                'date',
+            $this->steps = $this->initSteps();
+        }
+
+        return $this->steps;
+    }
+
+    protected function initSteps()
+    {
+        $ret = array(
+            'date',
+            'services',
+            'secondary',
+            'attendant',
+            'details',
+            'sms',
+            'summary',
+            'thankyou',
+        );
+
+        if ($this->plugin->getSettings()->isFormStepsAltOrder()) {
+            $ret = array(
                 'services',
                 'secondary',
                 'attendant',
+                'date',
                 'details',
                 'sms',
                 'summary',
                 'thankyou',
             );
-            if (!$this->needSecondary()) {
-                unset($this->steps[array_search('secondary', $this->steps)]);
-            }
-            if (!$this->needPayment()) {
-                unset($this->steps[array_search('thankyou', $this->steps)]);
-            }
-            if (!$this->needAttendant()) {
-                unset($this->steps[array_search('attendant', $this->steps)]);
-            }
-            if (!$this->needSms()) {
-                unset($this->steps[array_search('sms', $this->steps)]);
-            }
-
         }
 
-        return $this->steps;
+        if (!$this->needSecondary()) {
+            unset($ret[array_search('secondary', $ret)]);
+        }
+
+        if (!$this->needPayment()) {
+            unset($ret[array_search('thankyou', $ret)]);
+        }
+        if (!$this->needAttendant()) {
+            unset($ret[array_search('attendant', $ret)]);
+        }
+        if (!$this->needSms()) {
+            unset($ret[array_search('sms', $ret)]);
+        }
+        return $ret;
     }
 
     public function getStyleShortcode()

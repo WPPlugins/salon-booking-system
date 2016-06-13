@@ -2,6 +2,9 @@
 
 class SLN_Func
 {
+    private static $cachedTimes = array();
+    private static $cachedTs = array();
+    private static $cachedDate;
 
     public static function getDays()
     {
@@ -39,7 +42,6 @@ class SLN_Func
             $ret[$i] = date_i18n('M', $timestamp);
             $timestamp = strtotime('+1 month', $timestamp);
         }
-
         return $ret;
     }
 
@@ -121,12 +123,11 @@ class SLN_Func
         if (strpos($date, '-'))
             return $date;
         $initial = $date;
-        $f = SLN_Plugin::getInstance()->getSettings()->get('date_format');
+        $f = SLN_Plugin::getInstance()->getSettings()->getDateFormat();
         if ($f == SLN_Enum_DateFormat::_DEFAULT) {
             if(!strpos($date, ' ')) throw new Exception('bad date format');
             $date = explode(' ', $date);
             foreach (SLN_Func::getMonths() as $k => $v) {
-//                var_dump([$date[1], $v, self::removeAccents($date[1]) == self::removeAccents($v)]);
 //                if (strcasecmp($date[1], $v) == 0) {
                 if (self::removeAccents($date[1]) == self::removeAccents($v)) {
                     $ret = $date[2] . '-' . ($k < 10 ? '0' . $k : $k) . '-' . $date[0];
@@ -263,10 +264,24 @@ class SLN_Func
      */
     public static function filterTimes($times, DateTime $startDate, DateTime $endDate){
         $ret = array();
+        $startT = $startDate->getTimestamp();
+        $endT = $endDate->getTimestamp();
+
+        $date = $startDate->format('Y-m-d');
+        if (self::$cachedDate !== $date) {
+            self::$cachedDate  = $date;
+            self::$cachedTimes = array();
+            self::$cachedTs    = array();
+        }
         foreach($times as $t){
-            $t = new SLN_DateTime($startDate->format('Y-m-d').' '.$t);
-            if($t->format('YmdHi') >= $startDate->format('YmdHi') && $t->format('YmdHi') < $endDate->format('YmdHi') || $t->format('YmdHi') == $startDate->format('YmdHi') ){
-                $ret[] = $t;
+            $key = $date.' '.$t;
+            if (!isset(self::$cachedTimes[$key])) {
+                self::$cachedTimes[$key] = new SLN_DateTime($key);
+                self::$cachedTs[$key]    = self::$cachedTimes[$key]->getTimestamp();
+            }
+            $tT = self::$cachedTs[$key];
+            if($tT >= $startT && $tT < $endT || $tT == $startT ){
+                $ret[] = self::$cachedTimes[$key];
             }
         }
         return $ret;
@@ -295,38 +310,6 @@ class SLN_Func
         $hours = floor($time / 60);
         $minutes = ($time % 60);
         return sprintf($format, $hours, $minutes);
-    }
-
-    public static function groupServicesByCategory($services)
-    {
-        global $wpdb;
-        $ret = array(0 => array('term' => false, 'services' => array()));
-        $order = get_option(SLN_Plugin::CATEGORY_ORDER, '""');
-        $sql = "SELECT * FROM {$wpdb->term_taxonomy} tt, {$wpdb->terms} t WHERE tt.term_id = t.term_id AND tt.taxonomy = '" . SLN_Plugin::TAXONOMY_SERVICE_CATEGORY . "' ORDER BY FIELD(t.term_id, $order)";
-        $categories = $wpdb->get_results($sql);
-        foreach ($categories as $cat) {
-            foreach ($services as $s) {
-                $post_terms = get_the_terms($s->getId(), SLN_Plugin::TAXONOMY_SERVICE_CATEGORY);
-                
-                if (!empty($post_terms)) {
-                    foreach ($post_terms as $post_term) {
-                        if ($post_term->term_id == $cat->term_id) {
-                            $ret[$post_term->term_id]['term'] = $post_term;
-                            $ret[$post_term->term_id]['services'][] = $s;
-                        }
-                    }
-                } else {
-                    $ret[0]['services'][$s->getId()] = $s;
-                }
-            }
-        }
-        if (empty($categories)) {
-            $ret[0]['services'] = $services;
-        }
-        if (empty($ret['0']['services'])) {
-            unset($ret['0']);
-        }
-        return $ret;
     }
 
     /**

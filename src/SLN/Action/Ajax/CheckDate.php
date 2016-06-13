@@ -2,14 +2,12 @@
 
 class SLN_Action_Ajax_CheckDate extends SLN_Action_Ajax_Abstract
 {
-    private $date;
-    private $time;
-    private $errors = array();
+    protected $date;
+    protected $time;
+    protected $errors = array();
 
     public function execute()
     {
-        if($timezone = get_option('timezone_string'))
-            date_default_timezone_set($timezone);
 
         if (!isset($this->date)) {
             if(isset($_POST['sln'])){
@@ -18,18 +16,23 @@ class SLN_Action_Ajax_CheckDate extends SLN_Action_Ajax_Abstract
             }
             if(isset($_POST['_sln_booking_date'])) {
                 $this->date = $_POST['_sln_booking_date'];
-                $this->time = $_POST['_sln_booking_time']; 
+                $this->time = $_POST['_sln_booking_time'];
             }
         }
+
         $this->checkDateTime();
         if ($errors = $this->getErrors()) {
             $ret = compact('errors');
         } else {
             $ret = array('success' => 1);
         }
-        $ret['intervals'] = $this->plugin->getIntervals($this->getDateTime())->toArray();
+        $ret['intervals'] = $this->getIntervalsArray();
 
         return $ret;
+    }
+
+    public function getIntervalsArray() {
+        return $this->plugin->getIntervals($this->getDateTime())->toArray();
     }
 
     public function checkDateTime()
