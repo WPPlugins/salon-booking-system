@@ -31,6 +31,15 @@ gulp.task('sass', function () {
     .pipe( livereload() );
 });
 
+gulp.task('colors', function () {
+  gulp.src('./scss/sln-colors--custom.scss')
+    //.pipe(sourcemaps.init())
+    .pipe(sass().on('error', sass.logError))
+    //.pipe(sourcemaps.write())
+    .pipe(gulp.dest('./css'))
+    .pipe( livereload() );
+});
+
 gulp.task('adminsass', function () {
   gulp.src('./scss/admin.scss')
     //.pipe(sourcemaps.init())
@@ -100,6 +109,7 @@ gulp.task( 'watch', function() {
   //gulp.watch( './less/salon.less', [ 'less' ] );
   //gulp.watch( './less/admin.less', [ 'adm' ] );
   gulp.watch( './scss/**/*.scss', [ 'sass' ] );
+  gulp.watch( './scss/**/*.scss', [ 'colors' ] );
   //gulp.watch( './css/admin.css' ).on( 'change', function( file ) {
   //  livereload.changed( file );
   //} );
@@ -114,6 +124,6 @@ gulp.task( 'watch', function() {
  //} );
 } );
 // create a default task and just log a message
-gulp.task( 'default', [ 'sass', 'less', 'watch', 'boot', 'sbs' ], function() {
+gulp.task( 'default', [ 'sass', 'adminsass', 'watch', 'boot', 'sbs' ], function() {
 
 } );

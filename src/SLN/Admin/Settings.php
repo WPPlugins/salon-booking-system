@@ -12,6 +12,7 @@ class SLN_Admin_Settings
         'homepage' => 'Home',
         'general' => 'General',
         'booking' => 'Booking Rules',
+        'checkout' => 'Checkout',
         'payments' => 'Payments',
         'style' => 'Style',
         'gcalendar' => 'Google Calendar',
@@ -74,6 +75,10 @@ class SLN_Admin_Settings
         'no_bootstrap',
     );
 
+    private static $fieldsTabCheckout = array(
+        'enabled_guest_checkout',
+    );
+
     private static $fieldsTabPayment = array(
         'hide_prices',
         'pay_method',
@@ -88,6 +93,8 @@ class SLN_Admin_Settings
 
     private static $fieldsTabStyle = array(
         'style_shortcode',
+        'style_colors_enabled',
+        'style_colors',
     );
 
     private static $fieldsTabGCalendar = array(
@@ -327,12 +334,24 @@ class SLN_Admin_Settings
         );
     }
 
+    public function processTabCheckout()
+    {
+		$submitted = isset($_POST['salon_settings']) ? $_POST['salon_settings'] : array();
+		$this->bindSettings(self::$fieldsTabCheckout, $submitted);
+        $this->settings->save();
+        $this->showAlert(
+            'success',
+            __('checkout settings are updated', 'salon-booking-system'),
+            __('Update completed with success', 'salon-booking-system')
+        );
+    }
+
     public function processTabPayments()
     {
-
+		$fields = self::$fieldsTabPayment;
         foreach (SLN_Enum_PaymentMethodProvider::toArray() as $k => $v) {
             $fields = array_merge(
-                self::$fieldsTabPayment,
+                $fields,
                 SLN_Enum_PaymentMethodProvider::getService($k, $this->plugin)->getFields()
             );
         }
@@ -435,11 +454,26 @@ class SLN_Admin_Settings
         $this->bindSettings(self::$fieldsTabStyle,$submitted);
 
         $this->settings->save();
+        if($this->settings->get('style_colors_enabled')) {
+            $this->saveCustomCss();
+        }
         $this->showAlert(
             'success',
             __('style settings are updated', 'salon-booking-system'),
             __('Update completed with success', 'salon-booking-system')
         );
+    }
+    private function saveCustomCss(){
+        $css = file_get_contents(SLN_PLUGIN_DIR.'/css/sln-colors--custom.css');
+        $colors = $this->settings->get('style_colors');
+
+        if($colors)
+        foreach($colors as $k => $v){
+            $css = str_replace("{color-$k}", $v, $css);
+        }
+        $dir = wp_upload_dir();
+        $dir = $dir['basedir'];
+        file_put_contents($dir.'/sln-colors.css', $css); 
     }
 
     public function processTabGcalendar()

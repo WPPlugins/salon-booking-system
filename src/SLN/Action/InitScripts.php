@@ -60,6 +60,22 @@ class SLN_Action_InitScripts
             );
         }
         wp_enqueue_script('salon', SLN_PLUGIN_URL.'/js/salon.js', array('jquery'), self::ASSETS_VERSION, true);
+        // COLOR PICKER
+        wp_enqueue_script(
+            'salon-colorpicker-js',
+            SLN_PLUGIN_URL.'/js/bootstrap-colorpicker/js/bootstrap-colorpicker.min.js',
+            array('jquery'),
+            self::ASSETS_VERSION,
+            true
+        );
+        wp_enqueue_style(
+            'salon-colorpicker-css',
+            SLN_PLUGIN_URL.'/js/bootstrap-colorpicker/css/bootstrap-colorpicker.min.css',
+            array(),
+            self::ASSETS_VERSION,
+            'all'
+        );
+        // COLOR PICKER // END
         wp_enqueue_script(
             'salon-bootstrap',
             SLN_PLUGIN_URL.'/js/bootstrap.min.js',
@@ -94,8 +110,15 @@ class SLN_Action_InitScripts
                 'images_folder' => SLN_PLUGIN_URL.'/img',
                 'confirm_cancellation_text' => __('Do you really want to cancel?', 'salon-booking-system'),
                 'time_format' => SLN_Enum_TimeFormat::getJSFormat($this->plugin->getSettings()->get('time_format')),
+                'has_stockholm_transition' => $this->hasStockholmTransition() ? 'yes' : 'no'
             )
         );
+    }
+
+    private function hasStockholmTransition()
+    {
+        global $qode_options;
+        return $qode_options && $qode_options['page_transitions'] > 0; 
     }
 
     private function preloadAdminScripts()
@@ -103,7 +126,7 @@ class SLN_Action_InitScripts
         wp_enqueue_script('jqueryUi', SLN_PLUGIN_URL.'/js/select2.min.js', array('jquery'), true);
         wp_enqueue_script(
             'salon-admin-select2',
-            'http://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.2/jquery-ui.min.js',
+            SLN_PLUGIN_URL.'/js/jquery-ui.min.js',
             array('jquery'),
             true
         );
@@ -115,6 +138,11 @@ class SLN_Action_InitScripts
     private function preloadFrontendScripts()
     {
         wp_enqueue_style('salon', SLN_PLUGIN_URL.'/css/salon.css', array(), self::ASSETS_VERSION, 'all');
+        if($this->plugin->getSettings()->get('style_colors_enabled')){
+            $dir = wp_upload_dir();
+            $dir = $dir['baseurl'];
+            wp_enqueue_style('sln-custom', $dir.'/sln-colors.css', array(), self::ASSETS_VERSION, 'all');
+        }
     }
     
     public static function enqueueCustomSliderRange(){

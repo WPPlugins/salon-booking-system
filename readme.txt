@@ -3,7 +3,7 @@ Contributors: Wpchef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
 Tested up to: 4.5.1
-Stable tag: 3.2.1
+Stable tag: 3.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,14 +75,20 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * PayPal
 * Stripe
 * Custom payment methods supported
+* official add-on for "Mollie" and "Square"
+
+**Salon checkout options**
+
+* Enable guest checkout
 
 **Google Calendar synchronisation** 
 
-* Synchronise reservations on your Google Calendar account
+* Synchronise reservations on salon administrator's Google Calendar account
 
 **Front-end booking form styling**
 
 * Choose among three different booking form sizes according to your page layout
+* Custom colors palette generator
 
 **Assistants settings**
 
@@ -224,6 +230,20 @@ http://salon.wordpresschef.it
 
 
 == Changelog ==
+
+06.07.2016
+
+* Ip1sms bug fix
+* Google Calendar booking URL fixed
+* Removed CDN links
+* Pages transition effect and date/time picker fixed
+* Resend email notification option fixed
+* Back-end calendar daily view fixed
+* Holiday rules for assistants not saved fixed
+* Checkout as a guest option ADDED
+* Booking form color customization settings ADDED
+
+
 
 15.06.2015
 

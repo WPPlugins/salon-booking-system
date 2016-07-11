@@ -55,7 +55,10 @@ $fontfamily--main:"Open sans", serif;
   font-family: "FontAwesome";
   font-size: rem(22px);
 }
-
+%sln-textsize--bigger {
+  font-size: 1.4em;
+  @include bp(desktop) {font-size: 1.6em;}
+}
 @mixin font-icon($fontSize: null) {
   font-family: "FontAwesome";
   @if ($fontSize) {
@@ -69,7 +72,7 @@ $fontfamily--main:"Open sans", serif;
 // /// /// /// /// /// /// /// //
 // /// FONT AWESOME
 // /// /// /// /// /// /// /// //
-$fa-font-path:        "//netdna.bootstrapcdn.com/font-awesome/4.4.0/fonts" !default;
+$fa-font-path:        "../fonts" !default;
 $fa-version:          "4.4.0" !default;
 @font-face {
   font-family: 'FontAwesome';
