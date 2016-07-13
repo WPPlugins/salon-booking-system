@@ -1523,6 +1523,7 @@ body:not(.salone_page_salon-settings):not(.salon_page_salon-settings) .sln-input
   margin-bottom: -1px; }
 
 .sln-colorpicker-widget {
+  position: absolute;
   background-color: rgba(255, 255, 255, 0.5); }
   .sln-colorpicker-widget .colorpicker-saturation {
     width: 160px;
@@ -6125,3 +6126,18 @@ body {
   .vertical-tabs li {
     display: block;
     width: 100%; } }
+
+#sln-graphs-filter .graph-option-section {
+  float: left;
+  line-height: 2.5em;
+  padding-right: 5px;
+}
+#sln-graphs-date-options, #sln-date-range-options {
+  float: left;
+}
+#sln-date-range-options span {
+  float: left;
+  margin-right: 6px;
+  height: 24px;
+  line-height: 24px;
+}
