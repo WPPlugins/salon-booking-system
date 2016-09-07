@@ -64,8 +64,9 @@ class SLN_Action_Ajax_CheckDateAlt extends SLN_Action_Ajax_CheckDate
             }
         }
 
-        if (!isset($intervalsArray['times'][$intervalsArray['suggestedTime']])) {
-            $intervalsArray['suggestedTime'] = reset($intervalsArray['times']);
+        if (!isset($intervalsArray['times'][date('H:i', strtotime($intervalsArray['suggestedTime']))])) {
+            $tmpTime = new SLN_DateTime(reset($intervalsArray['times']));
+            $intervalsArray['suggestedTime'] = $plugin->format()->time($tmpTime);
         }
 
         return $intervalsArray;
@@ -128,7 +129,7 @@ class SLN_Action_Ajax_CheckDateAlt extends SLN_Action_Ajax_CheckDate
                 $serviceErrors = $ah->validateTimePeriod($interval, $offsetStart, $offsetEnd);
             }
             if (empty($serviceErrors)) {
-                $serviceErrors = $ah->validateService($bookingService->getService(), $bookingService->getStartsAt(), $bookingService->getDuration());
+                $serviceErrors = $ah->validateService($bookingService->getService(), $bookingService->getStartsAt(), $bookingService->getTotalDuration(), $bookingService->getBreakStartsAt(), $bookingService->getBreakEndsAt());
             }
             if (!empty($serviceErrors)) {
                 $errors[] = $serviceErrors[0];
@@ -150,7 +151,7 @@ class SLN_Action_Ajax_CheckDateAlt extends SLN_Action_Ajax_CheckDate
             if (empty($attendantErrors)) {
                 $attendantErrors = $ah->validateAttendantService($bookingService->getAttendant(), $bookingService->getService());
                 if (empty($attendantErrors)) {
-                    $attendantErrors = $ah->validateAttendant($bookingService->getAttendant(), $bookingService->getStartsAt(), $bookingService->getDuration());
+                    $attendantErrors = $ah->validateAttendant($bookingService->getAttendant(), $bookingService->getStartsAt(), $bookingService->getTotalDuration(), $bookingService->getBreakStartsAt(), $bookingService->getBreakEndsAt());
                 }
             }
 

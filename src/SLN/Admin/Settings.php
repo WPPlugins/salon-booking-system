@@ -63,6 +63,7 @@ class SLN_Admin_Settings
         'sms_new_attendant',
         'sms_remind',
         'sms_remind_interval',
+        'sms_trunk_prefix',
         'email_remind',
         'email_remind_interval',
         'email_subject',
@@ -77,6 +78,7 @@ class SLN_Admin_Settings
 
     private static $fieldsTabCheckout = array(
         'enabled_guest_checkout',
+        'enabled_force_guest_checkout',
     );
 
     private static $fieldsTabPayment = array(
@@ -315,9 +317,18 @@ class SLN_Admin_Settings
             }
         }
         $submitted['availabilities'] = $tmp;
-        $submitted['holidays'] = SLN_Helper_HolidayItems::processSubmission($submitted['holidays']);
+        if($submitted['holidays'])
+            $submitted['holidays'] = SLN_Helper_HolidayItems::processSubmission($submitted['holidays']);
         $this->bindSettings(self::$fieldsTabBooking, $submitted);
         $this->settings->save();
+
+        if ($this->settings->getAvailabilityMode() != 'highend') {
+			$repo = $this->plugin->getRepository(SLN_Plugin::POST_TYPE_SERVICE);
+	        foreach ($repo->getAll() as $service) {
+				$service->setMeta('break_duration', SLN_Func::convertToHoursMins(0));
+	        }
+        }
+
         $this->showAlert(
             'success',
             __('booking settings are updated', 'salon-booking-system'),
