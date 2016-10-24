@@ -79,6 +79,7 @@ class SLN_Admin_Settings
     private static $fieldsTabCheckout = array(
         'enabled_guest_checkout',
         'enabled_force_guest_checkout',
+        'services_count',
     );
 
     private static $fieldsTabPayment = array(
@@ -86,9 +87,13 @@ class SLN_Admin_Settings
         'pay_method',
         'pay_currency',
         'pay_currency_pos',
+        'pay_decimal_separator',
+        'pay_thousand_separator',
         'pay_paypal_email',
         'pay_paypal_test',
         'pay_cash',
+        'pay_offset_enabled',
+        'pay_offset',
         'pay_enabled',
         'pay_deposit',
     );
@@ -362,6 +367,11 @@ class SLN_Admin_Settings
         $this->bindSettings($fields, $submitted);
         if (isset($submitted['hide_prices'])) {
             $this->settings->set('pay_enabled', '');
+        }
+        wp_clear_scheduled_hook('sln_cancel_bookings');
+        if (isset($submitted['pay_offset_enabled']) && $submitted['pay_offset_enabled']) {
+            wp_schedule_event(time(), 'hourly', 'sln_cancel_bookings');
+            wp_schedule_event(time()+1800, 'hourly', 'sln_cancel_bookings');
         }
 
         $this->settings->save();

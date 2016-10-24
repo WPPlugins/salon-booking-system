@@ -48,6 +48,7 @@ class SLN_Action_Init
 
         add_action('sln_sms_reminder', 'sln_sms_reminder');
         add_action('sln_email_reminder', 'sln_email_reminder');
+        add_action('sln_cancel_bookings', 'sln_cancel_bookings');
 
         new SLN_Action_InitScripts($this->plugin, is_admin());
         $this->initPolylangSupport();
@@ -95,6 +96,7 @@ class SLN_Action_Init
         SLN_Shortcode_Salon::init($p);
         SLN_Shortcode_SalonMyAccount::init($p);
         SLN_Shortcode_SalonMyAccount_Details::init($p);
+        SLN_Shortcode_BookingCalendar::init($p);
     }
 
     public function hook_admin_init()
