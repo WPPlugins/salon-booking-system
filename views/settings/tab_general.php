@@ -45,12 +45,33 @@
                             'rows' => 5,
                             'placeholder' => 'write your address'
                         )
-                    )
+                    ),
+                    'help' => __('Provide the full address of your Salon','salon-booking-system')
                 )
             ); ?>
         </div>
-        <div class="col-sm-4 form-group sln-box-maininfo align-top">
-            <p class="sln-input-help"><?php _('Provide the full address of your Salon','salon-booking-system') ?></p>
+        <div class="col-sm-4 form-group sln-input--simple sln-logo-box">
+            <label for="gen_logo"><?php _e('Upload your logo','salon-booking-system') ?></label>
+            <?php if ($this->getOpt('gen_logo')): ?>
+                <div id="logo" class="preview-logo">
+                    <div class="preview-logo-img">
+                        <img src="<?php echo wp_get_attachment_image_url($this->getOpt('gen_logo'), 'sln_gen_logo'); ?>">
+                    </div>
+                    <button type="button" class="btn btn-link" data-action="delete-logo" data-target-remove="logo"
+                            data-target-reset="salon_settings_gen_logo" data-target-show="select_logo"><?php _e('remove this image', 'salon-booking-system'); ?></button>
+                </div>
+            <?php endif ?>
+
+            <div id="select_logo" class="select-logo <?php echo $this->getOpt('gen_logo') ? 'hide' : '' ?>" data-action="select-logo" data-target="gen_logo">
+                <span class="dashicons dashicons-upload"></span>
+            </div>
+
+            <div class="hide">
+                <input type="file" name="gen_logo" id="gen_logo" data-action="select-file-logo" accept="image/png">
+                <input type="hidden" name="salon_settings[gen_logo]" id="salon_settings_gen_logo" value="<?php echo $this->getOpt('gen_logo'); ?>">
+            </div>
+
+            <p class="help-block"><?php _e('Use a transparent png file','salon-booking-system') ?></p>
         </div>
     </div>
     <!--
@@ -205,6 +226,16 @@ THIS BOX MUST BE HIDDEN IF NOT IN USE
     </div>
 </div>
 -->
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="row">
+                <div class="col-sm-8 form-group sln-input--simple">
+                    <?php $this->row_input_textarea('booking_update_message', __('Default custom message on booking update', 'salon-booking-system')); ?>
+                    <p class="sln-input-help"><?php _e('You can use [NAME], [SALON NAME]','salon-booking-system') ?></p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="sln-box sln-box--main">
@@ -349,9 +380,13 @@ THIS BOX MUST BE HIDDEN IF NOT IN USE
     <div class="sln-box sln-box--main sln-box--main--small">
     <h2 class="sln-box-title"><?php _e('Bootstrap CSS','salon-booking-system') ?></h2>
     <div class="row">
-            <div class="col-xs-12 form-group  sln-checkbox">
-                <?php $this->row_input_checkbox('no_bootstrap', __('Hide Bootstrap CSS', 'salon-booking-system')); ?>
-                <p class="sln-input-help"><?php _e('Only for advanced users.','salon-booking-system') ?></p>
+            <div class="col-md-6 form-group  sln-checkbox">
+                <?php $this->row_input_checkbox('no_bootstrap', __('Disable Bootstrap CSS on front-end', 'salon-booking-system')); ?>
+                <p class="sln-input-help"><?php _e('Use it in case of conflicts with your theme','salon-booking-system') ?></p>
+            </div>
+            <div class="col-md-6 form-group  sln-checkbox">
+                <?php $this->row_input_checkbox('no_bootstrap_js', __('Disable Bootstrap JS on front-end', 'salon-booking-system')); ?>
+                <p class="sln-input-help"><?php _e('Use it in case of conflicts with your theme','salon-booking-system') ?></p>
             </div>
         </div>
     </div>

@@ -47,6 +47,7 @@ class SLN_Admin_Settings
         'gen_email',
         'gen_phone',
         'gen_address',
+        'gen_logo',
         'gen_timetable',
         'ajax_enabled',
         'attendant_enabled',
@@ -67,6 +68,7 @@ class SLN_Admin_Settings
         'email_remind',
         'email_remind_interval',
         'email_subject',
+        'booking_update_message',
         'follow_up_email',
         'follow_up_sms',
         'follow_up_interval',
@@ -78,6 +80,7 @@ class SLN_Admin_Settings
         'time_format',
         'week_start',
         'no_bootstrap',
+        'no_bootstrap_js',
     );
 
     private static $fieldsTabCheckout = array(
@@ -120,12 +123,12 @@ class SLN_Admin_Settings
     {
         $this->plugin = $plugin;
         $this->settings = $plugin->getSettings();
-        add_action('admin_menu', array($this, 'admin_menu'));
+        add_action('admin_menu', array($this, 'admin_menu'),12);
     }
 
     public function admin_menu()
     {
-        $this->settings_page = add_submenu_page(
+        $pagename = add_submenu_page(
             'salon',
             __('Salon Settings', 'salon-booking-system'),
             __('Settings', 'salon-booking-system'),
@@ -133,6 +136,7 @@ class SLN_Admin_Settings
             self::PAGE,
             array($this, 'show')
         );
+        add_action('load-'.$pagename, array($this, 'enqueueAssets'));
     }
 
     function row_input_checkbox($key, $label, $settings = array())
@@ -262,9 +266,30 @@ class SLN_Admin_Settings
     public function processTabGeneral()
     {
         $submitted = $_POST['salon_settings'];
+
+        if (empty($submitted['gen_logo']) && $this->getOpt('gen_logo')) {
+			wp_delete_attachment($this->getOpt('gen_logo'), true);
+        }
+
+        if (isset($_FILES['gen_logo']) && !empty($_FILES['gen_logo']['size'])) {
+            $_FILES['gen_logo']['name'] = 'gen_logo.png';
+
+            $imageSize = 'sln_gen_logo';
+            if (!has_image_size($imageSize)) {
+                add_image_size($imageSize, 160, 70);
+            }
+            $attId     = media_handle_upload('gen_logo', 0);
+
+            if (!is_wp_error($attId)) {
+	            $submitted['gen_logo'] = $attId;
+            }
+        }
         $submitted['email_subject'] = !empty($submitted['email_subject']) ?
             $submitted['email_subject'] :
             'Your booking reminder for [DATE] at [TIME] at [SALON NAME]';
+        $submitted['booking_update_message'] = !empty($submitted['booking_update_message']) ?
+	        $submitted['booking_update_message'] :
+	        'Hi [NAME],\r\ntake note of the details of your reservation at [SALON NAME]';
         $submitted['follow_up_message'] = !empty($submitted['follow_up_message']) ?
 	        $submitted['follow_up_message'] :
 	        'Hi [NAME],\r\nIt\'s been a while since your last visit, would you like to book a new appointment with us?\r\n\r\nWe look forward to seeing you again.';
@@ -340,13 +365,10 @@ class SLN_Admin_Settings
     {
         $submitted = $_POST['salon_settings'];
         $tmp = array();
-        if (isset($submitted['availabilities']) && $submitted['availabilities']) {
-            foreach ($submitted['availabilities'] as $row) {
-                $tmp[] = $row;
-            }
-        }
-        $submitted['availabilities'] = $tmp;
-        if($submitted['holidays'])
+        if(isset($submitted['availabilities']))
+            $submitted['availabilities'] = SLN_Helper_AvailabilityItems::processSubmission($submitted['availabilities']);
+
+        if(isset($submitted['holidays']))
             $submitted['holidays'] = SLN_Helper_HolidayItems::processSubmission($submitted['holidays']);
         $this->bindSettings(self::$fieldsTabBooking, $submitted);
         $this->settings->save();
@@ -446,7 +468,7 @@ class SLN_Admin_Settings
 
             <?php settings_errors(); ?>
             <?php $this->showTabsBar(); ?>
-            <form method="post" action="<?php admin_url('admin.php?page='.self::PAGE); ?>">
+            <form method="post" action="<?php admin_url('admin.php?page='.self::PAGE); ?>" enctype="multipart/form-data">
                 <?php
                 $this->showTab($current);
                 wp_nonce_field(self::PAGE.$current);
@@ -509,7 +531,7 @@ class SLN_Admin_Settings
         }
         $dir = wp_upload_dir();
         $dir = $dir['basedir'];
-        file_put_contents($dir.'/sln-colors.css', $css); 
+        file_put_contents($dir.'/sln-colors.css', $css);
     }
 
     public function processTabGcalendar()
@@ -565,6 +587,32 @@ class SLN_Admin_Settings
         ) : array();
 
         return $ret;
+    }
+
+
+    public function enqueueAssets()
+    {
+        SLN_Action_InitScripts::enqueueTwitterBootstrap(true);
+        SLN_Action_InitScripts::enqueueSelect2();
+        SLN_Action_InitScripts::enqueueAdmin();
+        wp_enqueue_script(
+            'salon-customSettings',
+            SLN_PLUGIN_URL.'/js/admin/customSettings.js',
+            array('jquery'),
+            SLN_Action_InitScripts::ASSETS_VERSION,
+            true
+        );
+
+        if (isset($_GET['tab']) && $_GET['tab'] == 'style') {
+            SLN_Action_InitScripts::enqueueColorPicker();
+            wp_enqueue_script(
+                'salon-customColors',
+                SLN_PLUGIN_URL.'/js/admin/customColors.js',
+                array('jquery'),
+                SLN_Action_InitScripts::ASSETS_VERSION,
+                true
+            );
+        }
     }
 
 }

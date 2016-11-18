@@ -7,6 +7,22 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
     /** @var string */
     private $prevStatus;
 
+    protected $fields = array(
+            'amount' => 'float',
+            'deposit' => 'float',
+            'firstname' => '',
+            'lastname' => '',
+            'email' => '',
+            'phone' => '',
+            'address' => '',
+            'date' => 'date',
+            'time' => 'time',
+            'services' => 'nofilter',
+            'note' => '',
+            'admin_note' => '',
+            '_sln_calendar_event_id' => '',
+        );
+
     public function add_meta_boxes()
     {
         $pt = $this->getPostType();
@@ -64,25 +80,10 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
 
     protected function getFieldList()
     {
-        return array(
-            'amount' => 'float',
-            'deposit' => 'float',
-            'firstname' => '',
-            'lastname' => '',
-            'email' => '',
-            'phone' => '',
-            'address' => '',
-            'date' => 'date',
-            'time' => 'time',
-            'services' => 'nofilter',
-            'note' => '',
-            'admin_note' => '',
-            '_sln_calendar_event_id' => '',
-        );
+        return apply_filters('sln.metabox.booking.getFieldList',$this->fields);
     }
 
     private $disabledSavePost = false;
-    private $editPost = false;
 
     public function save_post($post_id, $post)
     {
@@ -92,12 +93,6 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
             || !isset($_POST['_sln_booking_status'])
         ) {
             return;
-        }
-
-        if ($this->editPost) {
-            /** @var SLN_Wrapper_Booking $oldBooking */
-            $oldBooking = $this->getPlugin()->createFromPost($post_id);
-            $oldBookingServicesItems = $oldBooking->getBookingServices()->getItems();
         }
 
         $_POST['_sln_booking_services'] = $this->processServicesSubmission($_POST['_sln_booking']);
@@ -117,7 +112,7 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
         $s = $booking->getStatus();
         $new = $_POST['_sln_booking_status'];
         if (strpos($new, 'sln-b-') !== 0) {
-            $new = 'sln-b-pendingpayment';
+            $new = SLN_ENUM_BookingStatus::PENDING_PAYMENT;
         }
         $postnew = array(
             'ID' => $post_id,
@@ -148,40 +143,7 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
             $m = $this->getPlugin()->messages();
             $m->setDisabled(false);
             $m->sendByStatus($booking, $booking->getStatus());
-        } elseif ($this->editPost) {
-            $needSendUpdatedMsg = false;
-            $newBookingServicesItems = $booking->getBookingServices()->getItems();
-
-            if (count($newBookingServicesItems) != count($oldBookingServicesItems)) {
-                $needSendUpdatedMsg = true;
-            }
-            else {
-                foreach($newBookingServicesItems as $i => $bookingService) {
-                    if ($bookingService != $oldBookingServicesItems[$i]) {
-                        $needSendUpdatedMsg = true;
-                        break;
-                    }
-                }
-            }
-
-            if ($needSendUpdatedMsg) {
-                $m = $this->getPlugin()->messages();
-                $m->setDisabled(false);
-                $m->sendUpdatedMail($booking);
-            }
-
-            $this->editPost = false;
         }
-
-    }
-
-    public function wp_insert_post_data($data, $postarr)
-    {
-        if (SLN_Plugin::POST_TYPE_BOOKING === $postarr['post_type'] && !empty($postarr['ID']) && isset($postarr['action']) && 'editpost' === $postarr['action']) {
-            $this->editPost = true;
-        }
-
-        return $data;
     }
 
     private function addCustomerRole($booking)
@@ -270,5 +232,19 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
     {
         $_SESSION['_sln_booking_user_errors'][] = $message;
     }
+
+
+    protected function enqueueAssets()
+    {
+        parent::enqueueAssets();
+        wp_enqueue_script(
+            'salon-customMetaService',
+            SLN_PLUGIN_URL.'/js/admin/customBookingUser.js',
+            array('jquery'),
+            SLN_Action_InitScripts::ASSETS_VERSION,
+            true
+        );
+    }
+
 }
 

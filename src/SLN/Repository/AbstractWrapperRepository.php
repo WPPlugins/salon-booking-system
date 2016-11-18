@@ -42,18 +42,27 @@ abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_A
 
     public function get($criteria = array())
     {
-        $args = $this->processCriteria($criteria);
-        $query = new WP_Query($args);
-        $posts = $query->get_posts();
-        wp_reset_query();
-        wp_reset_postdata();
-
         $ret = array();
-        foreach ($posts as $post) {
+        foreach ($this->getPosts($criteria) as $post) {
             $ret[] = $this->create($post);
         }
 
         return $ret;
+    }
+
+
+    protected function getPosts($criteria)
+    {
+        $args = $this->processCriteria($criteria);
+        global $post_type;
+        $tmp = $post_type;
+        $post_type = $args['post_type'];
+        $query = new WP_Query();
+        $posts = $query->query($args);
+        wp_reset_query();
+        wp_reset_postdata();
+        $post_type = $tmp;
+        return $posts;
     }
 
     public function getOne($criteria)
@@ -73,7 +82,7 @@ abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_A
         } else {
             $ret['nopaging'] = true;
         }
-        if (isset($criteria['@query'])) {
+        if (isset($criteria['@wp_query'])) {
             $ret = array_merge($ret, $criteria['@wp_query']);
         }
         if (isset($criteria['post_status'])) {
@@ -82,7 +91,6 @@ abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_A
         if (isset($criteria['date_query'])) {
             $ret['date_query'] = $criteria['date_query'];
         }
-
         return $ret;
     }
 

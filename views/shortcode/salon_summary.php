@@ -29,18 +29,9 @@ $size = SLN_Enum_ShortcodeStyle::getSize($style);
             <p class="sln-text--dark"><?php _e('Dear', 'salon-booking-system') ?>
                 <strong><?php echo esc_attr($bb->get('firstname')).' '.esc_attr($bb->get('lastname')); ?></strong>
                 <br/>
-                <?php _e('Here the details of your booking:', 'salon-booking-system') ?>
+                <?php _e('Here are the details of your booking:', 'salon-booking-system') ?>
             </p>
         </div>
     </div>
-    <?php
-    if ($size == '900') {
-        include '_salon_summary_900.php';
-    } elseif ($size == '600') {
-        include '_salon_summary_600.php';
-    } elseif ($size == '400') {
-        include '_salon_summary_400.php';
-    } else {
-        throw new Exception('size not managed');
-    } ?>
+    <?php include '_salon_summary_'.$size.'.php'; ?>
 </form>
