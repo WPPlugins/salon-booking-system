@@ -2,8 +2,8 @@
 Contributors: Wpchef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
-Tested up to: 4.6.1
-Stable tag: 3.8.1
+Tested up to: 4.7
+Stable tag: 3.8.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -254,6 +254,28 @@ http://salon.wordpresschef.it
 
 
 == Changelog ==
+
+13.12.2016
+
+* Fixed bug with Yoast
+* Fixed bug with holidays rules after 27 rules
+
+30.11.2016
+
+* Fixed bug on associating services to assistant
+* Fixed bug for disappeared customers list
+* Fixed bug on holidays rules when more than 27
+* Fixed bug on sending reminder to Canceled reservations
+* Fixed bug on YOAST conflict
+* Fixed bug on mobile selection of services on checkbox
+
+
+21.11.2016
+
+* Fixed bug on booking editing
+* Fixex bug on "booking" page setting
+* Fixed bug on a missing text string translation
+* Fixed bug on missing reports
 
 18.11.2016
 

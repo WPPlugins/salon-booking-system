@@ -65,6 +65,7 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
 
     public function details_meta_box($object, $box)
     {
+
         echo $this->getPlugin()->loadView(
             'metabox/booking',
             array(
@@ -238,7 +239,7 @@ class SLN_Metabox_Booking extends SLN_Metabox_Abstract
     {
         parent::enqueueAssets();
         wp_enqueue_script(
-            'salon-customMetaService',
+            'salon-customBookingUser',
             SLN_PLUGIN_URL.'/js/admin/customBookingUser.js',
             array('jquery'),
             SLN_Action_InitScripts::ASSETS_VERSION,

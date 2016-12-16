@@ -56,8 +56,7 @@
 						endif;
 					?>
 
-					<?php if (in_array($item['status_code'], array(SLN_Enum_BookingStatus::PENDING, SLN_Enum_BookingStatus::PENDING_PAYMENT)) && $data['pay_enabled']): ?>
-						<?php
+					<?php if (in_array($item['status_code'], array(SLN_Enum_BookingStatus::PENDING_PAYMENT)) && $data['pay_enabled']): ?>						<?php
 						$booking = SLN_Plugin::getInstance()->createBooking($item['id']); ?>
 						<div class="col-xs-10 col-sm-6 col-md-12">
 							<div class="sln-btn sln-btn--emphasis sln-btn--medium sln-btn--fullwidth">
@@ -87,7 +86,7 @@
 							<?php else: ?>
 								<div class="sln-btn sln-btn--emphasis sln-btn--medium sln-btn--fullwidth disabled">
 									<button data-toggle="tooltip" data-placement="top" style="cursor: not-allowed;"
-									        title="<?php _e('Sorry, you cannot cancel this booking online. Please call ' . $data['gen_phone'], 'salon-booking-system'); ?>">
+									        title="<?php echo sprintf(__('Sorry, you cannot cancel this booking online. Please call %s', 'salon-booking-system'),$data['gen_phone']); ?>">
 										<?php _e('Cancel booking','salon-booking-system');?>
 									</button>
 								</div>
