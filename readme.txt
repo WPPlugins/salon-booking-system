@@ -2,8 +2,8 @@
 Contributors: Wpchef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
-Tested up to: 4.7
-Stable tag: 3.8.4
+Tested up to: 4.7.1
+Stable tag: 3.9.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Salon booking  is the best solution for:
 * **TUTORS**
 
 
-It’s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
+It's the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
 
 Salon booking is provided with a intuitive back-end bookings calendar where administrator have a quick overview of all the upcoming reservations.
 
@@ -83,15 +83,16 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * PayPal
 * Stripe
 * Custom payment methods supported
-* official add-on for "Mollie", "Square" and "Worldpay"
+* official add-on for "Mollie", "Square", "Worldpay", "Paystack" and "RedSys"
 
 **Salon checkout options**
 
 * Enable guest checkout
 * Force guest checkout
 * Limit the number of services bookable at the same time
+* Control form fields
 
-**Google Calendar synchronisation** 
+**One-way Google Calendar synchronisation** 
 
 * Synchronise reservations on salon administrator's Google Calendar account
 
@@ -106,8 +107,8 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * Multiple holidays rules
 * Limit reservations to specific services
 * Google Calendar synchronisation 
-* SMS notification when he’s booked
-* Email notification when he’s booked
+* SMS notification when heâ€™s booked
+* Email notification when heâ€™s booked
 
 
 **Services settings**
@@ -119,6 +120,7 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * Multiple weekly timetable rules
 * No assistant required option
 * Service break
+* Condizional "Secondary services"
 
 **Customers archive**
 
@@ -132,6 +134,7 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * Stats on reservations and revenues by services
 * Stats on reservations and revenues by assistant
 * Stats on reservations and revenues by customers
+* Email weekly report
 
 **Frontend pages**
 
@@ -184,7 +187,7 @@ The plugin supports php 5.3 and above version.
  
 = Is it possible to accept online payments? =
 
-Yes. At the moment you can accept payments from PayPal and Stripe. Furthermore we provide some guidelines for custom payment gateways support.
+Yes. At the moment you can accept payments from PayPal and Stripe. You can buy some of our official add-ons for others payments gateway.
 
 Do you need a custom payment gateway? Please contact us.
 
@@ -214,7 +217,7 @@ https://www.transifex.com/projects/p/salon-booking-system/
  
 = Are there any conflicts with other plugins? =
 
-At the moment we didn’t spot any conflicts with other plugins.
+At the moment we didnâ€™t spot any conflicts with other plugins.
 
  
 = Is it possible to customise the look and feel of the plugin front-end? =
@@ -254,6 +257,18 @@ http://salon.wordpresschef.it
 
 
 == Changelog ==
+
+17.02.2016
+
+* Untraslatable text strings
+* Problem with date picker - date selection automatic reset
+* Higlited fully booked dates
+* Improved fields validation
+* Fixed some bugs Booking My Account page
+* Minor restyling of reports stats
+* Fixed new conflicts bugs with Yoast plugin
+* Improved back-end calendar - representation of dayli availability, total reservations and total revenues per day
+
 
 13.12.2016
 
@@ -345,7 +360,7 @@ http://salon.wordpresschef.it
 03.06.2015
 
 * Bug fixed on date and time picker for French language
-* Bug fixed on add booking from back-end when “Assistant selection” option is not active
+* Bug fixed on add booking from back-end when â€œAssistant selectionâ€ option is not active
 * Improvement: date and time picker icons now clickable
 * Improvement: added the booking review inside the back-end calendar tool-tip
 * Fixed bug on reservation position on calendar daily view
@@ -421,7 +436,7 @@ http://salon.wordpresschef.it
 
 * Fixed bug on booking algorithm 
 * Fixed minor Php Warnings and Notices
-* Changed the order of Salon booking back-end menù
+* Changed the order of Salon booking back-end menÃ¹
 * Layout improvements to the back-end Calendar
 
 12.01.2016
@@ -522,7 +537,7 @@ Date-picker multi-languages support fix
 
 1.0.1 13/05/2015
 
-* Added “Assistant selection" option
+* Added â€œAssistant selection" option
 * Added "SMS Verification" option
 * Add "Salon staff" new users role
 * Fixed booking system bug
@@ -542,9 +557,9 @@ We highly suggest you to: <br /><br />
 
 The 2.4 version has changed the front-end booking form layout and some CSS classes has been changed too. Be prepared to update your CSS customisations once the update of Salon Booking has been completed.<br /><br />
 
-The 2.4 version has a new algorithm, more precise, and require a “Database updater” to be launched once the new version has been installed.<br /><br />
+The 2.4 version has a new algorithm, more precise, and require a â€œDatabase updaterâ€ to be launched once the new version has been installed.<br /><br />
 
-In case of doubts you could install this new version on a development website first and check what’s new.<br />
+In case of doubts you could install this new version on a development website first and check whatâ€™s new.<br />
 If you feel confident with the new version you can proceed with the plugin update on your production website.<br /><br />
 
 You could also contact us on support@wpchef.it

@@ -12,26 +12,29 @@ class SLN_Helper_Intervals
     protected $months;
     protected $days;
     protected $dates;
+    protected $fullDays;
 
     public function __construct(SLN_Helper_Availability $availabilityHelper)
     {
         $this->availabilityHelper = $availabilityHelper;
-        
     }
 
     public function setDatetime(DateTime $date)
     {
-
-
         $this->initialDate = $this->bindInitialDate($date);
         $ah                = $this->availabilityHelper;
         $times             = $ah->getTimes($date);
-        $interval = $ah->getHoursBeforeHelper();
-        $to = $interval->getToDate();
-        $clone = clone $date;
+        $interval          = $ah->getHoursBeforeHelper();
+        $to                = $interval->getToDate();
+        $clone             = clone $date;
+        $this->fullDays    = SLN_Plugin::getInstance()->getBookingCache()->getFullDays();
         while (empty($times) && $date <= $to) {
             $date->modify('+1 days');
-            $times = $ah->getTimes($date);
+            if (!in_array($date->format('Y-m-d'), $this->fullDays)) {
+                $times = $ah->getTimes($date);
+            } else {
+                $times = array();
+            }
         }
         if (empty($times)) {
             $date = $clone;
@@ -45,10 +48,14 @@ class SLN_Helper_Intervals
         $suggestedTime = $date->format('H:i');
         $i             = SLN_Plugin::getInstance()->getSettings()->getInterval();
         $timeout = 0;
-        while ($timeout < 86400 && !isset($times[$suggestedTime]) && $date <= $to ) {
-            $date->modify("+$i minutes");
+        if(!isset($times[$suggestedTime])){
+            $date->setTime(0,0);
             $suggestedTime = $date->format('H:i');
-            $timeout++;
+            while ($timeout < 86400 && !isset($times[$suggestedTime]) && $date <= $to ) {
+                $date->modify("+$i minutes");
+                $suggestedTime = $date->format('H:i');
+                $timeout++;
+            }
         }
         $this->suggestedDate = $date;
         $this->bindDates($ah->getDays());
@@ -71,7 +78,6 @@ class SLN_Helper_Intervals
 
     private function bindDates($dates)
     {
-
         $this->years  = array();
         $this->months = array();
         $this->days   = array();
@@ -103,8 +109,6 @@ class SLN_Helper_Intervals
         ksort($this->years);
         ksort($this->months);
         ksort($this->days);
-
-
     }
 
     public function toArray()
@@ -116,10 +120,11 @@ class SLN_Helper_Intervals
             'days'           => $this->getDays(),
             'times'          => $this->getTimes(),
             'dates'          => $this->getDates(),
+            'fullDays'       => $this->getFullDays(),
             'suggestedDay'   => $this->suggestedDate->format('d'),
             'suggestedMonth' => $this->suggestedDate->format('m'),
             'suggestedYear'  => $this->suggestedDate->format('Y'),
-            'suggestedDate' =>  $f->date($this->suggestedDate),
+            'suggestedDate'  => $f->date($this->suggestedDate),
             'suggestedTime'  => $f->time($this->suggestedDate),
         );
     }
@@ -173,5 +178,9 @@ class SLN_Helper_Intervals
     }
     public function getDates(){
         return $this->dates;
+    }
+
+    public function getFullDays(){
+        return $this->fullDays;
     }
 }

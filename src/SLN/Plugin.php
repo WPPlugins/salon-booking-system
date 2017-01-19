@@ -100,12 +100,7 @@ class SLN_Plugin
 
     public function loadView($view, $data = array())
     {
-        ob_start();
-        extract($data);
-        $plugin = $this;
-        include $this->getViewFile($view);
-
-        return ob_get_clean();
+        return $this->templating()->loadView($view, $data);
     }
 
     public function sendMail($view, $data)
@@ -152,7 +147,9 @@ class SLN_Plugin
             $obj = new SLN_Service_Templating($this);
             $obj->addPath(SLN_PLUGIN_DIR.'/views/%s.php', 10);
             $this->phpServices['templating'] = $obj;
-         }
+        }
+
+        return $this->phpServices['templating'];
     }
 
     /**
@@ -165,6 +162,18 @@ class SLN_Plugin
         }
 
         return $this->phpServices['availabilityHelper'];
+    }
+
+    /**
+     * @return SLN_Wrapper_Booking_Cache
+     */
+    public function getBookingCache()
+    {
+        if (!isset($this->phpServices['bookingCache'])) {
+            $this->phpServices['bookingCache'] = new SLN_Wrapper_Booking_Cache($this);
+        }
+
+        return $this->phpServices['bookingCache'];
     }
 
     /**
@@ -317,4 +326,10 @@ function sln_cancel_bookings()
 {
     $obj = new SLN_Action_CancelBookings(SLN_Plugin::getInstance());
     $obj->execute();
+}
+
+function sln_email_weekly_report()
+{
+    $obj = new SLN_Action_WeeklyReport(SLN_Plugin::getInstance());
+    $obj->executeEmail();
 }

@@ -670,6 +670,24 @@ ul.sln-list--dashed li,
   margin: 0 15px 2em 15px;
   padding-top: 1em; }
 
+#sln-salon .sln-invalid::-webkit-input-placeholder,
+#sln-salon .sln-input .sln-invalid::-webkit-input-placeholder {
+  color: #D22221; }
+
+#sln-salon .sln-invalid:-moz-placeholder,
+#sln-salon .sln-input .sln-invalid:-moz-placeholder {
+  /* Firefox 18- */
+  color: #D22221; }
+
+#sln-salon .sln-invalid::-moz-placeholder,
+#sln-salon .sln-input .sln-invalid::-moz-placeholder {
+  /* Firefox 19+ */
+  color: #D22221; }
+
+#sln-salon .sln-invalid:-ms-input-placeholder,
+#sln-salon .sln-input .sln-invalid:-ms-input-placeholder {
+  color: #D22221; }
+
 /*!
  * Datetimepicker for Bootstrap
  *
@@ -1908,19 +1926,22 @@ ul.sln-list--dashed li,
 #sln-salon-my-account .nav li {
   padding: 0 !important; }
 
-#sln-salon-my-account .nav li:not(:nth-child(1)).active a {
+#sln-salon-my-account .nav li.active a {
   background-color: #f4f4f4 !important; }
 
-#sln-salon-my-account .nav li:not(:nth-child(1)):not(.active) a {
+#sln-salon-my-account .nav li:not(.active) a {
   background-color: #d6d6d6 !important; }
 
-#sln-salon-my-account .nav li a {
+#sln-salon-my-account .nav li a, #sln-salon-my-account .nav li div {
   border-radius: 0px;
   padding: 20px 15px;
   font-weight: normal;
   color: #555555 !important; }
 
-#sln-salon-my-account .nav li:nth-child(1) a {
+#sln-salon-my-account .nav li div {
+  margin-right: 2px;
+  line-height: 1.42857143;
+  border: 1px solid transparent;
   padding: 10px 15px;
   font-size: x-large; }
 
@@ -2317,11 +2338,20 @@ ul.sln-list--dashed li,
       border-style: solid;
       padding: 1.2em; } }
   #sln-salon.sln-salon--l {
-    max-width: 900px; }
+    width: 100%; }
+    @media only screen and (min-width: 992px) {
+      #sln-salon.sln-salon--l {
+        max-width: 900px; } }
   #sln-salon.sln-salon--m {
-    max-width: 600px; }
+    width: 100%; }
+    @media only screen and (min-width: 992px) {
+      #sln-salon.sln-salon--m {
+        max-width: 600px; } }
   #sln-salon.sln-salon--s {
-    max-width: 400px; }
+    width: 100%; }
+    @media only screen and (min-width: 992px) {
+      #sln-salon.sln-salon--s {
+        max-width: 400px; } }
   #sln-salon h1, #sln-salon h2, #sln-salon h3, #sln-salon h4, #sln-salon h5, #sln-salon h6 {
     margin-top: 0;
     margin-bottom: 0; }
@@ -2715,3 +2745,13 @@ ul.sln-list--dashed,
 .alert > p,
 .alert > ul {
   padding-bottom: 0; }
+
+
+td.day.disabled.full {
+    background: #ff0000;
+    color: white;
+}
+td.day.disabled.full:hover {
+    background: #FF6666;
+    color: white;
+}

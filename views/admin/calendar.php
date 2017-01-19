@@ -17,6 +17,55 @@ jQuery(function($){
     );
 });
 </script>
+<style>
+.day-calbar,
+.week-calbar{
+    display: block;
+    margin-top: -8px;
+    margin-bottom: 8px;
+    height: 8px;
+    width: 100%;
+    background-color: #dfdfdf;
+}
+.month-calbar{
+    display: block;
+    height: 8px;
+    width: 100%;
+    background-color: #dfdfdf;
+}
+.calbar .busy{
+    display: block;
+    background-color: red;
+    height: 8px;
+    float: left;
+}
+.calbar .free{
+    display: block;
+    height: 8px;
+    float: left;
+    background-color: green;
+}
+.calbar-tooltip{
+    background-color: #c7dff3;
+    display: inline-block;
+    width: 340px;
+    height: 50px;
+    padding: 5px;
+    margin: -20px 0 -10px -80px;
+}
+.calbar-tooltip span{
+    float: left;
+    display: block;
+    width: 33%;
+    color: #666;
+}
+.calbar-tooltip strong{
+    font-size: 16px;
+    color: #0C6EB6;
+    display: block;
+    clear: both;
+}
+</style>
 <div class="wrap sln-bootstrap">
     <h1><?php _e('Calendar','salon-booking-system')?> - <span class="current-view--title"></span></h1>
 </div>
