@@ -14,6 +14,10 @@ class SLN_Action_InitScripts
         if ($isAdmin) {
             add_action('admin_enqueue_scripts', array($this, 'hook_enqueue_scripts'));
             add_action('wp_print_scripts', array($this, 'hook_admin_print_scripts'));
+            if (SLN_Func::isSalonPage()) {
+                add_filter('script_loader_src', array($this, 'hook_script_loader_src'), 10, 2);
+                add_filter('style_loader_src', array($this, 'hook_script_loader_src'), 10, 2);
+            }
         }
         add_action('wp_enqueue_scripts', array($this, 'hook_enqueue_scripts'), 99999);
     }
@@ -185,17 +189,17 @@ class SLN_Action_InitScripts
 
     public static function enqueueSelect2(){
 
-        wp_enqueue_script('jqueryUi', SLN_PLUGIN_URL.'/js/select2.min.js', array('jquery'), true);
+        wp_enqueue_script('jqueryUi', SLN_PLUGIN_URL.'/js/select2.min.js?scope=sln', array('jquery'), true);
         wp_enqueue_script(
             'salon-admin-select2',
             SLN_PLUGIN_URL.'/js/jquery-ui.min.js',
             array('jquery'),
             true
         );
-        wp_enqueue_style('salon-admin-select2-css', SLN_PLUGIN_URL.'/css/select2.min.css', array(), SLN_VERSION, 'all');
+        wp_enqueue_style('salon-admin-select2-css', SLN_PLUGIN_URL.'/css/select2.min.css?scope=sln', array(), SLN_VERSION, 'all');
         wp_enqueue_script(
             'salon-customSelect2',
-            SLN_PLUGIN_URL.'/js/admin/customSelect2.js',
+            SLN_PLUGIN_URL.'/js/admin/customSelect2.js?scope=sln',
             array('jquery'),
             self::ASSETS_VERSION,
             true
@@ -212,8 +216,8 @@ class SLN_Action_InitScripts
             self::ASSETS_VERSION,
             true
         );
-        wp_enqueue_script('salon-admin-js', SLN_PLUGIN_URL.'/js/admin.js', array('jquery'), self::ASSETS_VERSION, true);
         wp_enqueue_style('salon-admin-css', SLN_PLUGIN_URL.'/css/admin.css', array(), SLN_VERSION, 'all');
+        wp_enqueue_script('salon-admin-js', SLN_PLUGIN_URL.'/js/admin.js', array('jquery'), self::ASSETS_VERSION, true);
     }
     public function hook_admin_print_scripts(){
 
@@ -222,6 +226,13 @@ class SLN_Action_InitScripts
             self::dequeueYoast();
         }
     }
+
+    public function hook_script_loader_src($src, $handle) {
+        if (!preg_match('/\/woocommerce\//', $src) && !preg_match('/\/select2\./', $src) || preg_match('/scope=sln/', $src)) {
+            return $src;
+        }
+    }
+
     public static function dequeueYoast()
     {
         $scripts = array('yoast-seo-admin-script', 'yoast-seo-admin-media','yoast-seo-bulk-editor','yoast-seo-dismissible','yoast-seo-admin-global-script','yoast-seo-metabox','yoast-seo-featured-image','yoast-seo-admin-gsc','yoast-seo-post-scraper','yoast-seo-term-scraper','yoast-seo-replacevar-plugin','yoast-seo-shortcode-plugin','yoast-seo-recalculate','yoast-seo-primary-category','yoast-seo-select2','yoast-seo-select2-translations','yoast-seo-configuration-wizard');

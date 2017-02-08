@@ -189,7 +189,7 @@ function sln_adminDate($) {
                     $('#sln-notifications').html('').append('<div class="alert alert-success">' + $('#sln-notifications').data('valid-message') + '</div>');
 
                 }
-                //bindIntervals(data.intervals);
+                bindIntervals(data.intervals);
                 sln_checkServices($);
             }
         });
@@ -198,8 +198,8 @@ function sln_adminDate($) {
     function bindIntervals(intervals) {
         items = intervals;
         func();
-        putOptions($('#_sln_booking_date'), intervals.suggestedDate);
-        putOptions($('#_sln_booking_time'), intervals.suggestedTime);
+        //putOptions($('#_sln_booking_date'), intervals.suggestedDate);
+        //putOptions($('#_sln_booking_time'), intervals.suggestedTime);
     }
 
     function putOptions(selectElem, value) {

@@ -70,7 +70,8 @@ jQuery(function($){
     <h1><?php _e('Calendar','salon-booking-system')?> - <span class="current-view--title"></span></h1>
 </div>
 <div class="clearfix"></div>
-<div class="container-fluid sln-calendar--wrapper">
+<div class="container-fluid sln-calendar--wrapper sln-calendar--wrapper--loading">
+<div class="sln-calendar--wrapper--sub" style="opacity: 0;">
     <!--<div class="row">
         <div class="col-md-11">
             <div class="page-header pull-left">
@@ -168,5 +169,6 @@ jQuery(function($){
 </ul>
 <div class="clearfix"></div>
         </div>
+</div>
 </div>
 </div>

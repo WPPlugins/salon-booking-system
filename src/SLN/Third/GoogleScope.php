@@ -41,9 +41,11 @@ function sln_my_wp_log($message, $file = null, $level = 1) {
 
 //Add to htaccess RewriteRule ^wp-admin/salon-settings/(.*)/$ /wp-admin/admin.php?page=salon-settings&tab=$1 [L]
 //if (!file_exists(SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/autoload.php')) die('error');
-require SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/autoload.php';
-require_once SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/Client.php';
-require_once SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/Service/Calendar.php';
+if(!class_exists('Google_Service_Calendar')){
+   require SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/autoload.php';
+   require_once SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/Client.php';
+   require_once SLN_PLUGIN_DIR . '/src/SLN/Third/google-api-php-client/src/Google/Service/Calendar.php';
+}
 
 /**
  * Add '_sln_calendar_event_id' => '' in MetBox/Booking.php getFieldList
@@ -780,7 +782,12 @@ function synch_a_booking($post_id, $post, $sync = false) {
     //$event->setRecurrence(array('RRULE:FREQ = WEEKLY; UNTIL = 20121231'));
     switch ($post->post_type) { // Do different things based on the post type
         case "sln_booking":
-            $booking = new SLN_Wrapper_Booking($post);
+            $statusForPublish = array(
+                SLN_Enum_BookingStatus::PAID,
+                SLN_Enum_BookingStatus::CONFIRMED,
+                SLN_Enum_BookingStatus::PAY_LATER,
+            );
+            $booking = new SLN_Wrapper_Booking($post_id);
 
             sln_my_wp_log($post);
             sln_my_wp_log($booking);
@@ -793,7 +800,7 @@ function synch_a_booking($post_id, $post, $sync = false) {
             sln_my_wp_log($booking->getStatus());
 
             require_once SLN_PLUGIN_DIR . "/src/SLN/Enum/BookingStatus.php";
-            if ($booking->getStatus() === SLN_Enum_BookingStatus::CANCELED) {
+            if (!in_array($booking->getStatus(), $statusForPublish)) {
                 //If cancelled and i have a event i need to delete it or do return
                 if (isset($b_event_id) && !empty($b_event_id)) {
                     sln_my_wp_log("delete");
@@ -810,7 +817,7 @@ function synch_a_booking($post_id, $post, $sync = false) {
                 if (isset($b_event_id) && !empty($b_event_id)) {
                     sln_my_wp_log("update");
                     try {
-                        $event_id = $GLOBALS['sln_googlescope']->update_event_from_booking($booking, $b_event_id, ($booking->getStatus() === SLN_Enum_BookingStatus::CANCELED));
+                        $event_id = $GLOBALS['sln_googlescope']->update_event_from_booking($booking, $b_event_id);
                     } catch (Exception $e) {
                         $b_event_id = "";
                         update_post_meta($booking->getId(), '_sln_calendar_event_id', '');
@@ -819,7 +826,7 @@ function synch_a_booking($post_id, $post, $sync = false) {
                 if (!(isset($b_event_id) && !empty($b_event_id))) {
                     sln_my_wp_log("create");
                     try {
-                        $event_id = $GLOBALS['sln_googlescope']->create_event_from_booking($booking, ($booking->getStatus() === SLN_Enum_BookingStatus::CANCELED));
+                        $event_id = $GLOBALS['sln_googlescope']->create_event_from_booking($booking);
                         update_post_meta($booking->getId(), '_sln_calendar_event_id', $event_id);
                     } catch (Exception $e) {
                         sln_my_wp_log($e);
@@ -845,7 +852,7 @@ function synch_a_booking($post_id, $post, $sync = false) {
                 $GLOBALS['sln_googlescope']->google_client_calendar = $att_google_calendar;
 
                 $att_id = $attendant->getId();
-                if ($booking->getStatus() === SLN_Enum_BookingStatus::CANCELED) {
+                if (!in_array($booking->getStatus(), $statusForPublish)) {
                     if (isset($events[$att_id]) && !empty($events[$att_id])) {
                         sln_my_wp_log("delete");
                         try {
@@ -871,7 +878,7 @@ function synch_a_booking($post_id, $post, $sync = false) {
                         if (isset($events[$att_id]) && !empty($events[$att_id])) {
                             sln_my_wp_log("update");
                             try {
-                                $events[$att_id] = $GLOBALS['sln_googlescope']->update_event_from_booking($booking, $events[$att_id], ($booking->getStatus() === SLN_Enum_BookingStatus::CANCELED));
+                                $events[$att_id] = $GLOBALS['sln_googlescope']->update_event_from_booking($booking, $events[$att_id]);
                             } catch (Exception $e) {
                                 $events[$att_id] = "";
                             }
@@ -879,7 +886,7 @@ function synch_a_booking($post_id, $post, $sync = false) {
                         if (!(isset($events[$att_id]) && !empty($events[$att_id]))) {
                             sln_my_wp_log("create");
                             try {
-                                $events[$att_id] = $GLOBALS['sln_googlescope']->create_event_from_booking($booking, ($booking->getStatus() === SLN_Enum_BookingStatus::CANCELED));
+                                $events[$att_id] = $GLOBALS['sln_googlescope']->create_event_from_booking($booking);
                             } catch (Exception $e) {
                                 sln_my_wp_log($e);
                             }

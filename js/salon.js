@@ -27,6 +27,16 @@ function sln_init($) {
     if ($('#salon-step-date').length) {
         sln_stepDate($);
     } else {
+        if ($('#salon-step-details').length) {
+            $('a.tec-link').click(function (e) {
+                e.preventDefault();
+                var href = $(this).attr('href');
+                var locHref = window.location.href;
+                var hrefGlue = (href.indexOf('?') == -1) ? '?' : '&' ;
+                var locHrefGlue = (locHref.indexOf('?') == -1) ? '?' : '&';
+                window.location.href = href + hrefGlue +'redirect_to=' + encodeURI(locHref + locHrefGlue +'sln_step_page=details');
+            });
+        }
         $('[data-salon-toggle="next"]').click(function (e) {
             var form = $(this).closest('form');
             $('#sln-salon input.sln-invalid').removeClass('sln-invalid');
@@ -381,7 +391,7 @@ function initTimepickers($) {
                     if($(this).is(':focus'));
                         $(this).blur();
                 })
- 
+
                .data('datetimepicker').picker;
             picker.addClass('timepicker');
         }
