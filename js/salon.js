@@ -37,6 +37,9 @@ function sln_init($) {
                 window.location.href = href + hrefGlue +'redirect_to=' + encodeURI(locHref + locHrefGlue +'sln_step_page=details');
             });
         }
+        if ($('#salon-step-details-new').length) {
+            facebookInit();
+        }
         $('[data-salon-toggle="next"]').click(function (e) {
             var form = $(this).closest('form');
             $('#sln-salon input.sln-invalid').removeClass('sln-invalid');
@@ -637,3 +640,97 @@ setTimeout(function(){
 }, 500);
 }(jQuery);
 
+function facebookInit() {
+    if (salon.fb_app_id !== undefined) {
+        if (window.fbAsyncInit === undefined) {
+            window.fbAsyncInit = function() {
+                FB.init({
+                    appId      : salon.fb_app_id,
+                    cookie     : true,
+                    xfbml      : true,
+                    version    : 'v2.8'
+                });
+                FB.AppEvents.logPageView();
+
+                jQuery('[data-salon-toggle=fb_login]').unbind('click').click(function() {
+                    var callback;
+                    if (jQuery(this).attr('data-salon-target') === 'step') {
+                        callback = facebookRefreshStepCallback;
+                    }
+                    else {
+                        callback = facebookRefreshPageCallback;
+                    }
+
+                    FB.login(function() {
+                        facebookLogin(callback);
+                    }, {scope: 'email'});
+
+                    return false;
+                });
+            };
+
+            (function(d, s, id){
+                var js, fjs = d.getElementsByTagName(s)[0];
+                if (d.getElementById(id)) {return;}
+                js = d.createElement(s); js.id = id;
+                js.src = "//connect.facebook.net/en_US/sdk.js";
+                fjs.parentNode.insertBefore(js, fjs);
+            }(document, 'script', 'facebook-jssdk'));
+        }
+        else {
+            window.fbAsyncInit();
+        }
+    }
+    else {
+        jQuery('[data-salon-toggle=fb_login]').remove();
+    }
+}
+
+function facebookLogin(callback) {
+    var auth = FB.getAuthResponse();
+    if (auth) {
+        FB.api('/me?fields=id,email,name', function(response)
+        {
+            var email = response.email !== undefined ? response.email : '';
+            var id = response.id !== undefined ? response.id : '';
+            var name = response.name !== undefined ? response.name : '';
+            var tmp = name.split(' ');
+            var lastname = tmp.pop();
+            var firstname = tmp.join(' ');
+
+            var data = "fbEmail=" + email + "&fbID=" + id + "&fbFirstName=" + firstname + "&fbLastName=" + lastname + "&action=salon&method=FacebookLogin&security=" + salon.ajax_nonce;
+            jQuery.ajax({
+                url: salon.ajax_url,
+                data: data,
+                method: 'POST',
+                dataType: 'json',
+                success: callback,
+                error: function(data){alert('error'); console.log(data);}
+            });
+        });
+    }
+}
+
+function facebookRefreshStepCallback(response) {
+    if (response.success) {
+        var params = 'sln_step_page=details';
+        sln_loadStep(jQuery, params);
+    }
+    else {
+        var alertBox = jQuery('<div class="sln-alert sln-alert--problem"></div>');
+        jQuery(response.errors).each(function () {
+            alertBox.append('<p>').html(this);
+        });
+        jQuery('#sln-notifications').html('').append(alertBox);
+    }
+}
+
+function facebookRefreshPageCallback(response) {
+    if (response.success) {
+        location.reload();
+    }
+    else {
+        alert('error');
+        console.log(response);
+    }
+}

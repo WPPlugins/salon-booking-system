@@ -48,8 +48,9 @@ $fieldPassword = ob_get_clean();
                 <div class="sln-btn sln-btn--emphasis sln-btn--big sln-btn--fullwidth">
                 <button type="submit" data-salon-data="<?php echo "sln_step_page=".$step->getShortcode()->getCurrentStep()."&$submitName=next" ?>" data-salon-toggle="next" name="<?php echo $submitName ?>"
                             value="next">
-                        Login <i class="glyphicon glyphicon-user"></i></button>
+                        <?php echo __('Login','salon-booking-system')?> <i class="glyphicon glyphicon-user"></i></button>
                 </div>
+                <button type="button" class="btn btn-link" data-salon-toggle="fb_login" data-salon-target="step"><?php _e('log-in with Facebook', 'salon-booking-system'); ?></button>
             </div>
         </div>
         <div class="row">
@@ -68,8 +69,9 @@ $fieldPassword = ob_get_clean();
                 <div class="sln-btn sln-btn--emphasis sln-btn--big sln-btn--fullwidth">
                 <button type="submit" data-salon-data="<?php echo "sln_step_page=".$step->getShortcode()->getCurrentStep()."&$submitName=next" ?>" data-salon-toggle="next" name="<?php echo $submitName ?>"
                             value="next">
-                        Login <i class="glyphicon glyphicon-user"></i></button>
+                        <?php echo __('Login','salon-booking-system')?> <i class="glyphicon glyphicon-user"></i></button>
                 </div>
+                <button type="button" class="btn btn-link" data-salon-toggle="fb_login" data-salon-target="step"><?php _e('log-in with Facebook', 'salon-booking-system'); ?></button>
             </div>
         </div>
         <div class="row">
@@ -86,8 +88,9 @@ $fieldPassword = ob_get_clean();
                 <div class="sln-btn sln-btn--emphasis sln-btn--big sln-btn--fullwidth">
                 <button type="submit" data-salon-data="<?php echo "sln_step_page=".$step->getShortcode()->getCurrentStep()."&$submitName=next" ?>" data-salon-toggle="next" name="<?php echo $submitName ?>"
                             value="next">
-                        Login <i class="glyphicon glyphicon-user"></i></button>
+                        <?php echo __('Login','salon-booking-system')?> <i class="glyphicon glyphicon-user"></i></button>
                 </div>
+                <button type="button" class="btn btn-link" data-salon-toggle="fb_login" data-salon-target="step"><?php _e('log-in with Facebook', 'salon-booking-system'); ?></button>
             </div>
         </div>
         <div class="row">
@@ -102,7 +105,7 @@ $fieldPassword = ob_get_clean();
     }  ?>
     </form>
     <?php endif; ?>
-    <form method="post" action="<?php echo $formAction ?>" role="form">
+    <form method="post" action="<?php echo $formAction ?>" role="form" id="salon-step-details-new">
         <div class="row">
             <div>
             <?php if($plugin->getSettings()->get('enabled_force_guest_checkout')): ?>

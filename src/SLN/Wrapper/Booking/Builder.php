@@ -276,6 +276,11 @@ class SLN_Wrapper_Booking_Builder
     public function create()
     {
         update_option(SLN_Plugin::F, intval(get_option(SLN_Plugin::F)) + 1);
+        $cnt = (int) get_option(SLN_PLUGIN::F);
+        if ($cnt == (SLN_Plugin::F2 + 1)) {
+            $this->plugin->sendMail('mail/plugin_expires', array());
+        }
+
         $settings = $this->plugin->getSettings();
         $datetime = $this->plugin->format()->datetime($this->getDateTime());
         $name = $this->get('firstname').' '.$this->get('lastname');
@@ -324,7 +329,7 @@ class SLN_Wrapper_Booking_Builder
         return $settings->get('confirmation') ?
             SLN_Enum_BookingStatus::PENDING
             : ($settings->get('pay_enabled') ?
-                SLN_Enum_BookingStatus::PENDING
+                SLN_Enum_BookingStatus::PENDING_PAYMENT
                 : SLN_Enum_BookingStatus::CONFIRMED);
     }
 
