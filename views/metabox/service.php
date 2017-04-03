@@ -81,7 +81,7 @@ $helper->showNonce($postType);
 <div class="row">
     <div class="col-sm-6 col-md-3 form-group sln-select">
         <label><?php _e('Service break', 'salon-booking-system'); ?></label>
-        <?php SLN_Form::fieldTime($helper->getFieldName($postType, 'break_duration'), $service->getBreakDuration(), array('maxItems' => (int) SLN_Func::getMinutesFromDuration($service->getDuration())/SLN_Plugin::getInstance()->getSettings()->getInterval())); ?>
+        <?php SLN_Form::fieldTime($helper->getFieldName($postType, 'break_duration'), $service->getBreakDuration(), array('maxItems' => (int) SLN_Func::getMinutesFromDuration(SLN_Constants::BREAK_DURATION_MAX)/SLN_Plugin::getInstance()->getSettings()->getInterval() + 1)); ?>
     </div>
     <div class="col-sm-6 col-md-6 form-group sln-box-maininfo align-top">
         <p class="sln-input-help"><?php _e('If you set a break this service duration will be splitted up into two equals parts. That means that the during its break other reservations will be available.','salon-booking-system'); ?></p>
@@ -96,4 +96,23 @@ $helper->showNonce($postType);
     )
 ); ?>
 <div class="sln-clear"></div>
+<?php if($plugin->getSettings()->isFormStepsAltOrder()): ?>
+<?php $directLink = add_query_arg(
+    array(
+        'sln_step_page' => 'services',
+        'submit_services' => 1,
+        'sln' => array('services' => array($service->getId() => $service->getId())),
+    ),
+    get_permalink(SLN_Plugin::getInstance()->getSettings()->get('pay'))
+);
+?>
+<div class="row">
+    <div class="col-sm-12 form-group sln-select">
+        <h2 class="sln-box-title"><?php echo __('Direct link', 'salon-booking-system') ?></h2>
+<p><a href="<?php echo $directLink?>"><?php echo $directLink?></a></p>
+        <p class="sln-input-help"><?php _e('Use this link to move the user directly to the booking page with the service already selected.','salon-booking-system'); ?></p>
+    </div>
+</div>
+<div class="sln-clear"></div>
+<?php endif ?>
 <?php do_action('sln.template.service.metabox',$service); ?>

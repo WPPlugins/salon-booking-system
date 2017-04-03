@@ -3,7 +3,7 @@ Contributors: Wpchef
 Tags: booking, reservations, barber shop, hair salon, beauty center, spas, scheduling, appointment, availability calendar, booking calendar, online reservation, schedule, Paypal appointment, appointment calendar, booking software, reservation plugin, booking engine, booking plugin
 Requires at least: 4.1
 Tested up to: 4.7.2
-Stable tag: 3.10.1
+Stable tag: 3.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Salon booking  is the best solution for:
 * **TUTORS**
 
 
-It's the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
+It’s the perfect solution to all that kind of business where the ONE TO ONE appointment booking is crucial.
 
 Salon booking is provided with a intuitive back-end bookings calendar where administrator have a quick overview of all the upcoming reservations.
 
@@ -109,8 +109,8 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * Multiple holidays rules
 * Limit reservations to specific services
 * Google Calendar synchronisation 
-* SMS notification when heâ€™s booked
-* Email notification when heâ€™s booked
+* SMS notification when he’s booked
+* Email notification when he’s booked
 
 
 **Services settings**
@@ -121,8 +121,9 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * Category grouping
 * Multiple weekly timetable rules
 * No assistant required option
-* Service break
+* Service break ( now you can select up to 3 hours divided in multiples of your average session duration )
 * Conditional "Secondary services"
+* Direct booking link
 
 **Customers archive**
 
@@ -137,6 +138,10 @@ https://www.youtube.com/watch?v=YdZ_-WPBOlc
 * Stats on reservations and revenues by assistant
 * Stats on reservations and revenues by customers
 * Email weekly report
+
+**Tools**
+
+* Importing system from other platform (Users, Services and Assistants)
 
 **Frontend pages**
 
@@ -219,7 +224,7 @@ https://www.transifex.com/projects/p/salon-booking-system/
  
 = Are there any conflicts with other plugins? =
 
-At the moment we didnâ€™t spot any conflicts with other plugins.
+At the moment we didn’t spot any conflicts with other plugins.
 
  
 = Is it possible to customise the look and feel of the plugin front-end? =
@@ -260,6 +265,19 @@ http://salon.wordpresschef.it
 
 
 == Changelog ==
+
+31.03.2017
+
+* Fixed status bar back-end calendar daily view
+* “Create new user” option now is disabled by default
+* Bug on services custom order on back-end fixed
+* Bug on assistant selection on front-end fixed
+* Bug on booking system - reservations that overrides closing time - fixed
+* Fixed bug on thousand separator on Stripe
+* Changed the “Services break” intervals options
+* Added an alert on parallel reservations on back-end
+* Removed rollback to 2.3 
+* Added untraslateble text strings
 
 07.03.2017
 
@@ -402,7 +420,7 @@ http://salon.wordpresschef.it
 03.06.2015
 
 * Bug fixed on date and time picker for French language
-* Bug fixed on add booking from back-end when â€œAssistant selectionâ€ option is not active
+* Bug fixed on add booking from back-end when “Assistant selection” option is not active
 * Improvement: date and time picker icons now clickable
 * Improvement: added the booking review inside the back-end calendar tool-tip
 * Fixed bug on reservation position on calendar daily view
@@ -478,7 +496,7 @@ http://salon.wordpresschef.it
 
 * Fixed bug on booking algorithm 
 * Fixed minor Php Warnings and Notices
-* Changed the order of Salon booking back-end menÃ¹
+* Changed the order of Salon booking back-end menù
 * Layout improvements to the back-end Calendar
 
 12.01.2016
@@ -579,7 +597,7 @@ Date-picker multi-languages support fix
 
 1.0.1 13/05/2015
 
-* Added â€œAssistant selection" option
+* Added “Assistant selection" option
 * Added "SMS Verification" option
 * Add "Salon staff" new users role
 * Fixed booking system bug
@@ -599,9 +617,9 @@ We highly suggest you to: <br /><br />
 
 The 2.4 version has changed the front-end booking form layout and some CSS classes has been changed too. Be prepared to update your CSS customisations once the update of Salon Booking has been completed.<br /><br />
 
-The 2.4 version has a new algorithm, more precise, and require a â€œDatabase updaterâ€ to be launched once the new version has been installed.<br /><br />
+The 2.4 version has a new algorithm, more precise, and require a “Database updater” to be launched once the new version has been installed.<br /><br />
 
-In case of doubts you could install this new version on a development website first and check whatâ€™s new.<br />
+In case of doubts you could install this new version on a development website first and check what’s new.<br />
 If you feel confident with the new version you can proceed with the plugin update on your production website.<br /><br />
 
 You could also contact us on support@wpchef.it
