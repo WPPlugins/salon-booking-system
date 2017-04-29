@@ -79,7 +79,6 @@ class SLN_Helper_Availability
         $hb = $this->getHoursBeforeHelper();
         $from = $hb->getFromDate();
         $to = $hb->getToDate();
-
         foreach (SLN_Func::getMinutesIntervals() as $time) {
             $d = new SLN_DateTime($date->format('Y-m-d').' '.$time);
             if (
@@ -87,7 +86,7 @@ class SLN_Helper_Availability
                 && $hItems->isValidDatetime($d)
                 && $this->isValidDate($d)
                 && $this->isValidTime($d)
-                && $d > $from && $d < $to
+                && $d >= $from && $d <= $to
             ) {
                 $ret[$time] = $time;
             }
@@ -239,8 +238,9 @@ class SLN_Helper_Availability
 
         $avItems = $this->getItemsWithoutServiceOffset();
         $hItems  = $this->getHolidaysItems();
-        $duration = $service->getDuration();
-        if (!$avItems->isValidDatetimeDuration($time, $duration) || !$hItems->isValidDatetime($time, $duration)) {
+#        $duration = $service->getDuration();
+#        if (!$avItems->isValidDatetimeDuration($time, $duration) || !$hItems->isValidDatetime($time, $duration)) {
+        if (!$avItems->isValidDatetime($time) || !$hItems->isValidDatetime($time)) {
             return SLN_Helper_Availability_ErrorHelper::doServiceNotEnoughTime($service, $time);
         }
 

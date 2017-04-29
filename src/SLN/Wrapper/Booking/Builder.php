@@ -53,7 +53,7 @@ class SLN_Wrapper_Booking_Builder
     public function getEmptyValue()
     {
         $from = $this->plugin->getSettings()->getHoursBeforeFrom();
-        $d = new SLN_DateTime(date('Y-m-d H:i:00', current_time('timestamp')));
+        $d = new SLN_DateTime(date('Y-m-d H:i:00'));
         $d->modify($from);
         $tmp = $d->format('i');
         $i = SLN_Plugin::getInstance()->getSettings()->getInterval();
@@ -328,7 +328,7 @@ class SLN_Wrapper_Booking_Builder
 
         return $settings->get('confirmation') ?
             SLN_Enum_BookingStatus::PENDING
-            : ($settings->get('pay_enabled') ?
+            : ($settings->get('pay_enabled') && $this->getTotal() > 0 ?
                 SLN_Enum_BookingStatus::PENDING_PAYMENT
                 : SLN_Enum_BookingStatus::CONFIRMED);
     }
