@@ -116,6 +116,8 @@ class SLN_Helper_AvailabilityItems
         $minutes = SLN_Func::getMinutesFromDuration($duration);
         $interval = SLN_Plugin::getInstance()->getSettings()->getInterval();
         $steps = $minutes / $interval; 
+        $endDate = clone $date;
+        $endDate->modify('+'.$minutes.' minutes');
         do {
             if(!$this->isValidDateTime($date)) {
                 return false;
@@ -124,12 +126,22 @@ class SLN_Helper_AvailabilityItems
             $date->modify('+'.$interval.' minutes');
             $steps --;
         }while($steps >= 1);
+
+        if(!$this->isValidDateTime($endDate)) {
+            return false;
+        }
         return true;
     }
 
     public function isValidDatetime(DateTime $date)
     {
-        return $this->isValidTime($date->format('Y-m-d'), $date->format('H:i'));
+        $time = $date->format('H:i');
+        $day = $date->format('Y-m-d');
+        if($time == '00:00'){ 
+            return $this->isValidTime($day, $time) || $this->isValidTime(date('Y-m-d', strtotime($day.' -1 day')), '24:00');
+        }else{
+            return $this->isValidTime($day, $time);
+        }
     }
 
     public function isValidDate($day)
