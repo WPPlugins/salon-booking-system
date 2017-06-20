@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Salon Booking 3.13\n"
+"Project-Id-Version: Salon Booking 3.12\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2017-05-24 16:21+0200\n"
+"POT-Creation-Date: 2017-04-29 14:23+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Salon Booking <support@wordpresschef.it>\n"
@@ -123,14 +123,14 @@ msgid ""
 msgstr ""
 
 #: src/SLN/Action/Ajax/CheckDateAlt.php:147
-#: src/SLN/Action/Ajax/CheckServices.php:172
+#: src/SLN/Action/Ajax/CheckServices.php:174
 msgid ""
 "Multiple attendants selection is disabled. You must select one attendant for "
 "all services."
 msgstr ""
 
-#: src/SLN/Action/Ajax/CheckServices.php:142
-#: src/SLN/Helper/Availability.php:390
+#: src/SLN/Action/Ajax/CheckServices.php:144
+#: src/SLN/Helper/Availability.php:384
 #, php-format
 msgid "You can select up to %d items"
 msgstr ""
@@ -204,7 +204,7 @@ msgstr ""
 msgid "Salon Calendar"
 msgstr ""
 
-#: src/SLN/Admin/Calendar.php:22 views/admin/calendar.php:123
+#: src/SLN/Admin/Calendar.php:22 views/admin/calendar.php:102
 msgid "Calendar"
 msgstr ""
 
@@ -227,7 +227,7 @@ msgstr ""
 
 #: src/SLN/Admin/Customers/BookingsList.php:29 src/SLN/PostType/Booking.php:48
 #: views/mail/_header.php:31 views/mail/_summary_details.php:104
-#: views/metabox/booking.php:77
+#: views/metabox/booking.php:66
 #: views/shortcode/salon_my_account/_salon_my_account_details_table.php:13
 #: views/shortcode/salon_my_account/_salon_my_account_details_table_rows.php:15
 msgid "Status"
@@ -264,7 +264,7 @@ msgid "Last Name"
 msgstr ""
 
 #: src/SLN/Admin/Customers/List.php:26 views/admin/_customer.php:33
-#: views/metabox/attendant.php:9 views/metabox/booking.php:159
+#: views/metabox/attendant.php:9 views/metabox/booking.php:148
 #: views/shortcode/salon_details.php:23
 msgid "E-mail"
 msgstr ""
@@ -299,7 +299,7 @@ msgstr ""
 msgid "Reports"
 msgstr ""
 
-#: src/SLN/Admin/Reports/AbstractReport.php:455 views/admin/calendar.php:208
+#: src/SLN/Admin/Reports/AbstractReport.php:455 views/admin/calendar.php:188
 msgid "Today"
 msgstr ""
 
@@ -406,65 +406,61 @@ msgstr ""
 msgid "No customers bookings"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:138 src/SLN/Admin/Settings.php:482
+#: src/SLN/Admin/Settings.php:137 src/SLN/Admin/Settings.php:466
 msgid "Salon Settings"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:139
+#: src/SLN/Admin/Settings.php:138
 msgid "Settings"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:269
+#: src/SLN/Admin/Settings.php:259
 msgid "remember to customize your settings"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:270
+#: src/SLN/Admin/Settings.php:260
 msgid "Reset completed with success"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:285
-msgid "Invalid Email in Salon contact e-mail field"
-msgstr ""
-
-#: src/SLN/Admin/Settings.php:356
+#: src/SLN/Admin/Settings.php:340
 msgid "general settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:357 src/SLN/Admin/Settings.php:415
-#: src/SLN/Admin/Settings.php:427 src/SLN/Admin/Settings.php:456
-#: src/SLN/Admin/Settings.php:551 src/SLN/Admin/Settings.php:595
+#: src/SLN/Admin/Settings.php:341 src/SLN/Admin/Settings.php:399
+#: src/SLN/Admin/Settings.php:411 src/SLN/Admin/Settings.php:440
+#: src/SLN/Admin/Settings.php:535 src/SLN/Admin/Settings.php:579
 msgid "Update completed with success"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:376
+#: src/SLN/Admin/Settings.php:360
 msgid "Test sms sent with success"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:414
+#: src/SLN/Admin/Settings.php:398
 msgid "booking settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:426
+#: src/SLN/Admin/Settings.php:410
 msgid "checkout settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:455
+#: src/SLN/Admin/Settings.php:439
 msgid "payments settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:473
+#: src/SLN/Admin/Settings.php:457
 msgid "try again"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:474
+#: src/SLN/Admin/Settings.php:458
 msgid "Page verification failed"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:550
+#: src/SLN/Admin/Settings.php:534
 msgid "style settings are updated"
 msgstr ""
 
-#: src/SLN/Admin/Settings.php:594
+#: src/SLN/Admin/Settings.php:578
 msgid "Google Calendar settings are updated"
 msgstr ""
 
@@ -480,11 +476,11 @@ msgstr ""
 msgid "Reservations"
 msgstr ""
 
-#: src/SLN/Admin/Tools.php:101 views/admin/calendar.php:259
+#: src/SLN/Admin/Tools.php:101 views/admin/calendar.php:215
 msgid "from"
 msgstr ""
 
-#: src/SLN/Admin/Tools.php:102 views/admin/calendar.php:266
+#: src/SLN/Admin/Tools.php:102 views/admin/calendar.php:222
 msgid "to"
 msgstr ""
 
@@ -608,7 +604,7 @@ msgid "Mobile phone"
 msgstr ""
 
 #: src/SLN/Enum/CheckoutFields.php:85 src/SLN/Enum/CheckoutFields.php:93
-#: views/admin/_customer.php:44 views/metabox/booking.php:176
+#: views/admin/_customer.php:44 views/metabox/booking.php:165
 msgid "Address"
 msgstr ""
 
@@ -646,14 +642,6 @@ msgstr ""
 
 #: src/SLN/Enum/DaysOfWeek.php:34
 msgid "Saturday"
-msgstr ""
-
-#: src/SLN/Enum/PaymentDepositType.php:22
-msgid "entire amount (disabled)"
-msgstr ""
-
-#: src/SLN/Enum/PaymentDepositType.php:23
-msgid "fixed"
 msgstr ""
 
 #: src/SLN/Enum/ShortcodeStyle.php:65
@@ -699,7 +687,7 @@ msgstr ""
 msgid "hours"
 msgstr ""
 
-#: src/SLN/Func.php:155 src/SLN/Helper/AvailabilityItem.php:138
+#: src/SLN/Func.php:155 src/SLN/Helper/AvailabilityItem.php:134
 msgid "Always"
 msgstr ""
 
@@ -712,7 +700,7 @@ msgid "day"
 msgstr ""
 
 #: src/SLN/Func.php:164 src/SLN/Func.php:165 src/SLN/Func.php:166
-#: src/SLN/Wrapper/Booking.php:462 views/settings/tab_general.php:263
+#: src/SLN/Wrapper/Booking.php:455 views/settings/tab_general.php:263
 #: views/settings/tab_general.php:264 views/settings/tab_general.php:265
 #: views/settings/tab_general.php:266
 msgid "days"
@@ -743,15 +731,15 @@ msgstr ""
 msgid "This assistant is not available for the selected service"
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:424
+#: src/SLN/Helper/Availability.php:418
 msgid "An assistant for selected services can't perform this service"
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:463
+#: src/SLN/Helper/Availability.php:457
 msgid "You already selected service at"
 msgstr ""
 
-#: src/SLN/Helper/Availability.php:530
+#: src/SLN/Helper/Availability.php:524
 #: src/SLN/Helper/Availability/ErrorHelper.php:12
 msgid "Limit of parallels bookings at "
 msgstr ""
@@ -797,7 +785,7 @@ msgstr ""
 msgid "This assistant is full at %s"
 msgstr ""
 
-#: src/SLN/Helper/AvailabilityItem.php:141
+#: src/SLN/Helper/AvailabilityItem.php:137
 msgid "All days"
 msgstr ""
 
@@ -817,23 +805,23 @@ msgstr ""
 msgid "Booking details"
 msgstr ""
 
-#: src/SLN/Metabox/Booking.php:217 src/SLN/Shortcode/Salon/DetailsStep.php:94
+#: src/SLN/Metabox/Booking.php:214 src/SLN/Shortcode/Salon/DetailsStep.php:94
 msgid "First name can't be empty"
 msgstr ""
 
-#: src/SLN/Metabox/Booking.php:220 src/SLN/Shortcode/Salon/DetailsStep.php:97
+#: src/SLN/Metabox/Booking.php:217 src/SLN/Shortcode/Salon/DetailsStep.php:97
 msgid "Last name can't be empty"
 msgstr ""
 
-#: src/SLN/Metabox/Booking.php:224 src/SLN/Shortcode/Salon/DetailsStep.php:107
+#: src/SLN/Metabox/Booking.php:221 src/SLN/Shortcode/Salon/DetailsStep.php:107
 msgid "e-mail can't be empty"
 msgstr ""
 
-#: src/SLN/Metabox/Booking.php:227 src/SLN/Shortcode/Salon/DetailsStep.php:100
+#: src/SLN/Metabox/Booking.php:224 src/SLN/Shortcode/Salon/DetailsStep.php:100
 msgid "Mobile phone can't be empty"
 msgstr ""
 
-#: src/SLN/Metabox/Booking.php:236 src/SLN/Shortcode/Salon/DetailsStep.php:110
+#: src/SLN/Metabox/Booking.php:233 src/SLN/Shortcode/Salon/DetailsStep.php:110
 msgid "e-mail is not valid"
 msgstr ""
 
@@ -1079,7 +1067,7 @@ msgstr ""
 msgid "All attendants"
 msgstr ""
 
-#: src/SLN/PostType/Service.php:133 views/metabox/booking.php:196
+#: src/SLN/PostType/Service.php:133 views/metabox/booking.php:185
 #: views/metabox/service.php:16 views/shortcode/_services_item_400.php:35
 #: views/shortcode/_services_item_600.php:40
 #: views/shortcode/_services_item_900.php:32
@@ -1328,16 +1316,16 @@ msgstr ""
 msgid "Booking URL"
 msgstr ""
 
-#: src/SLN/Wrapper/Booking.php:376
+#: src/SLN/Wrapper/Booking.php:369
 #, php-format
 msgid "%d hours and %d minutes"
 msgstr ""
 
-#: src/SLN/Wrapper/Booking.php:461
+#: src/SLN/Wrapper/Booking.php:454
 msgid " hours"
 msgstr ""
 
-#: src/SLN/Wrapper/Booking.php:462
+#: src/SLN/Wrapper/Booking.php:455
 msgid "1 day"
 msgstr ""
 
@@ -1358,7 +1346,7 @@ msgid "Customer details"
 msgstr ""
 
 #: views/admin/_customer.php:37 views/metabox/attendant.php:13
-#: views/metabox/booking.php:167
+#: views/metabox/booking.php:156
 msgid "Phone"
 msgstr ""
 
@@ -1454,67 +1442,63 @@ msgstr ""
 msgid "Go to daily view"
 msgstr ""
 
-#: views/admin/calendar.php:140
+#: views/admin/calendar.php:118 views/admin/calendar.php:237
+msgid "Add new booking"
+msgstr ""
+
+#: views/admin/calendar.php:120
 msgid "Day"
 msgstr ""
 
-#: views/admin/calendar.php:143
+#: views/admin/calendar.php:123
 msgid "Week"
 msgstr ""
 
-#: views/admin/calendar.php:146
+#: views/admin/calendar.php:126
 msgid "Month"
 msgstr ""
 
-#: views/admin/calendar.php:149
+#: views/admin/calendar.php:129
 msgid "Year"
 msgstr ""
 
-#: views/admin/calendar.php:158
+#: views/admin/calendar.php:138
 msgid "Assistants view"
 msgstr ""
 
-#: views/admin/calendar.php:174 views/metabox/booking.php:126
+#: views/admin/calendar.php:154 views/metabox/booking.php:115
 msgid "no users found"
 msgstr ""
 
-#: views/admin/calendar.php:175
+#: views/admin/calendar.php:155
 msgid "digit a customer name"
 msgstr ""
 
-#: views/admin/calendar.php:191
+#: views/admin/calendar.php:171
 msgid "filter by service"
 msgstr ""
 
-#: views/admin/calendar.php:205
+#: views/admin/calendar.php:185
 msgid "Previous"
 msgstr ""
 
-#: views/admin/calendar.php:211
+#: views/admin/calendar.php:191
 msgid "Next"
 msgstr ""
 
-#: views/admin/calendar.php:230
-msgid "Save"
-msgstr ""
-
-#: views/admin/calendar.php:231
-msgid "Close"
-msgstr ""
-
-#: views/admin/calendar.php:251
+#: views/admin/calendar.php:207
 msgid "Export reservations into a CSV file"
 msgstr ""
 
-#: views/admin/calendar.php:275
+#: views/admin/calendar.php:231
 msgid "Export"
 msgstr ""
 
-#: views/admin/calendar.php:284
+#: views/admin/calendar.php:242
 msgid "Bookings status legend"
 msgstr ""
 
-#: views/admin/calendar.php:287
+#: views/admin/calendar.php:245
 msgid "or"
 msgstr ""
 
@@ -1923,71 +1907,71 @@ msgstr ""
 msgid "Calendars"
 msgstr ""
 
-#: views/metabox/booking.php:55
+#: views/metabox/booking.php:45
 msgid "Select a day"
 msgstr ""
 
-#: views/metabox/booking.php:64
+#: views/metabox/booking.php:54
 msgid "Select an hour"
 msgstr ""
 
-#: views/metabox/booking.php:91
+#: views/metabox/booking.php:80
 msgid "OK! the date and time slot you selected is available"
 msgstr ""
 
-#: views/metabox/booking.php:103
+#: views/metabox/booking.php:92
 msgid "This booking waits for confirmation!"
 msgstr ""
 
-#: views/metabox/booking.php:109
+#: views/metabox/booking.php:98
 msgid "Accept"
 msgstr ""
 
-#: views/metabox/booking.php:114
+#: views/metabox/booking.php:103
 msgid "Refuse"
 msgstr ""
 
-#: views/metabox/booking.php:124
+#: views/metabox/booking.php:113
 msgid "Search for existing users"
 msgstr ""
 
-#: views/metabox/booking.php:127
+#: views/metabox/booking.php:116
 msgid "Start typing the name or email"
 msgstr ""
 
-#: views/metabox/booking.php:141
+#: views/metabox/booking.php:130
 msgid "Firstname"
 msgstr ""
 
-#: views/metabox/booking.php:150
+#: views/metabox/booking.php:139
 msgid "Lastname"
 msgstr ""
 
-#: views/metabox/booking.php:185
+#: views/metabox/booking.php:174
 msgid "Create a new user"
 msgstr ""
 
-#: views/metabox/booking.php:204
+#: views/metabox/booking.php:193
 msgid "Amount"
 msgstr ""
 
-#: views/metabox/booking.php:208
+#: views/metabox/booking.php:197
 msgid "Calculate total"
 msgstr ""
 
-#: views/metabox/booking.php:214
+#: views/metabox/booking.php:203
 msgid "Deposit"
 msgstr ""
 
-#: views/metabox/booking.php:225
+#: views/metabox/booking.php:214
 msgid "n.a."
 msgstr ""
 
-#: views/metabox/booking.php:237
+#: views/metabox/booking.php:226
 msgid "Personal message"
 msgstr ""
 
-#: views/metabox/booking.php:248
+#: views/metabox/booking.php:237
 msgid "Administration notes"
 msgstr ""
 
@@ -2971,12 +2955,13 @@ msgid "If enabled you need to setup one of the available payments methods."
 msgstr ""
 
 #: views/settings/tab_payments.php:24 views/settings/tab_payments.php:53
+#: views/settings/tab_payments.php:103
 msgid ""
 "In the future we'll provide more detailed information about this specific "
 "option."
 msgstr ""
 
-#: views/settings/tab_payments.php:40 views/settings/tab_payments.php:211
+#: views/settings/tab_payments.php:40 views/settings/tab_payments.php:240
 msgid "Give users the option to pay once they are at your salon."
 msgstr ""
 
@@ -2984,115 +2969,112 @@ msgstr ""
 msgid "Pay a deposit"
 msgstr ""
 
-#: views/settings/tab_payments.php:66
-msgid "Fixed amount"
-msgstr ""
-
-#: views/settings/tab_payments.php:67
-msgid "specify the amount without currency symbol"
-msgstr ""
-
-#: views/settings/tab_payments.php:70
-msgid "Percentage "
+#: views/settings/tab_payments.php:66 views/settings/tab_payments.php:286
+msgid "Pay a deposit of "
 msgstr ""
 
 #: views/settings/tab_payments.php:86
-msgid "Prices visibility"
-msgstr ""
-
-#: views/settings/tab_payments.php:89
-msgid "Hide Prices"
+#, php-format
+msgid "Require users the to pay only a %% of the total amount."
 msgstr ""
 
 #: views/settings/tab_payments.php:92
+msgid "of the total"
+msgstr ""
+
+#: views/settings/tab_payments.php:115
+msgid "Prices visibility"
+msgstr ""
+
+#: views/settings/tab_payments.php:118
+msgid "Hide Prices"
+msgstr ""
+
+#: views/settings/tab_payments.php:121
 msgid ""
 "Select this Option if you want to hide all prices from the front end.<br/"
 ">Note: Online Payment will be disabled."
 msgstr ""
 
-#: views/settings/tab_payments.php:101
+#: views/settings/tab_payments.php:130
 msgid "Unpaid reservations"
 msgstr ""
 
-#: views/settings/tab_payments.php:106
+#: views/settings/tab_payments.php:135
 msgid "Enable cancellation"
 msgstr ""
 
-#: views/settings/tab_payments.php:107
+#: views/settings/tab_payments.php:136
 msgid ""
 "Select this option if you want to automatically cancel unpaid reservations."
 msgstr ""
 
-#: views/settings/tab_payments.php:111
+#: views/settings/tab_payments.php:140
 msgid "Delete unpaid reservations after"
 msgstr ""
 
-#: views/settings/tab_payments.php:126
+#: views/settings/tab_payments.php:155
 msgid "Set the time range to complete the online payment."
 msgstr ""
 
-#: views/settings/tab_payments.php:134
+#: views/settings/tab_payments.php:163
 msgid "Currency"
 msgstr ""
 
-#: views/settings/tab_payments.php:137 views/settings/tab_payments.php:218
+#: views/settings/tab_payments.php:166 views/settings/tab_payments.php:247
 msgid "Set your currency"
 msgstr ""
 
-#: views/settings/tab_payments.php:144 views/settings/tab_payments.php:225
+#: views/settings/tab_payments.php:173 views/settings/tab_payments.php:254
 msgid "Set your currency position"
 msgstr ""
 
-#: views/settings/tab_payments.php:147 views/settings/tab_payments.php:228
+#: views/settings/tab_payments.php:176 views/settings/tab_payments.php:257
 msgid "on left side"
 msgstr ""
 
-#: views/settings/tab_payments.php:147 views/settings/tab_payments.php:228
+#: views/settings/tab_payments.php:176 views/settings/tab_payments.php:257
 msgid "on right side"
 msgstr ""
 
-#: views/settings/tab_payments.php:154 views/settings/tab_payments.php:165
+#: views/settings/tab_payments.php:183 views/settings/tab_payments.php:194
 msgid ""
 "If you want a new currency to be added please send us an email to "
 "support@wpchef.it"
 msgstr ""
 
-#: views/settings/tab_payments.php:158
+#: views/settings/tab_payments.php:187
 msgid "Decimal separator"
 msgstr ""
 
-#: views/settings/tab_payments.php:161
+#: views/settings/tab_payments.php:190
 msgid "Thousand separator"
 msgstr ""
 
-#: views/settings/tab_payments.php:175
+#: views/settings/tab_payments.php:204
 msgid "Payment methods"
 msgstr ""
 
-#: views/settings/tab_payments.php:189
+#: views/settings/tab_payments.php:218
 msgid ""
 "If you want to integrate a new custom payment gateway please refere to "
 "<strong>custom_payment_gateway.txt</strong> file inside our plugin folder."
 msgstr ""
 
-#: views/settings/tab_payments.php:206
+#: views/settings/tab_payments.php:235
 msgid "Enable online payments"
 msgstr ""
 
-#: views/settings/tab_payments.php:207
+#: views/settings/tab_payments.php:236
 msgid "Allow users to pay in advance."
 msgstr ""
 
-#: views/settings/tab_payments.php:210
+#: views/settings/tab_payments.php:239
 msgid "Enable \"Pay later\" option"
 msgstr ""
 
-#: views/settings/tab_payments.php:238
+#: views/settings/tab_payments.php:267
 msgid "Payment method"
-msgstr ""
-
-#: views/settings/tab_payments.php:257
-msgid "Pay a deposit of "
 msgstr ""
 
 #: views/settings/tab_style.php:12
