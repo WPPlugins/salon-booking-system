@@ -3,7 +3,7 @@
 /*
   Plugin Name: Salon Booking Wordpress Plugin - Free Version
   Description: Let your customers book you services through your website. Perfect for hairdressing salons, barber shops and beauty centers.
-  Version: 3.13.1
+  Version: 3.14
   Plugin URI: http://salon.wpchef.it/
   Author: Wordpress Chef / Plugins
   Author URI: http://salon.wpchef.it/
@@ -14,7 +14,7 @@
 define('SLN_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('SLN_PLUGIN_DIR', untrailingslashit(dirname(__FILE__)));
 define('SLN_PLUGIN_URL', untrailingslashit(plugins_url('', __FILE__)));
-define('SLN_VERSION', '3.13.1');
+define('SLN_VERSION', '3.14');
 
 function sln_autoload($className) {
     if (strpos($className, 'SLN_') === 0) {
@@ -43,6 +43,7 @@ $sln_googlescope = new SLN_GoogleScope();
 $GLOBALS['sln_googlescope'] = $sln_googlescope;
 $sln_googlescope->set_settings_by_plugin(SLN_Plugin::getInstance());
 $sln_googlescope->wp_init();
+SLN_Third_GoogleCalendarImport::launch($GLOBALS['sln_googlescope']);
 
 ob_start();
 
