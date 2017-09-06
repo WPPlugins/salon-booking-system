@@ -3,7 +3,7 @@
 /*
   Plugin Name: Salon Booking Wordpress Plugin - Free Version
   Description: Let your customers book you services through your website. Perfect for hairdressing salons, barber shops and beauty centers.
-  Version: 3.14.3
+  Version: 3.15
   Plugin URI: http://salon.wpchef.it/
   Author: Wordpress Chef / Plugins
   Author URI: http://salon.wpchef.it/
@@ -14,13 +14,35 @@
 define('SLN_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('SLN_PLUGIN_DIR', untrailingslashit(dirname(__FILE__)));
 define('SLN_PLUGIN_URL', untrailingslashit(plugins_url('', __FILE__)));
-define('SLN_VERSION', '3.14.3');
+define('SLN_VERSION', '3.15');
 
 function sln_autoload($className) {
     if (strpos($className, 'SLN_') === 0) {
         $filename = SLN_PLUGIN_DIR . "/src/" . str_replace("_", "/", $className) . '.php';
         if (file_exists($filename)) {
-            include_once($filename);
+            require_once($filename);
+            return;
+        }
+    }elseif(strpos($className, 'Salon')=== 0) {
+	    $filename = SLN_PLUGIN_DIR . "/src/" . str_replace("\\", "/", $className) . '.php';
+	    if (file_exists($filename)) {
+		    require_once($filename);
+            return;
+	    }
+    }
+
+    $discountAppPrefixes = array(
+        'SLB_Discount_',
+        'SLN_',
+    );
+    foreach($discountAppPrefixes as $prefix) {
+        if (strpos($className, $prefix) === 0) {
+            $classWithoutPrefix = str_replace("_", "/", substr($className, strlen($prefix)));
+            $filename           = SLN_PLUGIN_DIR . "/src/SLB_Discount/{$classWithoutPrefix}.php";
+            if (file_exists($filename)) {
+                require_once($filename);
+                return;
+            }
         }
     }
 }

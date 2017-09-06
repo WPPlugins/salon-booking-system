@@ -54,6 +54,11 @@ class SLN_Action_Init
 
         new SLN_Action_InitScripts($this->plugin, is_admin());
         $this->initPolylangSupport();
+
+        $enableDiscountSystem = $p->getSettings()->get('enable_discount_system');
+        if ($enableDiscountSystem) {
+            SLB_Discount_Plugin::getInstance();
+        }
     }
 
 
@@ -128,7 +133,7 @@ class SLN_Action_Init
         SLN_Shortcode_Salon::init($p);
         SLN_Shortcode_SalonMyAccount::init($p);
         SLN_Shortcode_SalonMyAccount_Details::init($p);
-        SLN_Shortcode_BookingCalendar::init($p);
+        SLN_Shortcode_SalonCalendar::init($p);
     }
 
     public function hook_admin_init()
