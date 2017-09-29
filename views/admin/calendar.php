@@ -2,7 +2,7 @@
 $addAjax = apply_filters('sln.template.calendar.ajaxUrl','');
 $ai = $plugin->getSettings()->getAvailabilityItems();
 list($timestart, $timeend) = $ai->getTimeMinMax();
-
+$timesplit = $plugin->getSettings()->getInterval();
 ?>
 <script type="text/javascript">
     var salon;
@@ -216,7 +216,7 @@ jQuery(function($){
     </div>
 
         <div class="clearfix"></div>
-        <div id="calendar" data-timestart="<?php echo $timestart ?>" data-timeend="<?php echo $timeend ?>"></div>
+        <div id="calendar" data-timestart="<?php echo $timestart ?>" data-timeend="<?php echo $timeend ?>" data-timesplit="<?php echo $timesplit ?>"></div>
     <div class="clearfix"></div>
 
 <!-- row sln-calendar-wrapper // END -->
@@ -228,6 +228,7 @@ jQuery(function($){
             <div class="modal-header">
                 <div class="pull-right">
                     <button type="button" class="sln-btn sln-btn--ok sln-btn--big" aria-hidden="true" data-action="save-edited-booking"><?php _e('Save', 'salon-booking-system') ?></button>
+                    <button type="button" class="sln-btn sln-btn--problem sln-btn--big" aria-hidden="true" data-action="delete-edited-booking"><?php _e('Delete', 'salon-booking-system') ?></button>
                     <button type="button" class="sln-btn sln-btn--light sln-btn--big" data-dismiss="modal" aria-hidden="true"><?php _e('Close', 'salon-booking-system') ?></button>
                 </div>
                 <div class="clearfix"></div>

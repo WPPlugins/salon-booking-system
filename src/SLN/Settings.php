@@ -166,14 +166,14 @@ class SLN_Settings
     {
         $ret = $this->get('hours_before_from');
 
-        return $ret ? $ret : SLN_Constants::HOURS_BEFORE_ALWAYS;
+        return $ret ? $ret : SLN_Constants::HOURS_BEFORE_FROM_ALWAYS;
     }
 
     public function getHoursBeforeTo()
     {
         $ret = $this->get('hours_before_to');
 
-        return $ret ? $ret : '';
+        return $ret ? $ret : SLN_Constants::HOURS_BEFORE_TO_ALWAYS;
     }
 
     public function getAvailabilityMode()
@@ -325,5 +325,15 @@ class SLN_Settings
         $ret = new SLN_Helper_HolidayItems($this->get('holidays'));
 
         return apply_filters('sln.settings.availability_holiday_items', $ret);
+    }
+
+    public function getLocale()
+    {
+        return defined('ICL_LANGUAGE_CODE')
+            ? ICL_LANGUAGE_CODE
+            : (function_exists('pll_current_language')
+                ? pll_current_language()
+                : strtolower(substr(get_locale(), 0, 2))
+            );
     }
 }
