@@ -1,3 +1,4 @@
-<span class="name"><?php echo $booking->getDisplayName()?></span>|
-<span class="date"><?php echo $booking->getStartsAt()->format('d/m/Y') ?></span>|
-<span class="time"><?php echo $booking->getStartsAt()->format('H:i') ?></span>
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
+<span class="name"><?php echo esc_html($booking->getDisplayName())?></span>|
+<span class="date"><?php echo esc_html($booking->getStartsAt()->format('d/m/Y')) ?></span>|
+<span class="time"><?php echo esc_html($booking->getStartsAt()->format('H:i')) ?></span>

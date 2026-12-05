@@ -41,9 +41,15 @@ class SLN_Wrapper_Attendant extends SLN_Wrapper_Abstract implements SLN_Wrapper_
         return $ret;
     }
 
-    function isNotAvailableOnDate(SLN_DateTime $date)
+    function isNotAvailableOnDate(SLN_DateTime $date, SLN_Wrapper_ServiceInterface $service=null)
     {
-        return !($this->getAvailabilityItems()->isValidDatetime($date) && $this->getHolidayItems()->isValidDatetime($date));
+        return !($this->getAvailabilityItems()->isValidDatetime($date, $service) && $this->getHolidayItems()->isValidDatetime($date));
+    }
+
+    function isNotAvailableOnDateDuration(SLN_DateTime $date, DateTime $duration, SLN_Wrapper_ServiceInterface $service)
+    {
+        return !($this->getAvailabilityItems()->isValidDatetimeDuration($date, $duration, $service) &&
+                $this->getHolidayItems()->isValidDatetimeDuration($date, $duration));
     }
 
     /**
@@ -63,14 +69,23 @@ class SLN_Wrapper_Attendant extends SLN_Wrapper_Abstract implements SLN_Wrapper_
     public function getHolidayItems()
     {
         if (!isset($this->holidayItems)) {
-            $this->holidayItems = new SLN_Helper_HolidayItems($this->getMeta('holidays'));
+            $holidays       = $this->getMeta('holidays') ?: array();
+            $daily_holidays = $this->getMeta('holidays_daily') ?: array();
+            $this->holidayItems = new SLN_Helper_HolidayItems(array_merge($holidays, $daily_holidays));
         }
         return $this->holidayItems;
     }
 
+    public function getNewHolidayItems()
+    {
+        $holidays       = $this->getMeta('holidays') ?: array();
+        $holiday_items = new SLN_Helper_HolidayItems($holidays);
+        return $holiday_items;
+    }
+
     public function getNotAvailableString()
     {
-        return ''; //'(Available '.implode('-', $this->getAvailabilityItems()->toArray()).')';
+        return '';
     }
 
     public function getServicesIds()
@@ -115,6 +130,19 @@ class SLN_Wrapper_Attendant extends SLN_Wrapper_Abstract implements SLN_Wrapper_
         return true;
     }
 
+    public static function getArrayAttendantsValue($method, $attendants){
+        $ret = array();
+        foreach($attendants as $attendant){
+            $ret[] = $attendant->$method();
+        }
+
+        return $ret;
+    }
+
+    public static function implodeArrayAttendantsName($separator, $attendants){
+        return implode($separator, self::getArrayAttendantsValue('getName', $attendants));
+    }
+
     public function hasAllServices()
     {
         //an assistant without services is an assistant available for all services
@@ -133,12 +161,39 @@ class SLN_Wrapper_Attendant extends SLN_Wrapper_Abstract implements SLN_Wrapper_
 
     public function getContent()
     {
-        if(isset($this->object->post_excerpt))
-            return $this->object->post_excerpt;
+        return $this->getExcerpt();
+    }
+
+    public function canMultipleCustomers(){
+        return $this->getMeta('multiple_customers');
+    }
+
+    public function isHideOnFrontend()
+    {
+        $ret = $this->getMeta('hide_on_frontend');
+        $ret = empty($ret) ? false : ($ret ? true : false);
+
+        return $ret;
     }
 
     public function __toString()
     {
         return $this->getName();
+    }
+
+    public function getIsStaffMemberAssignedToBookingsOnly() {
+	return $this->getMeta('limit_staff_member_to_assigned_bookings_only');
+    }
+
+    public function getIsStaffMemberToBackendCalendarOnly() {
+        return $this->getMeta('limit_staff_member_to_backend_calendar_only');
+    }
+
+    public function isDisplayPhoneInsideBookingNotification() {
+	return $this->getMeta('display_phone_inside_booking_notification');
+    }
+
+    public function getSmsPrefix() {
+	return $this->getMeta('sms_prefix') ? $this->getMeta('sms_prefix') : SLN_Plugin::getInstance()->getSettings()->get('sms_prefix');
     }
 }

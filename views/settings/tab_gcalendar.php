@@ -1,101 +1,148 @@
-<div class="sln-tab" id="sln-tab-google-calendar">
-<div class="sln-box sln-box--main">
-    <h2 class="sln-box-title"><?php _e('Google Calendar','salon-booking-system');?></h2>
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.UnsafePrintingFunction
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
+$page = sanitize_text_field(wp_unslash($_GET['page']));
+$tab = sanitize_text_field(wp_unslash($_GET['tab']));
+$gcal_oauth_start_url = wp_nonce_url(
+	admin_url('admin.php?page=' . rawurlencode($page) . '&tab=' . rawurlencode($tab) . '&force_revoke_token=1'),
+	'google_calendar'
+);
+include $this->plugin->getViewFile('admin/utilities/settings_inpage_navbar');
+sum(
+	// link anchor, link text
+	array('#sln-google_calendar_settings', __('Google Calendar settings', 'salon-booking-system'))
+);
+?>
+<div id="sln-google_calendar_settings" class="sln-box sln-box--main sln-box--haspanel sln-box--haspanel--open">
+    <h2 class="sln-box-title sln-box__paneltitle sln-box__paneltitle--open"><?php esc_html_e('Google Calendar settings', 'salon-booking-system');?></h2>
+    <div class="collapse in sln-box__panelcollapse">
     <div class="row">
-        <div class="col-xs-12 col-sm-8 col-md-6 form-group sln-switch">
+        <div class="col-xs-12 col-sm-4 col-md-4 form-group sln-switch">
             <?php $this->row_input_checkbox_switch(
-                'google_calendar_enabled',
-                'Google Calendar status',
-                array(
-                    'help' => 'Synchronize your reservation on your Google Calendar account.',
-                    'bigLabelOn' => 'Google Calendar enabled',
-                    'bigLabelOff' => 'Google Calendar disabled'
-                    )
-            ); ?>
+	'google_calendar_enabled',
+	'Google Calendar status',
+	array(
+		'help' => __('Synchronize your reservation on your Google Calendar account.', 'salon-booking-system'),
+		'bigLabelOn' => __('Google Calendar enabled', 'salon-booking-system'),
+		'bigLabelOff' => __('Google Calendar disabled', 'salon-booking-system'),
+	)
+);?>
+        </div>
+        <div class="col-xs-12 col-sm-4 col-md-4 form-group sln-switch">
+            <?php $this->row_input_checkbox_switch(
+	'google_calendar_publish_pending_payment',
+	__('Publish "Payment pending" reservations', 'salon-booking-system'),
+	array(
+		'help' => __('When active even the "Payment pending" reservation need to be published on Google Calendar.', 'salon-booking-system'),
+		'bigLabelOn' => __('Enabled', 'salon-booking-system'),
+		'bigLabelOff' => __('Disabled', 'salon-booking-system'),
+	)
+);?>
+        </div>
+        <div class="col-xs-12 col-sm-4 col-md-4 form-group sln-profeature <?php echo !defined('SLN_VERSION_PAY') ? 'sln-profeature--disabled sln-profeature__tooltip-wrapper' : ''; ?>">
+            <?php echo $this->plugin->loadView(
+	'metabox/_pro_feature_tooltip',
+	array(
+		'trigger'          => 'sln-gcal-lock-slots',
+		'additional_classes' => 'sln-profeature--box',
+	)
+); ?>
+            <div class="sln-switch <?php echo !defined('SLN_VERSION_PAY') ? 'sln-disabled' : ''; ?>">
+                <h6 class="sln-fake-label"><?php esc_html_e('Lock slots for Google Calendar events', 'salon-booking-system'); ?></h6>
+                <input type="hidden" value="0" name="salon_settings[google_calendar_lock_slots]">
+                <?php SLN_Form::fieldCheckbox(
+	'salon_settings[google_calendar_lock_slots]',
+	defined('SLN_VERSION_PAY') ? $this->getOpt('google_calendar_lock_slots') : 0,
+	array(
+		'bigLabelOn'  => __('Enabled', 'salon-booking-system'),
+		'bigLabelOff' => __('Disabled', 'salon-booking-system'),
+	)
+); ?>
+                <label for="salon_settings_google_calendar_lock_slots" class="sln-switch-btn" data-on="On" data-off="Off">
+                    <span data-on="<?php esc_attr_e('Enabled', 'salon-booking-system'); ?>" data-off="<?php esc_attr_e('Disabled', 'salon-booking-system'); ?>"></span>
+                </label>
+                <label class="sln-switch-text" for="salon_settings_google_calendar_lock_slots"
+                       data-on="<?php esc_attr_e('Enabled', 'salon-booking-system'); ?>"
+                       data-off="<?php esc_attr_e('Disabled', 'salon-booking-system'); ?>"></label>
+                <p class="help-block"><?php esc_html_e('When active, non-booking events on the salon\'s Google Calendar will lock the corresponding time slots on the booking form.', 'salon-booking-system'); ?></p>
+            </div>
         </div>
         <div class="hidden-xs col-md-4 col-sm-4 form-group sln-box-maininfo align-top">
-            <p class="sln-box-info"><?php _e('To use this feature you need to generate an OAuth Client ID on Google Developers Console. Click on "i" icon to get more information on this feature.','salon-booking-system');?></p>
+            <p class="sln-box-info"><?php esc_html_e('To use this feature you need to generate an OAuth Client ID on Google Developers Console. Click on "i" icon to get more information on this feature.', 'salon-booking-system');?></p>
         </div>
         </div>
           <div class="row">
-        <div class="col-sm-4 form-group sln-input--simple">
-            <?php $this->row_input_text('google_outh2_client_id', __('Google Client ID', 'salon-booking-system')); ?>
+        <div class="col-xs-12 col-sm-4 form-group sln-input--simple">
+            <?php $this->row_input_text('google_outh2_client_id', __('Google Client ID', 'salon-booking-system'));?>
         </div>
-        <div class="col-sm-4 form-group sln-input--simple">
-        <?php $this->row_input_text('google_outh2_client_secret', __('Google Client Secret', 'salon-booking-system')); ?>
+        <div class="col-xs-12 col-sm-4 form-group sln-input--simple">
+        <?php $this->row_input_text('google_outh2_client_secret', __('Google Client Secret', 'salon-booking-system'));?>
         </div>
-        <div class="col-sm-4 form-group sln-input--simple">
-            <?php $this->row_input_text('google_outh2_redirect_uri', __('Redirect URI', 'salon-booking-system')); ?>
+        <div class="col-xs-12 col-sm-4 form-group sln-input--simple">
+            <?php $this->row_input_text('google_outh2_redirect_uri', __('Redirect URI', 'salon-booking-system'));?>
             <script>
-                jQuery(document).ready(function () {
+                jQuery(function () {
                     jQuery("#salon_settings_google_outh2_redirect_uri").val('<?php echo admin_url('admin-ajax.php?action=googleoauth-callback'); ?>');
                     jQuery("#salon_settings_google_outh2_redirect_uri").prop('readonly', true);
                 });
             </script>
         </div>
         <div class="col-xs-12 visible-xs-block form-group sln-box-maininfo align-top">
-            <p class="sln-input-help"><?php _e('-','salon-booking-system');?></p>
+            <p class="sln-input-help"><?php esc_html_e('-', 'salon-booking-system');?></p>
         </div>
     </div>
     <div class="sln-box-info">
        <div class="sln-box-info-trigger"><button class="sln-btn sln-btn--main sln-btn--small sln-btn--icon sln-icon--info">info</button></div>
        <div class="sln-box-info-content row">
-       <div class="col-md-4 col-sm-8 col-xs-12">
-       <h5><?php _e('Follow these instructions to set-up your Google Calendar feature <br /><br />Whatch this video tutorial: https://screencast.com/t/X5UqZLUb<br /><br />1) Go to Google Developer Console<br />https://console.developers.google.com<br /><br />2 ) Click on Use Google APIs<br /><br />3 ) Click on Credentials link on left sidebar<br /><br />4 ) click on New Credential > OAuth ID<br /><br />5 ) Select Web application and click "Create"<br /><br />6 ) Set a name for your App ( your website name )<br /><br />7 ) Paste the URL of your website<br /><br />8 ) Copy the Redirect URI from Salon Booking settings > Google Calendar field and paste inside the Authorized redirect URIs field and click "Create". <br /><br />9 ) Copy and paste your Client ID inside Salon Booking settings > Google Calendar > Google Client Secret field and do the same thing with the Client Secret field. Then click on "Update settings". <br /><br />10) Enable Google Calendar and click Update settings - you will be redirected to a Google authorisation page where you need to click on "Allow" button. Then you\'ll be automatically redirected to the Salon Booking > Google Calendar page. <br /><br />11) Select which  Google Calendar you want to use to publish all the new bookings.<br /><br />Use the "Synchronise booking" button to populate your selected Google Calendar with all current reservations. <br /><br />In case of need you can reset your Google Calendar from all the reservations using the "Delete all Google Calendar Events" button.','salon-booking-system');?></h5>
+       <div class="col-xs-12 col-sm-8 col-md-4">
+       <h5><?php _e('Follow these instructions to set-up your Google Calendar feature <br /><br />Whatch this video tutorial: https://screencast.com/t/X5UqZLUb<br /><br />1) Go to Google Developer Console<br />https://console.developers.google.com<br /><br />2 ) Click on Use Google APIs<br /><br />3 ) Click on Credentials link on left sidebar<br /><br />4 ) click on New Credential > OAuth ID<br /><br />5 ) Select Web application and click "Create"<br /><br />6 ) Set a name for your App ( your website name )<br /><br />7 ) Paste the URL of your website<br /><br />8 ) Copy the Redirect URI from Salon Booking settings > Google Calendar field and paste inside the Authorized redirect URIs field and click "Create". <br /><br />9 ) Copy and paste your Client ID inside Salon Booking settings > Google Calendar > Google Client Secret field and do the same thing with the Client Secret field. Then click on "Update settings". <br /><br />10) Enable Google Calendar and click Update settings - you will be redirected to a Google authorisation page where you need to click on "Allow" button. Then you\'ll be automatically redirected to the Salon Booking > Google Calendar page. <br /><br />11) Select which  Google Calendar you want to use to publish all the new bookings.<br /><br />Use the "Synchronise booking" button to populate your selected Google Calendar with all current reservations. <br /><br />In case of need you can reset your Google Calendar from all the reservations using the "Delete all Google Calendar Events" button.', 'salon-booking-system');?></h5>
         </div>
         </div>
         <div class="sln-box-info-trigger"><button class="sln-btn sln-btn--main sln-btn--small sln-btn--icon sln-icon--close">info</button></div>
     </div>
     <div class="sln-box--sub row">
-    <div class="col-xs-12"><h2 class="sln-box-title"><?php _e('Your Google calendars','salon-booking-system');?></h2></div>
+    <div class="col-xs-12"><h2 class="sln-box-title"><?php esc_html_e('Your Google calendars', 'salon-booking-system');?></h2></div>
             <?php
-            $api_error = false;
-            try {
-                $_calendar_list = $GLOBALS['sln_googlescope']->get_calendar_list();
-            } catch (Exception $e) {
-                $err = $e->getErrors();
-                if (isset($err)) {
-                    $messages = $e->getErrors();
-                    if (isset($messages[0]['message'])) 
-						$api_error = $messages[0]['message'];
-                }
-            }
-            // got calendars?
-            if (isset($_calendar_list) && !empty($_calendar_list)) { ?>
+$api_error = false;
+try {
+	$_calendar_list = $GLOBALS['sln_googlescope']->get_calendar_list();
+} catch (Exception $e) {
+	$api_error = $e->getMessage();
+}
+// got calendars?
+if (isset($_calendar_list) && !empty($_calendar_list)) {?>
                 <div class="col-xs-12 col-sm-4 form-group sln-select  sln-select--info-label">
-				<?php $this->select_text('google_client_calendar', __('Calendars', 'salon-booking-system'), $_calendar_list); ?>
+				<?php $this->select_text('google_client_calendar', __('Calendars', 'salon-booking-system'), $_calendar_list);?>
 				</div>
                 <div class="col-xs-12 col-sm-4">
                 <h6 class="sln-fake-label">&nbsp;</h6>
                 <div class="sln-btn sln-btn--main sln-btn--big">
-                <input type="button" id="sln_synch" value="<?php echo __('Synchronize Bookings'); ?>">
+                <input type="button" id="sln_synch" value="<?php echo esc_html__('Synchronize Bookings', 'salon-booking-system'); ?>">
                 </div>
                 </div>
                 <div class="col-xs-12 col-sm-4">
                 <h6 class="sln-fake-label">&nbsp;</h6>
                 <div class="sln-btn sln-btn--warning sln-btn--block sln-btn--big sln-btn--icon sln-icon--save">
-                <input type="button" id="sln_del" value="<?php echo __('Delete all Google Calendar Events'); ?>">
+                <input type="button" id="sln_del" value="<?php echo esc_html__('Delete all Google Calendar Events', 'salon-booking-system'); ?>">
                 </div>
                 </div>
                 <div class="col-xs-12">
-                <a href="?<?php echo "page={$_GET['page']}&tab={$_GET['tab']}&force_revoke_token=1"; ?>" class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--settings sln-btn--disabled"><?php echo __('Get authorization'); ?></a></div>
+
+                <a href="<?php echo esc_url($gcal_oauth_start_url); ?>" class="sln-btn sln-btn--main--tonal sln-btn--big sln-btn--icon sln-icon--settings sln-btn--disabled"><?php echo esc_html__('Get authorization', 'salon-booking-system'); ?></a></div>
                 <?php
-            }
-            elseif($api_error)// API failed!
-               { echo '<div class="col-xs-12 col-sm-8 sln-box-maininfo  align-top"><h5 class="sln-message sln-message--warning">' .__("Google API Error: ", 'salon-booking-system') .$api_error . '</h5></div>';
-                echo '<div class="col-xs-12"><a href="?';
-                echo "page={$_GET['page']}&tab={$_GET['tab']}&force_revoke_token=1";
-                echo '" class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--settings">' . __('Get authorization') . '</a></div>';
-            } else// not assigned to API
-            {
-                echo '<div class="col-xs-12 col-sm-8 sln-box-maininfo  align-top"><h5 class="sln-message sln-message--warning">' .__("To get the list of your Google Calendar you need to log-in with Google OAuth. At the moment you are not logged-in.", 'salon-booking-system') . '</h5></div>';
-                echo '<div class="col-xs-12"><a href="?';
-                echo "page={$_GET['page']}&tab={$_GET['tab']}&force_revoke_token=1";
-                echo '" class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--settings">' . __('Get authorization') . '</a></div>';
-            }
-            ?>
+} elseif ($api_error) // API failed!
+{
+	echo '<div class="col-xs-12 col-sm-8 sln-box-maininfo  align-top"><h5 class="sln-message sln-message--warning">' . esc_html__("Google API Error: ", 'salon-booking-system') . $api_error . '</h5></div>';
+	echo '<div class="col-xs-12"><a href="' . esc_url($gcal_oauth_start_url) . '" class="sln-btn sln-btn--main--tonal sln-btn--big sln-btn--icon sln-icon--settings">' . esc_html__('Get authorization', 'salon-booking-system') . '</a></div>';
+} else // not assigned to API
+{
+	echo '<div class="col-xs-12 col-sm-8 sln-box-maininfo  align-top"><h5 class="sln-message sln-message--warning">' . esc_html__("To get the list of your Google Calendar you need to log-in with Google OAuth. At the moment you are not logged-in.", 'salon-booking-system') . '</h5></div>';
+	echo '<div class="col-xs-12"><a href="' . esc_url($gcal_oauth_start_url) . '" class="sln-btn sln-btn--main--tonal sln-btn--big sln-btn--icon sln-icon--settings">' . esc_html__('Get authorization', 'salon-booking-system') . '</a></div>';
+}
+?>
     </div>
     <div class="clearfix"></div>
 </div>
 </div>
-    <div class="clearfix"></div>

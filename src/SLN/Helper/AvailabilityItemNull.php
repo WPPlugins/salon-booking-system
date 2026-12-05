@@ -6,12 +6,12 @@ use Salon\Util\TimeInterval;
 
 class SLN_Helper_AvailabilityItemNull extends SLN_Helper_AvailabilityItem
 {
-    public function isValidDate( Date $date)
+    public function isValidDate( Date $date, SLN_Wrapper_ServiceInterface $service=null)
     {
         return true;
     }
 
-    public function isValidTime( Time $time)
+    public function isValidTime( Time $time, SLN_Wrapper_ServiceInterface $service=null)
     {
         return true;
     }
@@ -23,6 +23,6 @@ class SLN_Helper_AvailabilityItemNull extends SLN_Helper_AvailabilityItem
 
     public function __toString()
     {
-        return 'Not defined';
+        return 'Follow general timetable';
     }
 }

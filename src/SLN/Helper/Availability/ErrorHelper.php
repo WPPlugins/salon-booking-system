@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 class SLN_Helper_Availability_ErrorHelper
 {
     public static function doLimitParallelBookings(DateTime $time)
@@ -65,7 +65,9 @@ class SLN_Helper_Availability_ErrorHelper
         );
 
         return array(
-            sprintf(__('The service for %s is currently full', 'salon-booking-system'), $time->format('H:i')),
+            sprintf(
+                // translators: %s will be replaced by the time
+                __('The service for %s is currently full', 'salon-booking-system'), $time->format('H:i')),
         );
     }
 
@@ -101,7 +103,37 @@ class SLN_Helper_Availability_ErrorHelper
         );
 
         return array(
-            sprintf(__('This assistant is full at %s', 'salon-booking-system'), $time->format('H:i')),
+            sprintf(
+                // translators: %s will be replaced by the time
+                __('This assistant is full at %s', 'salon-booking-system'), $time->format('H:i')),
+        );
+    }
+
+    public static function doResourceBusy(SLN_Wrapper_ResourceInterface $resource, DateTime $time)
+    {
+        SLN_Plugin::addLog(
+            __CLASS__.sprintf(' - resource %s by date(%s) busy', $resource, $time->format('Ymd H:i'))
+        );
+
+        return array(
+            sprintf(
+                // translators: %s will be replaced by the time
+                __('This resource is full at %s', 'salon-booking-system'), $time->format('H:i')),
+        );
+    }
+
+    public static function doServiceAllResourcesBusy(SLN_Wrapper_ServiceInterface $service, DateTime $time)
+    {
+        SLN_Plugin::addLog(
+            __CLASS__.sprintf(
+                ' - all of the resources for service %s by date(%s) are busy',
+                $service,
+                $time->format('Ymd H:i')
+            )
+        );
+
+        return array(
+            __('No resources available for this service at ', 'salon-booking-system').$time->format('H:i'),
         );
     }
 }

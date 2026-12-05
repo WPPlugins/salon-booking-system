@@ -6,12 +6,12 @@ class SLN_Helper_Availability_MyAccountBookings
 
 	public function __construct()
 	{
-		$this->date = new DateTime();
+		$this->date = new SLN_DateTime();
 	}
 
 	private function buildBookings($user, $mode)
 	{
-		$timestamp = current_time('timestamp');
+		$timestamp = time();
 
 		$args = array(
 			'post_type'  => SLN_Plugin::POST_TYPE_BOOKING,
@@ -35,11 +35,12 @@ class SLN_Helper_Availability_MyAccountBookings
 		$ret = array();
 		foreach ($query->get_posts() as $p) {
 			$b     = SLN_Plugin::getInstance()->createBooking($p);
-			$bTime = strtotime($b->getStartsAt()->format('Y-m-d H:i'));
+			$bTime = $b->getStartsAt()->getTimestamp();
 			if ($mode === 'new' && $bTime >= $timestamp || $mode === 'history' && $bTime < $timestamp ) {
 				$ret[] = $b;
 			}
 		}
+        // phpcs:ignoreFile WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
 		wp_reset_query();
 		wp_reset_postdata();
 		usort(
@@ -60,7 +61,7 @@ class SLN_Helper_Availability_MyAccountBookings
 	 * @return int
 	 */
 	private function sortAscByStartsAt($a, $b) {
-		return (strtotime($a->getStartsAt()->format('Y-m-d H:i:s')) > strtotime($b->getStartsAt()->format('Y-m-d H:i:s')) ? 1 : -1 );
+		return ($a->getStartsAt()->getTimestamp() > $b->getStartsAt()->getTimestamp() ? 1 : -1 );
 	}
 
 	/**
@@ -70,7 +71,7 @@ class SLN_Helper_Availability_MyAccountBookings
 	 * @return int
 	 */
 	private function sortDescByStartsAt($a, $b) {
-		return (strtotime($a->getStartsAt()->format('Y-m-d H:i:s')) >= strtotime($b->getStartsAt()->format('Y-m-d H:i:s')) ? -1 : 1 );
+		return ($a->getStartsAt()->getTimestamp() >= $b->getStartsAt()->getTimestamp() ? -1 : 1 );
 	}
 
 	public function getBookings($user, $mode = 'history')

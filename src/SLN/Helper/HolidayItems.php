@@ -57,7 +57,9 @@ class SLN_Helper_HolidayItems
 
     public function isValidTime($date)
     {
-        foreach ($this->toArray() as $h) {
+        $items = $this->toArray();
+        if(empty($items)) return true;
+        foreach ($items as $h) {
             if (!$h->isValidTime($date)) {
                 return false;
             }
@@ -73,10 +75,10 @@ class SLN_Helper_HolidayItems
         }
         $data = array_values($data);
         foreach ($data as &$holidayData) {
-            $holidayData['from_date'] = SLN_TimeFunc::evalPickedDate($holidayData['from_date']);
-            $holidayData['to_date']   = SLN_TimeFunc::evalPickedDate($holidayData['to_date']);
-            $holidayData['from_time'] = SLN_TimeFunc::evalPickedTime($holidayData['from_time']);
-            $holidayData['to_time']   = SLN_TimeFunc::evalPickedTime($holidayData['to_time']);
+            $holidayData['from_date'] = SLN_TimeFunc::evalPickedDate(sanitize_text_field($holidayData['from_date']));
+            $holidayData['to_date']   = SLN_TimeFunc::evalPickedDate(sanitize_text_field($holidayData['to_date']));
+            $holidayData['from_time'] = SLN_TimeFunc::evalPickedTime(sanitize_text_field($holidayData['from_time']));
+            $holidayData['to_time']   = SLN_TimeFunc::evalPickedTime(sanitize_text_field($holidayData['to_time']));
         }
 
         return $data;

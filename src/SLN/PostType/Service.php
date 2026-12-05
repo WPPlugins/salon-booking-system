@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 class SLN_PostType_Service extends SLN_PostType_Abstract
 {
 
@@ -17,7 +17,8 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
             add_action('admin_head-post.php', array($this, 'posttype_admin_css'));
             add_action('admin_enqueue_scripts', array($this, 'load_scripts'));
             add_action('wp_ajax_sln_service', array($this, 'ajax'));
-            add_filter('post_row_actions', array($this, 'post_row_actions'), 10, 2);
+	    add_action( 'quick_edit_custom_box', array( $this, 'quick_edit_custom_box' ), 10, 2 );
+	    add_action( 'save_post', array( $this, 'save_post' ), 50);
         }
     }
 
@@ -35,7 +36,12 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
     {
         global $pagenow, $post_type;
 
-        if (is_admin() && 'edit.php' == $pagenow && $post_type == $this->getPostType() && $query->get('orderby') !== 'title') {
+        if (
+            is_admin() && 'edit.php' == $pagenow 
+            && $post_type == $this->getPostType() 
+            && (is_array($query->get('post_type')) ? in_array($this->getPostType(), $query->get('post_type')) : $query->get('post_type') === $this->getPostType())
+            && $query->get('orderby') !== 'title'
+        ) {
             /** @var SLN_Repository_ServiceRepository $repo */
             $repo = $this->getPlugin()->getRepository($this->getPostType());
             foreach ($repo->getStandardCriteria() as $k => $v) {
@@ -65,10 +71,18 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
 
 
 
-    public function load_scripts()
+    public function load_scripts($hook)
     {
         wp_enqueue_script('jquery-ui-core');
         wp_enqueue_script('jquery-ui-sortable');
+
+	if ( 'edit.php' === $hook &&
+		isset( $_GET['post_type'] ) &&
+		$this->getPostType() === $_GET['post_type'] ) {
+
+	    wp_enqueue_script('salon-admin-service-edit-js', SLN_PLUGIN_URL.'/js/admin/adminServiceEdit.js', array('jquery'), SLN_Action_InitScripts::ASSETS_VERSION, true);
+
+        }
     }
 
     public function wp_insert_post($post_id, $wp_error = false)
@@ -86,18 +100,21 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
 
     public function ajax()
     {
+        if(!current_user_can('edit_sln_services')){
+            wp_die('<p>' . esc_html__('Sory, you not allowed to ajax.'). '</p>', 403);
+        }
         if (isset($_POST['method'])) {
-            $method = 'ajax_'.$_POST['method'];
+            $method = 'ajax_'.sanitize_text_field(wp_unslash($_POST['method']));
             if (method_exists($this, $method)) {
                 $this->$method();
             }
         }
-        die();
+        die;
     }
 
     public function ajax_save_position()
     {
-        parse_str($_POST['data'], $params);
+        parse_str(sanitize_text_field(wp_unslash($_POST['data'])), $params);
 
         if (!isset($params['positions'])) {
             return;
@@ -112,7 +129,7 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
     public function ajax_save_cat_position()
     {
         global $wpdb;
-        parse_str($_POST['data'], $params);
+        parse_str(sanitize_text_field(wp_unslash($_POST['data'])), $params);
 
         if (!isset($params['positions'])) {
             return;
@@ -121,17 +138,12 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
         update_option(SLN_Plugin::CATEGORY_ORDER, $params['positions']);
     }
 
-    public function post_row_actions($actions, $post) {
-        if ($post->post_type === SLN_Plugin::POST_TYPE_SERVICE) {
-            unset($actions['inline hide-if-no-js']);
-        }
-        return $actions;
-    }
-
     public function manage_columns($columns)
     {
         $new_columns = array(
             'cb' => $columns['cb'],
+            'sln_sort_handle' => '<span class="screen-reader-text">' . esc_html__( 'Reorder', 'salon-booking-system' ) . '</span>',
+            'ID' => __('Service ID', 'salon-booking-system'),
             'title' => $columns['title'],
             'service_duration' => __('Duration', 'salon-booking-system'),
             'service_price' => __('Price', 'salon-booking-system'),
@@ -140,12 +152,6 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
             'sln_days_off' => __('Availability', 'salon-booking-system'),
         );
 
-//        return array_merge(
-//            $columns, array(
-//            'service_duration' => __('Duration', 'salon-booking-system'),
-//            'service_price' => __('Price', 'salon-booking-system')
-//            )
-//        );
         return $new_columns;
     }
 
@@ -153,19 +159,30 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
     {
         $obj = $this->getPlugin()->createService($post_id);
         switch ($column) {
+            case 'sln_sort_handle':
+                echo '<span class="sln-list-sort-handle" title="' . esc_attr__( 'Drag to reorder', 'salon-booking-system' ) . '"><span class="sln-list-sort-handle__grip" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Drag to reorder', 'salon-booking-system' ) . '</span></span>';
+                break;
+            case 'ID' :
+                echo edit_post_link($post_id, '<p>', '</p>', $post_id);
+		echo '<div class="sln-service-unit" data-value="'.$obj->getUnitPerHour().'"></div>';
+                break;
             case 'service_duration':
                 $time = SLN_Func::filter($obj->getDuration(), 'time');
                 echo $time ? $time : '-';
                 break;
             case 'service_price' :
-                echo $this->getPlugin()->format()->money($obj->getPrice());
+                echo '<span data-price="' . esc_attr($obj->getPrice()) . '">' . $this->getPlugin()->format()->money($obj->getPrice()) . '</span>';
                 break;
             case 'secondary' :
-                echo ($obj->isSecondary() ? __('YES', 'salon-booking-system') : '');
+                echo ($obj->isSecondary() ? esc_html__('YES', 'salon-booking-system') : '');
                 break;
             case 'sln_days_off' :
                 echo implode('<br/>',$obj->getAvailabilityItems()->toArray());
                 break;
+            case 'taxonomy-sln_service_category' :
+                $this->categoryColumn($post_id);
+                break;
+
         }
     }
 
@@ -192,6 +209,7 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
             3 => '',
             4 => __('Service updated.', 'salon-booking-system'),
             5 => isset($_GET['revision']) ? sprintf(
+                // translators: %s will be replaced by the revision title
                 __('Service restored to revision from %s', 'salon-booking-system'),
                 wp_post_revision_title((int)$_GET['revision'], false)
             ) : false,
@@ -203,11 +221,12 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
                 __('Service submitted.', 'salon-booking-system')
             ),
             9 => sprintf(
+                // translators: %s will be replaced by the date
                 __(
                     'Service scheduled for: <strong>%1$s</strong>. ',
                     'salon-booking-system'
                 ),
-                date_i18n(__('M j, Y @ G:i', 'restaurant'), strtotime($post->post_date))
+                SLN_TimeFunc::translateDate(__('M j, Y @ G:i', 'salon-booking-system'), SLN_TimeFunc::getPostTimestamp($post))
             ),
             10 => sprintf(
                 __('Service draft updated.', 'salon-booking-system')
@@ -225,7 +244,7 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
             'publicly_queryable' => true,
             'exclude_from_search' => true,
             'show_in_menu' => 'salon',
-            'rewrite' => false,
+            'rewrite' => true,
             'supports' => array(
                 'title',
                 'excerpt',
@@ -258,6 +277,180 @@ class SLN_PostType_Service extends SLN_PostType_Abstract
         global $post_type;
         if ($post_type == $this->getPostType()) {
             $this->getPlugin()->loadView('metabox/_service_head');
+        }
+    }
+
+    public function quick_edit_custom_box( $column_name, $post_type ) {
+
+	if ($this->getPostType() !== $post_type || $column_name !== 'service_price') {
+	    return;
+	}
+
+	?>
+
+	    <?php wp_nonce_field( plugin_basename( __FILE__ ), 'sln_service_edit_nonce' ); ?>
+
+	    <div class="row">
+		<div class="col-sm-12">
+		    <legend class="inline-edit-legend"><?php echo esc_html__( 'Quick Edit' ); ?></legend>
+		</div>
+	    </div>
+	    <div class="row">
+		<div class="col-sm-12 sln-inline-edit-service-fields">
+		    <div class="row">
+			<div class="col-sm-3">
+			    <label>
+				<span class="title"><?php esc_html_e( 'Title' ); ?></span>
+				<span class="input-text-wrap"><input type="text" name="sln_post_title" class="ptitle" value="" /></span>
+			    </label>
+			</div>
+			<div class="col-sm-3">
+			    <label>
+				<span class="title"><?php esc_html_e( 'Slug' ); ?></span>
+				<span class="input-text-wrap"><input type="text" name="sln_post_name" value="" /></span>
+			    </label>
+			</div>
+			<div class="col-sm-3">
+			    <label>
+				<span class="title"><?php echo esc_html__( 'Price' ) . ' (' . $this->getPlugin()->getSettings()->getCurrencySymbol() . ')' ?></span>
+				<span class="input-text-wrap"><input type="text" name="sln_service_price" value="" /></span>
+			    </label>
+			</div>
+			<div class="col-sm-3">
+			    <label>
+				<span class="title title-inline"><?php esc_html_e( 'Units per hour' ); ?></span>
+				<?php SLN_Form::fieldNumeric('sln_service_unit', null, array('max' => 100)); ?>
+			    </label>
+			</div>
+		    </div>
+		    <div class="row">
+			<div class="col-sm-3">
+			    <label>
+				<span class="title title-inline"><?php esc_html_e( 'Duration' ); ?></span>
+				<?php SLN_Form::fieldTime('sln_service_duration'); ?>
+			    </label>
+			</div>
+			<div class="col-sm-3">
+			    <label>
+				<span class="title title-inline"><?php esc_html_e( 'Secondary' ); ?></span>
+				<?php SLN_Form::fieldCheckbox('sln_service_secondary') ?>
+			    </label>
+			</div>
+			<div class="col-sm-3">
+			    <label>
+				<span class="title"><?php esc_html_e( 'Service Categories' ); ?></span>
+				<span class="input-text-wrap">
+				    <textarea data-wp-taxonomy="sln_service_category" cols="22" rows="1" name="sln_service_category" class="sln_service_category"></textarea>
+				</span>
+			    </label>
+			</div>
+		    </div>
+		</div>
+	    </div>
+
+	<?php
+    }
+
+    public function save_post( $post_id ) {
+
+	if (!isset($_POST['action']) || $_POST['action'] !== 'inline-save') {
+	    return;
+	}
+
+	$post_type = get_post_type( $post_id );
+
+	if ( $this->getPostType() !== $post_type ) {
+	    return;
+	}
+
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+	    return;
+	}
+
+	if ( ! wp_verify_nonce( $_POST["sln_service_edit_nonce"], plugin_basename( __FILE__ ) ) ) {
+	    return;
+	}
+
+	remove_action( 'save_post', array( $this, 'save_post' ), 50 );
+
+	update_post_meta($post_id, '_' . $this->getPostType() . '_unit', isset($_POST['sln_service_unit']) ? $_POST['sln_service_unit'] : '');
+	update_post_meta($post_id, '_' . $this->getPostType() . '_price', isset($_POST['sln_service_price']) ? $_POST['sln_service_price'] : '');
+	update_post_meta($post_id, '_' . $this->getPostType() . '_duration', isset($_POST['sln_service_duration']) ? $_POST['sln_service_duration'] : '');
+	update_post_meta($post_id, '_' . $this->getPostType() . '_secondary', isset($_POST['sln_service_secondary']) && $_POST['sln_service_secondary'] ? 1 : 0);
+    update_post_meta($post_id, '_' . $this->getPostType() . '_parallel_exec',
+        isset($_POST['sln_service_parallel_exec']) && $_POST['sln_service_parallel_exec'] ? 1 : 0);
+
+	$selected_service_categories = array();
+
+	$service_categories = get_terms( array(
+	    'taxonomy'	    => SLN_Plugin::TAXONOMY_SERVICE_CATEGORY,
+	    'hide_empty'    => false,
+	) );
+    //	$tmp_service_categories = array_map('trim', $_POST['tax_input']['sln_service_category']);
+        if(isset($_POST['tax_input']['sln_service_category']) && !empty($_POST['tax_input']['sln_service_category'])){
+            $tmp_service_categories = $_POST['tax_input']['sln_service_category'];
+            foreach ($service_categories as $service_category) {
+                if (in_array($service_category->term_id, $tmp_service_categories)) {
+                    $selected_service_categories[] = $service_category->term_id;
+                }
+            }
+        } else{
+            $tmp_service_categories = array_map('trim', explode(',', $_POST['sln_service_category']));
+
+            foreach ($service_categories as $service_category) {
+                if (in_array($service_category->name, $tmp_service_categories)) {
+                    $selected_service_categories[] = $service_category->term_id;
+                }
+            }
+        }
+
+
+	wp_update_post(array(
+	   'ID'		 => $post_id,
+	    'post_title' => isset($_POST['sln_post_title']) ? $_POST['sln_post_title'] : '',
+	    'post_name'  => isset($_POST['sln_post_name']) ? $_POST['sln_post_name'] : '',
+	    'tax_input'	 => array(
+		  SLN_Plugin::TAXONOMY_SERVICE_CATEGORY => $selected_service_categories,
+	    ),
+	));
+    }
+
+    private function categoryColumn($post_id){
+        $taxonomy = 'sln_service_category';
+        $taxonomy_object = get_taxonomy( $taxonomy );
+        $terms           = get_the_terms( $post_id, $taxonomy );
+        if ( is_array( $terms ) ) {
+            $term_links = array();
+            foreach ( $terms as $t ) {
+                $posts_in_term_qv = array();
+                $posts_in_term_qv['post_type'] = $this->getPostType();
+
+                if ( $taxonomy_object->query_var ) {
+                    $posts_in_term_qv[ $taxonomy_object->query_var ] = $t->slug;
+                } else {
+                    $posts_in_term_qv['taxonomy'] = $taxonomy;
+                    $posts_in_term_qv['term']     = $t->slug;
+                }
+
+                $category_name = new SLN_Wrapper_ServiceCategory($t);
+
+                $label = esc_html( sanitize_term_field( 'name', $t->getName(), $t->term_id, $taxonomy, 'display' ) );
+
+                $label = __($label,'salon-booking-system');
+
+                $url = add_query_arg( $posts_in_term_qv, 'edit.php' );
+
+                $term_links[] = sprintf(
+                    '<a href="%s">%s</a>',
+                    esc_url( $url ),
+                    $label
+                );
+            }
+
+            $term_links = apply_filters( 'post_column_taxonomy_links', $term_links, $taxonomy, $terms );
+            echo join( esc_html__( ', ' ), $term_links );
+        } else {
+            echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . $taxonomy_object->labels->no_terms . '</span>';
         }
     }
 }

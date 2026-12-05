@@ -23,6 +23,20 @@ class SLN_Action_Ajax_ImportAssistants extends SLN_Action_Ajax_AbstractImport
         'image_url',
     );
 
+    protected static $availabelImageType = array(
+        'png',
+        'jpg',
+        'jpeg',
+        'gif'
+    );
+
+    protected static $availabelImageMime = array(
+        'image/png',
+        'image/jpg',
+        'image/jpeg',
+        'image/gif'
+    );
+
     protected $required = array(
         'name',
     );
@@ -111,33 +125,12 @@ class SLN_Action_Ajax_ImportAssistants extends SLN_Action_Ajax_AbstractImport
         }
 
         if (!empty($data['image_url'])) {
-            $filename = basename($data['image_url']);
-
-            $uploaddir  = wp_upload_dir();
-            $uploadfile = $uploaddir['path'] . '/' . $filename;
-
-            $contents = file_get_contents($data['image_url']);
-            $savefile = fopen($uploadfile, 'w');
-            fwrite($savefile, $contents);
-            fclose($savefile);
-
-            $wp_filetype = wp_check_filetype(basename($filename), null);
-
-            $attachment = array(
-                'post_mime_type' => $wp_filetype['type'],
-                'post_title'     => $filename,
-                'post_content'   => '',
-                'post_status'    => 'inherit',
-            );
-            $attachID = wp_insert_attachment($attachment, $uploadfile, $postID, true);
-            if (is_wp_error($attachID)) {
+            try {
+                $attachID = SLN_Helper_RemoteImage::sideload($data['image_url'], $postID);
+            } catch (Exception $e) {
+                // The assistant is already saved; keep it without a photo.
                 return true;
             }
-
-            $imagenew     = get_post($attachID);
-            $fullsizepath = get_attached_file($imagenew->ID);
-            $attach_data  = wp_generate_attachment_metadata($attachID, $fullsizepath);
-            wp_update_attachment_metadata($attachID, $attach_data);
 
             set_post_thumbnail($postID, $attachID);
         }

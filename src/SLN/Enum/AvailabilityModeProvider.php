@@ -1,24 +1,30 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
-class SLN_Enum_AvailabilityModeProvider
+class SLN_Enum_AvailabilityModeProvider  extends SLN_Enum_AbstractEnum
 {
 
-    private static $labels;
+    protected static $labels;
 
-    private static $classes;
+    private static $classes = array(
+        'basic' => 'SLN_Helper_Availability_Basic_DayBookings',
+        'advanced' => 'SLN_Helper_Availability_Advanced_DayBookings',
+        'highend' => 'SLN_Helper_Availability_Highend_DayBookings',
+    );
 
     public static function toArray()
     {
-        return self::$labels;
+        return self::getLabels();
     }
 
     public static function getLabel($key)
     {
-        if (isset(self::$labels[$key])) {
+        $labels = self::getLabels();
+        if (isset($labels[$key])) {
             throw new Exception('label not found');
         }
 
-        return self::$labels[$key];
+        return $labels[$key];
     }
 
     /**
@@ -39,7 +45,7 @@ class SLN_Enum_AvailabilityModeProvider
     public static function getServiceName($key)
     {
         if (!isset(self::$classes[$key])) {
-            throw new Exception(sprintf('provider "%s" not found', $key));
+            throw new Exception(sprintf('provider "%s" not found', esc_html($key)));
         }
 
         return self::$classes[$key];
@@ -52,12 +58,5 @@ class SLN_Enum_AvailabilityModeProvider
             'advanced' => __('Advanced (evaluates also booking duration)', 'salon-booking-system'),
             'highend' => __('High end (evaluates also service duration and priority)', 'salon-booking-system'),
         );
-        self::$classes = array(
-            'basic' => 'SLN_Helper_Availability_Basic_DayBookings',
-            'advanced' => 'SLN_Helper_Availability_Advanced_DayBookings',
-            'highend' => 'SLN_Helper_Availability_Highend_DayBookings',
-        );
     }
 }
-
-SLN_Enum_AvailabilityModeProvider::init();

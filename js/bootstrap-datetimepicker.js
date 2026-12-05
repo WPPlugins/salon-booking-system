@@ -22,191 +22,270 @@
 
 /*
  * Improvement by CuGBabyBeaR @ 2013-09-12
- * 
+ *
  * Make it work in bootstrap v3
  */
 
-!function ($) {
-
+!(function($) {
 	function UTCDate() {
 		return new Date(Date.UTC.apply(Date, arguments));
 	}
 
 	function UTCToday() {
 		var today = new Date();
-		return UTCDate(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), today.getUTCHours(), today.getUTCMinutes(), today.getUTCSeconds(), 0);
+		return UTCDate(
+			today.getUTCFullYear(),
+			today.getUTCMonth(),
+			today.getUTCDate(),
+			today.getUTCHours(),
+			today.getUTCMinutes(),
+			today.getUTCSeconds(),
+			0
+		);
 	}
 
 	// Picker object
 
-	var Datetimepicker = function (element, options) {
+	var Datetimepicker = function(element, options) {
 		var that = this;
 
 		this.element = $(element);
 
 		// add container for single page application
 		// when page switch the datetimepicker div will be removed also.
-		this.container = options.container || 'body';
+		this.container = options.container || "body";
 
-		this.language = options.language || this.element.data('date-language') || "en";
+		this.language =
+			options.language || this.element.data("locale") || "en";
 		this.language = this.language in dates ? this.language : "en";
 		this.isRTL = dates[this.language].rtl || false;
-		this.formatType = options.formatType || this.element.data('format-type') || 'standard';
-		this.format = DPGlobal.parseFormat(options.format || this.element.data('date-format') || dates[this.language].format || DPGlobal.getDefaultFormat(this.formatType, 'input'), this.formatType);
+		this.formatType =
+			options.formatType ||
+			this.element.data("format-type") ||
+			"standard";
+		this.format = DPGlobal.parseFormat(
+			options.format ||
+				this.element.data("date-format") ||
+				dates[this.language].format ||
+				DPGlobal.getDefaultFormat(this.formatType, "input"),
+			this.formatType
+		);
 		this.isInline = false;
 		this.isVisible = false;
-		this.isInput = this.element.is('input');
+		this.isInput = this.element.is("input");
 
 		this.bootcssVer = 3; //this.isInput ? (this.element.is('.form-control') ? 3 : 2) : ( this.bootcssVer = this.element.is('.input-group') ? 3 : 2 );
 
-		this.component = this.element.is('.date') ? ( this.bootcssVer == 3 ? this.element.find('.input-group-addon .glyphicon-th, .input-group-addon .glyphicon-time, .input-group-addon .glyphicon-calendar').parent() : this.element.find('.add-on .icon-th, .add-on .icon-time, .add-on .icon-calendar').parent()) : false;
-		this.componentReset = this.element.is('.date') ? ( this.bootcssVer == 3 ? this.element.find('.input-group-addon .glyphicon-remove').parent() : this.element.find('.add-on .icon-remove').parent()) : false;
-		this.hasInput = this.component && this.element.find('input').length;
+		this.component = this.element.is(".date")
+			? this.bootcssVer == 3
+				? this.element
+						.find(
+							".input-group-addon .glyphicon-th, .input-group-addon .glyphicon-time, .input-group-addon .glyphicon-calendar"
+						)
+						.parent()
+				: this.element
+						.find(
+							".add-on .icon-th, .add-on .icon-time, .add-on .icon-calendar"
+						)
+						.parent()
+			: false;
+		this.componentReset = this.element.is(".date")
+			? this.bootcssVer == 3
+				? this.element
+						.find(".input-group-addon .glyphicon-remove")
+						.parent()
+				: this.element.find(".add-on .icon-remove").parent()
+			: false;
+		this.hasInput = this.component && this.element.find("input").length;
 		if (this.component && this.component.length === 0) {
 			this.component = false;
 		}
-		this.linkField = options.linkField || this.element.data('link-field') || false;
-		this.linkFormat = DPGlobal.parseFormat(options.linkFormat || this.element.data('link-format') || DPGlobal.getDefaultFormat(this.formatType, 'link'), this.formatType);
-		this.minuteStep = options.minuteStep || this.element.data('minute-step') || 5;
-		this.pickerPosition = options.pickerPosition || this.element.data('picker-position') || 'bottom-right';
-		this.showMeridian = options.showMeridian || this.element.data('show-meridian') || false;
+		this.linkField =
+			options.linkField || this.element.data("link-field") || false;
+		this.linkFormat = DPGlobal.parseFormat(
+			options.linkFormat ||
+				this.element.data("link-format") ||
+				DPGlobal.getDefaultFormat(this.formatType, "link"),
+			this.formatType
+		);
+		this.minuteStep =
+			parseInt(options.minuteStep) || this.element.data("minute-step") || 5;
+		this.pickerPosition =
+			options.pickerPosition ||
+			this.element.data("picker-position") ||
+			"bottom-right";
+		this.showMeridian =
+			options.showMeridian || this.element.data("show-meridian") || false;
 		this.initialDate = options.initialDate || new Date();
 
 		this._attachEvents();
 
 		this.formatViewType = "datetime";
-		if ('formatViewType' in options) {
+		if ("formatViewType" in options) {
 			this.formatViewType = options.formatViewType;
-		} else if ('formatViewType' in this.element.data()) {
-			this.formatViewType = this.element.data('formatViewType');
+		} else if ("formatViewType" in this.element.data()) {
+			this.formatViewType = this.element.data("formatViewType");
 		}
 
 		this.minView = 0;
-		if ('minView' in options) {
+		if ("minView" in options) {
 			this.minView = options.minView;
-		} else if ('minView' in this.element.data()) {
-			this.minView = this.element.data('min-view');
+		} else if ("minView" in this.element.data()) {
+			this.minView = this.element.data("min-view");
 		}
 		this.minView = DPGlobal.convertViewMode(this.minView);
 
 		this.maxView = DPGlobal.modes.length - 1;
-		if ('maxView' in options) {
+		if ("maxView" in options) {
 			this.maxView = options.maxView;
-		} else if ('maxView' in this.element.data()) {
-			this.maxView = this.element.data('max-view');
+		} else if ("maxView" in this.element.data()) {
+			this.maxView = this.element.data("max-view");
 		}
 		this.maxView = DPGlobal.convertViewMode(this.maxView);
 
 		this.wheelViewModeNavigation = false;
-		if ('wheelViewModeNavigation' in options) {
+		if ("wheelViewModeNavigation" in options) {
 			this.wheelViewModeNavigation = options.wheelViewModeNavigation;
-		} else if ('wheelViewModeNavigation' in this.element.data()) {
-			this.wheelViewModeNavigation = this.element.data('view-mode-wheel-navigation');
+		} else if ("wheelViewModeNavigation" in this.element.data()) {
+			this.wheelViewModeNavigation = this.element.data(
+				"view-mode-wheel-navigation"
+			);
 		}
 
 		this.wheelViewModeNavigationInverseDirection = false;
 
-		if ('wheelViewModeNavigationInverseDirection' in options) {
-			this.wheelViewModeNavigationInverseDirection = options.wheelViewModeNavigationInverseDirection;
-		} else if ('wheelViewModeNavigationInverseDirection' in this.element.data()) {
-			this.wheelViewModeNavigationInverseDirection = this.element.data('view-mode-wheel-navigation-inverse-dir');
+		if ("wheelViewModeNavigationInverseDirection" in options) {
+			this.wheelViewModeNavigationInverseDirection =
+				options.wheelViewModeNavigationInverseDirection;
+		} else if (
+			"wheelViewModeNavigationInverseDirection" in this.element.data()
+		) {
+			this.wheelViewModeNavigationInverseDirection = this.element.data(
+				"view-mode-wheel-navigation-inverse-dir"
+			);
 		}
 
 		this.wheelViewModeNavigationDelay = 100;
-		if ('wheelViewModeNavigationDelay' in options) {
-			this.wheelViewModeNavigationDelay = options.wheelViewModeNavigationDelay;
-		} else if ('wheelViewModeNavigationDelay' in this.element.data()) {
-			this.wheelViewModeNavigationDelay = this.element.data('view-mode-wheel-navigation-delay');
+		if ("wheelViewModeNavigationDelay" in options) {
+			this.wheelViewModeNavigationDelay =
+				options.wheelViewModeNavigationDelay;
+		} else if ("wheelViewModeNavigationDelay" in this.element.data()) {
+			this.wheelViewModeNavigationDelay = this.element.data(
+				"view-mode-wheel-navigation-delay"
+			);
 		}
 
 		this.startViewMode = 2;
-		if ('startView' in options) {
+		if ("startView" in options) {
 			this.startViewMode = options.startView;
-		} else if ('startView' in this.element.data()) {
-			this.startViewMode = this.element.data('start-view');
+		} else if ("startView" in this.element.data()) {
+			this.startViewMode = this.element.data("start-view");
 		}
 		this.startViewMode = DPGlobal.convertViewMode(this.startViewMode);
 		this.viewMode = this.startViewMode;
 
 		this.viewSelect = this.minView;
-		if ('viewSelect' in options) {
+		if ("viewSelect" in options) {
 			this.viewSelect = options.viewSelect;
-		} else if ('viewSelect' in this.element.data()) {
-			this.viewSelect = this.element.data('view-select');
+		} else if ("viewSelect" in this.element.data()) {
+			this.viewSelect = this.element.data("view-select");
 		}
 		this.viewSelect = DPGlobal.convertViewMode(this.viewSelect);
 
 		this.forceParse = true;
-		if ('forceParse' in options) {
+		if ("forceParse" in options) {
 			this.forceParse = options.forceParse;
-		} else if ('dateForceParse' in this.element.data()) {
-			this.forceParse = this.element.data('date-force-parse');
+		} else if ("dateForceParse" in this.element.data()) {
+			this.forceParse = this.element.data("date-force-parse");
 		}
 
-		this.picker = $((this.bootcssVer == 3) ? DPGlobal.templateV3 : DPGlobal.template)
+		this.picker = $(
+			this.bootcssVer == 3 ? DPGlobal.templateV3 : DPGlobal.template
+		)
 			.appendTo(this.isInline ? this.element : this.container) // 'body')
 			.on({
-				click:     $.proxy(this.click, this),
-				mousedown: $.proxy(this.mousedown, this)
+				click: $.proxy(this.click, this),
+				mousedown: $.proxy(this.mousedown, this),
 			});
 
 		if (this.wheelViewModeNavigation) {
 			if ($.fn.mousewheel) {
-				this.picker.on({mousewheel: $.proxy(this.mousewheel, this)});
+				this.picker.on({ mousewheel: $.proxy(this.mousewheel, this) });
 			} else {
-				console.log("Mouse Wheel event is not supported. Please include the jQuery Mouse Wheel plugin before enabling this option");
+				console.log(
+					"Mouse Wheel event is not supported. Please include the jQuery Mouse Wheel plugin before enabling this option"
+				);
 			}
 		}
 
 		if (this.isInline) {
-			this.picker.addClass('datetimepicker-inline');
+			this.picker.addClass("datetimepicker-inline");
 		} else {
-			this.picker.addClass('datetimepicker-dropdown-' + this.pickerPosition + ' dropdown-menu');
+			this.picker.addClass(
+				"datetimepicker-dropdown-" +
+					this.pickerPosition +
+					" dropdown-menu"
+			);
 		}
 		if (this.isRTL) {
-			this.picker.addClass('datetimepicker-rtl');
+			this.picker.addClass("datetimepicker-rtl");
 			if (this.bootcssVer == 3) {
-				this.picker.find('.prev span, .next span')
-					.toggleClass('glyphicon-arrow-left glyphicon-arrow-right');
+				this.picker
+					.find(".prev span, .next span")
+					.toggleClass("glyphicon-arrow-left glyphicon-arrow-right");
 			} else {
-				this.picker.find('.prev i, .next i')
-					.toggleClass('icon-arrow-left icon-arrow-right');
+				this.picker
+					.find(".prev i, .next i")
+					.toggleClass("icon-arrow-left icon-arrow-right");
 			}
-			;
-
 		}
-		$(document).on('mousedown', function (e) {
+		$(document).on("mousedown", function(e) {
 			// Clicked outside the datetimepicker, hide it
-			if ($(e.target).closest('.datetimepicker').length === 0) {
+			if ($(e.target).closest(".datetimepicker").length === 0) {
 				that.hide();
 			}
 		});
 
 		this.autoclose = false;
-		if ('autoclose' in options) {
+		if ("autoclose" in options) {
 			this.autoclose = options.autoclose;
-		} else if ('dateAutoclose' in this.element.data()) {
-			this.autoclose = this.element.data('date-autoclose');
+		} else if ("dateAutoclose" in this.element.data()) {
+			this.autoclose = this.element.data("date-autoclose");
 		}
 
 		this.keyboardNavigation = true;
-		if ('keyboardNavigation' in options) {
+		if ("keyboardNavigation" in options) {
 			this.keyboardNavigation = options.keyboardNavigation;
-		} else if ('dateKeyboardNavigation' in this.element.data()) {
-			this.keyboardNavigation = this.element.data('date-keyboard-navigation');
+		} else if ("dateKeyboardNavigation" in this.element.data()) {
+			this.keyboardNavigation = this.element.data(
+				"date-keyboard-navigation"
+			);
 		}
 
-		this.todayBtn = (options.todayBtn || this.element.data('date-today-btn') || false);
-		this.todayHighlight = (options.todayHighlight || this.element.data('date-today-highlight') || false);
+		this.todayBtn =
+			options.todayBtn || this.element.data("date-today-btn") || false;
+		this.todayHighlight =
+			options.todayHighlight ||
+			this.element.data("date-today-highlight") ||
+			false;
 
-		this.weekStart = ((options.weekStart || this.element.data('date-weekstart') || dates[this.language].weekStart || 0) % 7);
-		this.weekEnd = ((this.weekStart + 6) % 7);
+		this.weekStart =
+			(options.weekStart ||
+				this.element.data("date-weekstart") ||
+				dates[this.language].weekStart ||
+				0) % 7;
+		this.weekEnd = (this.weekStart + 6) % 7;
 		this.startDate = -Infinity;
 		this.endDate = Infinity;
 		this.daysOfWeekDisabled = [];
-		this.setStartDate(options.startDate || this.element.data('date-startdate'));
-		this.setEndDate(options.endDate || this.element.data('date-enddate'));
-		this.setDaysOfWeekDisabled(options.daysOfWeekDisabled || this.element.data('date-days-of-week-disabled'));
+		this.setStartDate(
+			options.startDate || this.element.data("date-startdate")
+		);
+		this.setEndDate(options.endDate || this.element.data("date-enddate"));
+		this.setDaysOfWeekDisabled(
+			options.daysOfWeekDisabled ||
+				this.element.data("date-days-of-week-disabled")
+		);
 		this.fillDow();
 		this.fillMonths();
 		this.update();
@@ -220,45 +299,57 @@
 	Datetimepicker.prototype = {
 		constructor: Datetimepicker,
 
-		_events:       [],
-		_attachEvents: function () {
+		_events: [],
+		_attachEvents: function() {
 			this._detachEvents();
-			if (this.isInput) { // single input
+			if (this.isInput) {
+				// single input
 				this._events = [
-					[this.element, {
-						focus:   $.proxy(this.show, this),
-						keyup:   $.proxy(this.update, this),
-						keydown: $.proxy(this.keydown, this)
-					}]
+					[
+						this.element,
+						{
+							focus: $.proxy(this.show, this),
+							keyup: $.proxy(this.update, this),
+							keydown: $.proxy(this.keydown, this),
+						},
+					],
 				];
-			}
-			else if (this.component && this.hasInput) { // component: input + button
+			} else if (this.component && this.hasInput) {
+				// component: input + button
 				this._events = [
 					// For components that are not readonly, allow keyboard nav
-					[this.element.find('input'), {
-						focus:   $.proxy(this.show, this),
-						keyup:   $.proxy(this.update, this),
-						keydown: $.proxy(this.keydown, this)
-					}],
-					[this.component, {
-						click: $.proxy(this.show, this)
-					}]
+					[
+						this.element.find("input"),
+						{
+							focus: $.proxy(this.show, this),
+							keyup: $.proxy(this.update, this),
+							keydown: $.proxy(this.keydown, this),
+						},
+					],
+					[
+						this.component,
+						{
+							click: $.proxy(this.show, this),
+						},
+					],
 				];
 				if (this.componentReset) {
 					this._events.push([
 						this.componentReset,
-						{click: $.proxy(this.reset, this)}
+						{ click: $.proxy(this.reset, this) },
 					]);
 				}
-			}
-			else if (this.element.is('div')) {  // inline datetimepicker
+			} else if (this.element.is("div")) {
+				// inline datetimepicker
 				this.isInline = true;
-			}
-			else {
+			} else {
 				this._events = [
-					[this.element, {
-						click: $.proxy(this.show, this)
-					}]
+					[
+						this.element,
+						{
+							click: $.proxy(this.show, this),
+						},
+					],
 				];
 			}
 			for (var i = 0, el, ev; i < this._events.length; i++) {
@@ -268,7 +359,7 @@
 			}
 		},
 
-		_detachEvents: function () {
+		_detachEvents: function() {
 			for (var i = 0, el, ev; i < this._events.length; i++) {
 				el = this._events[i][0];
 				ev = this._events[i][1];
@@ -277,37 +368,38 @@
 			this._events = [];
 		},
 
-		show: function (e) {
+		show: function(e) {
 			this.picker.show();
-			this.height = this.component ? this.component.outerHeight() : this.element.outerHeight();
+			this.height = this.component
+				? this.component.outerHeight()
+				: this.element.outerHeight();
 			if (this.forceParse) {
 				this.update();
 			}
 			this.place();
-			$(window).on('resize', $.proxy(this.place, this));
+			$(window).on("resize", $.proxy(this.place, this));
 			if (e) {
 				e.stopPropagation();
 				e.preventDefault();
 			}
 			this.isVisible = true;
 			this.element.trigger({
-				type: 'show',
-				date: this.date
+				type: "show",
+				date: this.date,
 			});
 		},
 
-		hide: function (e) {
-
+		hide: function(e) {
 			if (!this.isVisible) return;
 			if (this.isInline) return;
 			this.picker.hide();
-			$(window).off('resize', this.place);
+			$(window).off("resize", this.place);
 			this.viewMode = this.startViewMode;
 			this.showMode();
 			if (!this.isInput) {
-				$(document).off('mousedown', this.hide);
+				$(document).off("mousedown", this.hide);
 			}
-                        /*
+			/*
 			if (
 				this.forceParse &&
 					(
@@ -319,32 +411,34 @@
                         */
 			this.isVisible = false;
 			this.element.trigger({
-				type: 'hide',
-				date: this.date
+				type: "hide",
+				date: this.date,
 			});
 		},
 
-		remove: function () {
+		remove: function() {
 			this._detachEvents();
 			this.picker.remove();
 			delete this.picker;
 			delete this.element.data().datetimepicker;
 		},
 
-		getDate: function () {
+		getDate: function() {
 			var d = this.getUTCDate();
-			return new Date(d.getTime() + (d.getTimezoneOffset() * 60000));
+			return new Date(d.getTime() + d.getTimezoneOffset() * 60000);
 		},
 
-		getUTCDate: function () {
+		getUTCDate: function() {
 			return this.date;
 		},
 
-		setDate: function (d) {
-			this.setUTCDate(new Date(d.getTime() - (d.getTimezoneOffset() * 60000)));
+		setDate: function(d) {
+			this.setUTCDate(
+				new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+			);
 		},
 
-		setUTCDate: function (d) {
+		setUTCDate: function(d) {
 			if (d >= this.startDate && d <= this.endDate) {
 				this.date = d;
 				this.setValue();
@@ -352,82 +446,101 @@
 				this.fill();
 			} else {
 				this.element.trigger({
-					type:      'outOfRange',
-					date:      d,
+					type: "outOfRange",
+					date: d,
 					startDate: this.startDate,
-					endDate:   this.endDate
+					endDate: this.endDate,
 				});
 			}
 		},
 
-		setFormat: function (format) {
+		setFormat: function(format) {
 			this.format = DPGlobal.parseFormat(format, this.formatType);
 			var element;
 			if (this.isInput) {
 				element = this.element;
 			} else if (this.component) {
-				element = this.element.find('input');
+				element = this.element.find("input");
 			}
 			if (element && element.val()) {
 				this.setValue();
 			}
 		},
 
-		setValue: function () {
+		setValue: function() {
 			var formatted = this.getFormattedDate();
 			if (!this.isInput) {
 				if (this.component) {
-					this.element.find('input').val(formatted);
+					this.element.find("input").val(formatted);
 				}
-				this.element.data('date', formatted);
+				this.element.data("date", formatted);
 			} else {
 				this.element.val(formatted);
 			}
 			if (this.linkField) {
-				$('#' + this.linkField).val(this.getFormattedDate(this.linkFormat));
+				$("#" + this.linkField).val(
+					this.getFormattedDate(this.linkFormat)
+				);
 			}
 		},
 
-		getFormattedDate: function (format) {
+		getFormattedDate: function(format) {
 			if (format == undefined) format = this.format;
-			return DPGlobal.formatDate(this.date, format, this.language, this.formatType);
+			return DPGlobal.formatDate(
+				this.date,
+				format,
+				this.language,
+				this.formatType
+			);
 		},
 
-		setStartDate: function (startDate) {
+		setStartDate: function(startDate) {
 			this.startDate = startDate || -Infinity;
 			if (this.startDate !== -Infinity) {
-				this.startDate = DPGlobal.parseDate(this.startDate, this.format, this.language, this.formatType);
+				this.startDate = DPGlobal.parseDate(
+					this.startDate,
+					this.format,
+					this.language,
+					this.formatType
+				);
 			}
 			this.update();
 			this.updateNavArrows();
 		},
 
-		setEndDate: function (endDate) {
+		setEndDate: function(endDate) {
 			this.endDate = endDate || Infinity;
 			if (this.endDate !== Infinity) {
-				this.endDate = DPGlobal.parseDate(this.endDate, this.format, this.language, this.formatType);
+				this.endDate = DPGlobal.parseDate(
+					this.endDate,
+					this.format,
+					this.language,
+					this.formatType
+				);
 			}
 			this.update();
 			this.updateNavArrows();
 		},
 
-		setDaysOfWeekDisabled: function (daysOfWeekDisabled) {
+		setDaysOfWeekDisabled: function(daysOfWeekDisabled) {
 			this.daysOfWeekDisabled = daysOfWeekDisabled || [];
-			if (!$.isArray(this.daysOfWeekDisabled)) {
+			if (!Array.isArray(this.daysOfWeekDisabled)) {
 				this.daysOfWeekDisabled = this.daysOfWeekDisabled.split(/,\s*/);
 			}
-			this.daysOfWeekDisabled = $.map(this.daysOfWeekDisabled, function (d) {
+			this.daysOfWeekDisabled = $.map(this.daysOfWeekDisabled, function(
+				d
+			) {
 				return parseInt(d, 10);
 			});
 			this.update();
 			this.updateNavArrows();
 		},
 
-		place: function () {
+		place: function() {
 			if (this.isInline) return;
 
 			var index_highest = 0;
-			$('div').each(function () {
+			$("div").each(function() {
 				var index_current = parseInt($(this).css("zIndex"), 10);
 				if (index_current > index_highest) {
 					index_highest = index_current;
@@ -445,19 +558,26 @@
 			if (this.component) {
 				offset = this.component.offset();
 				left = offset.left;
-				if (this.pickerPosition == 'bottom-left' || this.pickerPosition == 'top-left') {
-					left += this.component.outerWidth() - this.picker.outerWidth();
+				if (
+					this.pickerPosition == "bottom-left" ||
+					this.pickerPosition == "top-left"
+				) {
+					left +=
+						this.component.outerWidth() - this.picker.outerWidth();
 				}
 			} else {
 				offset = this.element.offset();
 				left = offset.left;
 			}
-			
-			if(left+220 > document.body.clientWidth){
-            			left = document.body.clientWidth-220;
-          		}
-			
-			if (this.pickerPosition == 'top-left' || this.pickerPosition == 'top-right') {
+
+			if (left + 220 > document.body.clientWidth) {
+				left = document.body.clientWidth - 220;
+			}
+
+			if (
+				this.pickerPosition == "top-left" ||
+				this.pickerPosition == "top-right"
+			) {
 				top = offset.top - this.picker.outerHeight();
 			} else {
 				top = offset.top + this.height;
@@ -465,31 +585,41 @@
 
 			top = top - containerOffset.top;
 			left = left - containerOffset.left;
-			width = '24em';
+			width = "24em";
 
 			this.picker.css({
-				top:    top,
-				left:   left,
-				zIndex: zIndex
+				top: top,
+				left: left,
+				zIndex: zIndex,
 				//width: this.element.outerWidth()
 			});
-            //fix marino
-            this.element.trigger({
-				type: 'place',
-				date: this.date
+			//fix marino
+			this.element.trigger({
+				type: "place",
+				date: this.date,
 			});
-
 		},
 
-		update: function () {
-			var date, fromArgs = false;
-			if (arguments && arguments.length && (typeof arguments[0] === 'string' || arguments[0] instanceof Date)) {
+		update: function() {
+			var date,
+				fromArgs = false;
+			if (
+				arguments &&
+				arguments.length &&
+				(typeof arguments[0] === "string" ||
+					arguments[0] instanceof Date)
+			) {
 				date = arguments[0];
 				fromArgs = true;
 			} else {
-				date = (this.isInput ? this.element.val() : this.element.find('input').val()) || this.element.data('date') || this.initialDate;
-				if (typeof date == 'string' || date instanceof String) {
-				  date = date.replace(/^\s+|\s+$/g,'');
+				date =
+					(this.isInput
+						? this.element.val()
+						: this.element.find("input").val()) ||
+					this.element.data("date") ||
+					this.initialDate;
+				if (typeof date == "string" || date instanceof String) {
+					date = date.replace(/^\s+|\s+$/g, "");
 				}
 			}
 
@@ -498,7 +628,12 @@
 				fromArgs = false;
 			}
 
-			this.date = DPGlobal.parseDate(date, this.format, this.language, this.formatType);
+			this.date = DPGlobal.parseDate(
+				date,
+				this.format,
+				this.language,
+				this.formatType
+			);
 
 			if (fromArgs) this.setValue();
 
@@ -512,26 +647,32 @@
 			this.fill();
 		},
 
-		fillDow: function () {
+		fillDow: function() {
 			var dowCnt = this.weekStart,
-				html = '<tr>';
+				html = "<tr>";
 			while (dowCnt < this.weekStart + 7) {
-				html += '<th class="dow">' + dates[this.language].daysMin[(dowCnt++) % 7] + '</th>';
+				html +=
+					'<th class="dow">' +
+					dates[this.language].daysMin[dowCnt++ % 7] +
+					"</th>";
 			}
-			html += '</tr>';
-			this.picker.find('.datetimepicker-days thead').append(html);
+			html += "</tr>";
+			this.picker.find(".datetimepicker-days thead").append(html);
 		},
 
-		fillMonths: function () {
-			var html = '',
+		fillMonths: function() {
+			var html = "",
 				i = 0;
 			while (i < 12) {
-				html += '<span class="month">' + dates[this.language].monthsShort[i++] + '</span>';
+				html +=
+					'<span class="month">' +
+					dates[this.language].monthsShort[i++] +
+					"</span>";
 			}
-			this.picker.find('.datetimepicker-months td').html(html);
+			this.picker.find(".datetimepicker-months td").html(html);
 		},
 
-		fill: function () {
+		fill: function() {
 			if (this.date == null || this.viewDate == null) {
 				return;
 			}
@@ -541,30 +682,33 @@
 				dayMonth = d.getUTCDate(),
 				hours = d.getUTCHours(),
 				minutes = d.getUTCMinutes(),
-				startYear = this.startDate !== -Infinity ? this.startDate.getUTCFullYear() : -Infinity,
-				startMonth = this.startDate !== -Infinity ? this.startDate.getUTCMonth() : -Infinity,
-				endYear = this.endDate !== Infinity ? this.endDate.getUTCFullYear() : Infinity,
-				endMonth = this.endDate !== Infinity ? this.endDate.getUTCMonth() : Infinity,
-				currentDate = (new UTCDate(this.date.getUTCFullYear(), this.date.getUTCMonth(), this.date.getUTCDate())).valueOf(),
+				startYear =
+					this.startDate !== -Infinity
+						? this.startDate.getUTCFullYear()
+						: -Infinity,
+				startMonth =
+					this.startDate !== -Infinity
+						? this.startDate.getUTCMonth()
+						: -Infinity,
+				endYear =
+					this.endDate !== Infinity
+						? this.endDate.getUTCFullYear()
+						: Infinity,
+				endMonth =
+					this.endDate !== Infinity
+						? this.endDate.getUTCMonth()
+						: Infinity,
+				currentDate = new UTCDate(
+					this.date.getUTCFullYear(),
+					this.date.getUTCMonth(),
+					this.date.getUTCDate()
+				).valueOf(),
 				today = new Date();
-			this.picker.find('.datetimepicker-days thead th:eq(1)')
-				.text(dates[this.language].months[month] + ' ' + year);
-			if (this.formatViewType == "time") {
-				var hourConverted = hours % 12 ? hours % 12 : 12;
-				var hoursDisplay = (hourConverted < 10 ? '0' : '') + hourConverted;
-				var minutesDisplay = (minutes < 10 ? '0' : '') + minutes;
-				var meridianDisplay = dates[this.language].meridiem[hours < 12 ? 0 : 1];
-				this.picker.find('.datetimepicker-hours thead th:eq(1)')
-					.text(hoursDisplay + ':' + minutesDisplay + ' ' + (meridianDisplay ? meridianDisplay.toUpperCase() : ''));
-				this.picker.find('.datetimepicker-minutes thead th:eq(1)')
-					.text(hoursDisplay + ':' + minutesDisplay + ' ' + (meridianDisplay ? meridianDisplay.toUpperCase() : ''));
-			} else {
-				this.picker.find('.datetimepicker-hours thead th:eq(1)')
-					.text(dayMonth + ' ' + dates[this.language].months[month] + ' ' + year);
-				this.picker.find('.datetimepicker-minutes thead th:eq(1)')
-					.text(dayMonth + ' ' + dates[this.language].months[month] + ' ' + year);
-			}
-			this.picker.find('tfoot th.today')
+			
+			this.fillHead(dates, year, month, dayMonth, hours, minutes);
+
+			this.picker
+				.find("tfoot th.today")
 				.text(dates[this.language].today)
 				.toggle(this.todayBtn !== false);
 			this.updateNavArrows();
@@ -572,9 +716,14 @@
 			/*var prevMonth = UTCDate(year, month, 0,0,0,0,0);
 			 prevMonth.setUTCDate(prevMonth.getDate() - (prevMonth.getUTCDay() - this.weekStart + 7)%7);*/
 			var prevMonth = UTCDate(year, month - 1, 28, 0, 0, 0, 0),
-				day = DPGlobal.getDaysInMonth(prevMonth.getUTCFullYear(), prevMonth.getUTCMonth());
+				day = DPGlobal.getDaysInMonth(
+					prevMonth.getUTCFullYear(),
+					prevMonth.getUTCMonth()
+				);
 			prevMonth.setUTCDate(day);
-			prevMonth.setUTCDate(day - (prevMonth.getUTCDay() - this.weekStart + 7) % 7);
+			prevMonth.setUTCDate(
+				day - ((prevMonth.getUTCDay() - this.weekStart + 7) % 7)
+			);
 			var nextMonth = new Date(prevMonth);
 			nextMonth.setUTCDate(nextMonth.getUTCDate() + 42);
 			nextMonth = nextMonth.valueOf();
@@ -582,147 +731,228 @@
 			var clsName;
 			while (prevMonth.valueOf() < nextMonth) {
 				if (prevMonth.getUTCDay() == this.weekStart) {
-					html.push('<tr>');
+					html.push("<tr>");
 				}
-				clsName = '';
-				if (prevMonth.getUTCFullYear() < year || (prevMonth.getUTCFullYear() == year && prevMonth.getUTCMonth() < month)) {
-					clsName += ' old';
-				} else if (prevMonth.getUTCFullYear() > year || (prevMonth.getUTCFullYear() == year && prevMonth.getUTCMonth() > month)) {
-					clsName += ' new';
+				clsName = "";
+				if (
+					prevMonth.getUTCFullYear() < year ||
+					(prevMonth.getUTCFullYear() == year &&
+						prevMonth.getUTCMonth() < month)
+				) {
+					clsName += " old";
+				} else if (
+					prevMonth.getUTCFullYear() > year ||
+					(prevMonth.getUTCFullYear() == year &&
+						prevMonth.getUTCMonth() > month)
+				) {
+					clsName += " new";
 				}
 				// Compare internal UTC date with local today, not UTC today
-				if (this.todayHighlight &&
+				if (
+					this.todayHighlight &&
 					prevMonth.getUTCFullYear() == today.getFullYear() &&
 					prevMonth.getUTCMonth() == today.getMonth() &&
-					prevMonth.getUTCDate() == today.getDate()) {
-					clsName += ' today';
+					prevMonth.getUTCDate() == today.getDate()
+				) {
+					clsName += " today";
 				}
 				if (prevMonth.valueOf() == currentDate) {
-					clsName += ' active';
+					clsName += " active";
 				}
-				if ((prevMonth.valueOf() + 86400000) <= this.startDate || prevMonth.valueOf() > this.endDate ||
-					$.inArray(prevMonth.getUTCDay(), this.daysOfWeekDisabled) !== -1) {
-					clsName += ' disabled';
+				if (
+					prevMonth.valueOf() + 86400000 <= this.startDate ||
+					prevMonth.valueOf() > this.endDate ||
+					$.inArray(
+						prevMonth.getUTCDay(),
+						this.daysOfWeekDisabled
+					) !== -1
+				) {
+					clsName += " disabled";
 				}
-                                if(prevMonth.getUTCMonth() != d.getUTCMonth()){
-                                    html.push('<td></td>');
-                                }else{
-                                    var ymdm = (prevMonth.getUTCMonth()+1);
-                                    var ymd = prevMonth.getUTCFullYear()+'-'+(parseInt(ymdm) < 10 ? '0' : '')+ymdm+'-'+ (parseInt(prevMonth.getUTCDate()) < 10 ? '0' : '') + prevMonth.getUTCDate();
-                                    html.push('<td data-ymd="'+ymd+ '" class="day ' + clsName + '">' + prevMonth.getUTCDate() + '</td>');
-                                }
+				if (prevMonth.getUTCMonth() != d.getUTCMonth()) {
+					html.push("<td></td>");
+				} else {
+					var ymdm = prevMonth.getUTCMonth() + 1;
+					var ymd =
+						prevMonth.getUTCFullYear() +
+						"-" +
+						(parseInt(ymdm) < 10 ? "0" : "") +
+						ymdm +
+						"-" +
+						(parseInt(prevMonth.getUTCDate()) < 10 ? "0" : "") +
+						prevMonth.getUTCDate();
+					html.push(
+						'<td data-ymd="' +
+							ymd +
+							'" class="day ' +
+							clsName +
+							'"><div class="num">' +
+							prevMonth.getUTCDate() +
+							'</div><div class="numbg"></div></td>'
+					);
+				}
 				if (prevMonth.getUTCDay() == this.weekEnd) {
-					html.push('</tr>');
+					html.push("</tr>");
 				}
 				prevMonth.setUTCDate(prevMonth.getUTCDate() + 1);
 			}
-			this.picker.find('.datetimepicker-days tbody').empty().append(html.join(''));
+			this.picker
+				.find(".datetimepicker-days tbody")
+				.empty()
+				.append(html.join(""));
 
-			html = [];
-			var txt = '', meridian = '', meridianOld = '';
-			for (var i = 0; i < 24; i++) {
-				var actual = UTCDate(year, month, dayMonth, i);
-				clsName = '';
-				// We want the previous hour for the startDate
-				if ((actual.valueOf() + 3600000) <= this.startDate || actual.valueOf() > this.endDate) {
-					clsName += ' disabled';
-				} else if (hours == i) {
-			//		clsName += ' active';
-				}
-				if (this.showMeridian && dates[this.language].meridiem.length == 2) {
-					meridian = (i < 12 ? dates[this.language].meridiem[0] : dates[this.language].meridiem[1]);
-					if (meridian != meridianOld) {
-						if (meridianOld != '') {
-							html.push('</fieldset>');
-						}
-						html.push('<fieldset class="hour"><legend>' + meridian.toUpperCase() + '</legend>');
-					}
-					meridianOld = meridian;
-					txt = (i % 12 ? i % 12 : 12);
-                                        var ymd = i < 10 ? ('0'+i) : i;
- 					html.push('<span data-ymd="'+ymd+':00" class="hour' + clsName + ' hour_' + (i < 12 ? 'am' : 'pm') + '">' + txt + '</span>');
-					if (i == 23) {
-						html.push('</fieldset>');
-					}
-				} else {
-					txt = i + ':00';
-                                        var ymd = i < 10 ? ('0'+txt) : txt;
-					html.push('<span data-ymd="'+ymd+'" class="hour' + clsName + '">' + txt + '</span>');
-				}
-			}
-			this.picker.find('.datetimepicker-hours td').html(html.join(''));
-	
-			html = [];
-			txt = '', meridian = '', meridianOld = '';
-			for (var i = 0; i < 60; i += this.minuteStep) {
-				var actual = UTCDate(year, month, dayMonth, hours, i, 0);
-				clsName = '';
-				if (actual.valueOf() < this.startDate || actual.valueOf() > this.endDate) {
-					clsName += ' disabled';
-				} else if (Math.floor(minutes / this.minuteStep) == Math.floor(i / this.minuteStep)) {
-					//clsName += ' active';
-				}
-				if (this.showMeridian && dates[this.language].meridiem.length == 2) {
-					meridian = (hours < 12 ? dates[this.language].meridiem[0] : dates[this.language].meridiem[1]);
-					if (meridian != meridianOld) {
-						if (meridianOld != '') {
-							html.push('</fieldset>');
-						}
-						html.push('<fieldset class="minute"><legend>' + meridian.toUpperCase() + '</legend>');
-					}
-					meridianOld = meridian;
-					txt = (hours % 12 ? hours % 12 : 12);
-					//html.push('<span class="minute'+clsName+' minute_'+(hours<12?'am':'pm')+'">'+txt+'</span>');
-					//
-                                        var ymd = i < 10 ? '0'+txt : txt;
-					html.push('<span data-ymd="'+(hours >= 10 ? hours : ('0'+hours))+':'+(i >= 10 ? i : '0'+i) + '" class="minute' + clsName + '">' + txt + ':' + (i < 10 ? '0' + i : i) + '</span>');
-					if (i == 59) {
-						html.push('</fieldset>');
-					}
-				} else {
-					txt = i + ':00';
-                                        var ymd = i < 10 ? '0'+txt : txt;
-					//html.push('<span class="hour'+clsName+'">'+txt+'</span>');
-					html.push('<span data-ymd="'+(hours >= 10 ? hours : ('0'+hours))+':'+(i >= 10 ? i : '0'+i) + '" class="minute' + clsName + '">' + hours + ':' + (i < 10 ? '0' + i : i) + '</span>');
-				}
-			}
-			this.picker.find('.datetimepicker-minutes td').html(html.join(''));
+			this.fillTime(dates, year, month, dayMonth, hours, minutes);
+
 			var currentYear = this.date.getUTCFullYear();
-			var months = this.picker.find('.datetimepicker-months')
-				.find('th:eq(1)')
+			var months = this.picker
+				.find(".datetimepicker-months")
+				.find("th:eq(1)")
 				.text(year)
 				.end()
-				.find('span').removeClass('active');
+				.find("span")
+				.removeClass("active");
 			if (currentYear == year) {
-				months.eq(this.date.getUTCMonth()).addClass('active');
+				months.eq(this.date.getUTCMonth()).addClass("active");
 			}
 			if (year < startYear || year > endYear) {
-				months.addClass('disabled');
+				months.addClass("disabled");
 			}
 			if (year == startYear) {
-				months.slice(0, startMonth).addClass('disabled');
+				months.slice(0, startMonth).addClass("disabled");
 			}
 			if (year == endYear) {
-				months.slice(endMonth + 1).addClass('disabled');
+				months.slice(endMonth + 1).addClass("disabled");
 			}
 
-			html = '';
+			html = "";
 			year = parseInt(year / 10, 10) * 10;
-			var yearCont = this.picker.find('.datetimepicker-years')
-				.find('th:eq(1)')
-				.text(year + '-' + (year + 9))
+			var yearCont = this.picker
+				.find(".datetimepicker-years")
+				.find("th:eq(1)")
+				.text(year + "-" + (year + 9))
 				.end()
-				.find('td');
+				.find("td");
 			year -= 1;
 			for (var i = -1; i < 11; i++) {
-				html += '<span class="year' + (i == -1 || i == 10 ? ' old' : '') + (currentYear == year ? ' active' : '') + (year < startYear || year > endYear ? ' disabled' : '') + '">' + year + '</span>';
+				html +=
+					'<span class="year' +
+					(i == -1 || i == 10 ? " old" : "") +
+					(currentYear == year ? " active" : "") +
+					(year < startYear || year > endYear ? " disabled" : "") +
+					'">' +
+					year +
+					"</span>";
 				year += 1;
 			}
 			yearCont.html(html);
 			this.place();
 		},
 
-		updateNavArrows: function () {
+		fillHead: function(dates, year, month, dayMonth, hours, minutes){
+			this.picker
+				.find(".datetimepicker-days thead th:eq(1)")
+				.text(dates[this.language].months[month] + " " + year);
+			if (this.formatViewType == "time") {
+				var hourConverted = hours % 12 ? hours % 12 : 12;
+				var hoursDisplay =
+					(hourConverted < 10 ? "0" : "") + hourConverted;
+				var minutesDisplay = (minutes < 10 ? "0" : "") + minutes;
+				var meridianDisplay =
+					dates[this.language].meridiem[hours < 12 ? 0 : 1];
+				this.picker
+					.find(".datetimepicker-minutes thead th:eq(1)")
+					.text(
+						hoursDisplay +
+							":" +
+							minutesDisplay +
+							" " +
+							(meridianDisplay
+								? meridianDisplay.toUpperCase()
+								: "")
+					);
+			} else {
+				this.picker
+					.find(".datetimepicker-minutes thead th:eq(1)")
+					.text(
+						dayMonth +
+							" " +
+							dates[this.language].months[month] +
+							" " +
+							year
+					);
+			}
+		},
+
+		fillTime: function(dates, year, month, dayMonth, hours, minutes){
+			var html = [];
+			var txt = "",
+				meridian = "",
+				meridianOld = "", clsName = "";
+			for (var hoursIter = 0; hoursIter < 24; hoursIter++) {
+				for(let minuteIter = 0; minuteIter < 60; minuteIter += this.minuteStep){
+					var actual = UTCDate(year, month, dayMonth, hoursIter, minuteIter, 0);
+					clsName = "";
+					// We want the previous hour for the startDate
+					if (
+						actual.valueOf() < this.startDate ||
+						actual.valueOf() > this.endDate
+					) {
+						clsName += " disabled";
+					}
+					if (
+						this.showMeridian &&
+						dates[this.language].meridiem.length == 2
+					) {
+						meridian =
+							hoursIter < 12
+								? dates[this.language].meridiem[0]
+								: dates[this.language].meridiem[1];
+						if (meridian != meridianOld) {
+							if (meridianOld != "") {
+								html.push("</fieldset>");
+							}
+							html.push(
+								'<fieldset class="minute"><legend>' +
+									meridian.toUpperCase() +
+									"</legend>"
+							);
+						}
+						meridianOld = meridian;
+						txt = (hoursIter % 12 ? hoursIter % 12 : 12) + ':' + (minuteIter < 10 ? "0" + minuteIter : minuteIter);
+						var ymd = (hoursIter < 10 ? "0" + hoursIter : hoursIter) + ':' + (minuteIter < 10 ? "0" + minuteIter : minuteIter);
+						html.push(
+							'<span data-ymd="' +
+								ymd +
+								'" class="minute' +
+								clsName +
+								" hour_" +
+								(hoursIter < 12 ? "am" : "pm") +
+								'">' +
+								txt +
+								"</span>"
+						);
+						if (hoursIter == 23) {
+							html.push("</fieldset>");
+						}
+					} else {
+						txt = hoursIter + ":" + (minuteIter < 10 ? "0" + minuteIter : minuteIter);
+						var ymd = hoursIter < 10 ? "0" + txt : txt;
+						html.push(
+							'<span data-ymd="' +
+								ymd +
+								'" class="minute' +
+								clsName +
+								'">' +
+								txt +
+								"</span>"
+						);
+					}	
+				}
+			}
+			this.picker.find(".datetimepicker-minutes td").html(html.join(""));
+		},
+
+		updateNavArrows: function() {
 			var d = new Date(this.viewDate),
 				year = d.getUTCFullYear(),
 				month = d.getUTCMonth(),
@@ -730,71 +960,110 @@
 				hour = d.getUTCHours();
 			switch (this.viewMode) {
 				case 0:
-					if (this.startDate !== -Infinity && year <= this.startDate.getUTCFullYear()
-						&& month <= this.startDate.getUTCMonth()
-						&& day <= this.startDate.getUTCDate()
-						&& hour <= this.startDate.getUTCHours()) {
-						this.picker.find('.prev').css({visibility: 'hidden'});
+					if (
+						this.startDate !== -Infinity &&
+						year <= this.startDate.getUTCFullYear() &&
+						month <= this.startDate.getUTCMonth() &&
+						day <= this.startDate.getUTCDate() &&
+						hour <= this.startDate.getUTCHours()
+					) {
+						this.picker.find(".prev").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.prev').css({visibility: 'visible'});
+						this.picker
+							.find(".prev")
+							.css({ visibility: "visible" });
 					}
-					if (this.endDate !== Infinity && year >= this.endDate.getUTCFullYear()
-						&& month >= this.endDate.getUTCMonth()
-						&& day >= this.endDate.getUTCDate()
-						&& hour >= this.endDate.getUTCHours()) {
-						this.picker.find('.next').css({visibility: 'hidden'});
+					if (
+						this.endDate !== Infinity &&
+						year >= this.endDate.getUTCFullYear() &&
+						month >= this.endDate.getUTCMonth() &&
+						day >= this.endDate.getUTCDate() &&
+						hour >= this.endDate.getUTCHours()
+					) {
+						this.picker.find(".next").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.next').css({visibility: 'visible'});
+						this.picker
+							.find(".next")
+							.css({ visibility: "visible" });
 					}
 					break;
 				case 1:
-					if (this.startDate !== -Infinity && year <= this.startDate.getUTCFullYear()
-						&& month <= this.startDate.getUTCMonth()
-						&& day <= this.startDate.getUTCDate()) {
-						this.picker.find('.prev').css({visibility: 'hidden'});
+					if (
+						this.startDate !== -Infinity &&
+						year <= this.startDate.getUTCFullYear() &&
+						month <= this.startDate.getUTCMonth() &&
+						day <= this.startDate.getUTCDate()
+					) {
+						this.picker.find(".prev").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.prev').css({visibility: 'visible'});
+						this.picker
+							.find(".prev")
+							.css({ visibility: "visible" });
 					}
-					if (this.endDate !== Infinity && year >= this.endDate.getUTCFullYear()
-						&& month >= this.endDate.getUTCMonth()
-						&& day >= this.endDate.getUTCDate()) {
-						this.picker.find('.next').css({visibility: 'hidden'});
+					if (
+						this.endDate !== Infinity &&
+						year >= this.endDate.getUTCFullYear() &&
+						month >= this.endDate.getUTCMonth() &&
+						day >= this.endDate.getUTCDate()
+					) {
+						this.picker.find(".next").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.next').css({visibility: 'visible'});
+						this.picker
+							.find(".next")
+							.css({ visibility: "visible" });
 					}
 					break;
 				case 2:
-					if (this.startDate !== -Infinity && year <= this.startDate.getUTCFullYear()
-						&& month <= this.startDate.getUTCMonth()) {
-						this.picker.find('.prev').css({visibility: 'hidden'});
+					if (
+						this.startDate !== -Infinity &&
+						year <= this.startDate.getUTCFullYear() &&
+						month <= this.startDate.getUTCMonth()
+					) {
+						this.picker.find(".prev").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.prev').css({visibility: 'visible'});
+						this.picker
+							.find(".prev")
+							.css({ visibility: "visible" });
 					}
-					if (this.endDate !== Infinity && year >= this.endDate.getUTCFullYear()
-						&& month >= this.endDate.getUTCMonth()) {
-						this.picker.find('.next').css({visibility: 'hidden'});
+					if (
+						this.endDate !== Infinity &&
+						year >= this.endDate.getUTCFullYear() &&
+						month >= this.endDate.getUTCMonth()
+					) {
+						this.picker.find(".next").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.next').css({visibility: 'visible'});
+						this.picker
+							.find(".next")
+							.css({ visibility: "visible" });
 					}
 					break;
 				case 3:
 				case 4:
-					if (this.startDate !== -Infinity && year <= this.startDate.getUTCFullYear()) {
-						this.picker.find('.prev').css({visibility: 'hidden'});
+					if (
+						this.startDate !== -Infinity &&
+						year <= this.startDate.getUTCFullYear()
+					) {
+						this.picker.find(".prev").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.prev').css({visibility: 'visible'});
+						this.picker
+							.find(".prev")
+							.css({ visibility: "visible" });
 					}
-					if (this.endDate !== Infinity && year >= this.endDate.getUTCFullYear()) {
-						this.picker.find('.next').css({visibility: 'hidden'});
+					if (
+						this.endDate !== Infinity &&
+						year >= this.endDate.getUTCFullYear()
+					) {
+						this.picker.find(".next").css({ visibility: "hidden" });
 					} else {
-						this.picker.find('.next').css({visibility: 'visible'});
+						this.picker
+							.find(".next")
+							.css({ visibility: "visible" });
 					}
 					break;
 			}
 		},
 
-		mousewheel: function (e) {
-
+		mousewheel: function(e) {
 			e.preventDefault();
 			e.stopPropagation();
 
@@ -808,7 +1077,7 @@
 
 			var delta = originalEvent.wheelDelta;
 
-			var mode = delta > 0 ? 1 : (delta === 0) ? 0 : -1;
+			var mode = delta > 0 ? 1 : delta === 0 ? 0 : -1;
 
 			if (this.wheelViewModeNavigationInverseDirection) {
 				mode = -mode;
@@ -816,61 +1085,85 @@
 
 			this.showMode(mode);
 
-			setTimeout($.proxy(function () {
-
-				this.wheelPause = false
-
-			}, this), this.wheelViewModeNavigationDelay);
-
+			setTimeout(
+				$.proxy(function() {
+					this.wheelPause = false;
+				}, this),
+				this.wheelViewModeNavigationDelay
+			);
 		},
 
-		click: function (e) {
+		click: function(e) {
 			e.stopPropagation();
 			e.preventDefault();
-			var target = $(e.target).closest('span, td, th, legend');
+			var target = $(e.target).closest("span, td, th, legend");
 			if (target.length == 1) {
-				if (target.is('.disabled')) {
+				if (target.is(".disabled")) {
 					this.element.trigger({
-						type:      'outOfRange',
-						date:      this.viewDate,
+						type: "outOfRange",
+						date: this.viewDate,
 						startDate: this.startDate,
-						endDate:   this.endDate
+						endDate: this.endDate,
 					});
 					return;
 				}
 				switch (target[0].nodeName.toLowerCase()) {
-					case 'th':
+					case "th":
 						switch (target[0].className) {
-							case 'switch':
+							case "switch":
 								this.showMode(1);
 								break;
-							case 'prev':
-							case 'next':
-								var dir = DPGlobal.modes[this.viewMode].navStep * (target[0].className == 'prev' ? -1 : 1);
+							case "prev":
+							case "next":
+								var dir =
+									DPGlobal.modes[this.viewMode].navStep *
+									(target[0].className == "prev" ? -1 : 1);
 								switch (this.viewMode) {
 									case 0:
-										this.viewDate = this.moveHour(this.viewDate, dir);
+										this.viewDate = this.moveMinute(
+											this.viewDate,
+											dir
+										);
 										break;
 									case 1:
-										this.viewDate = this.moveDate(this.viewDate, dir);
+										this.viewDate = this.moveDate(
+											this.viewDate,
+											dir
+										);
 										break;
 									case 2:
-										this.viewDate = this.moveMonth(this.viewDate, dir);
+										this.viewDate = this.moveMonth(
+											this.viewDate,
+											dir
+										);
 										break;
 									case 3:
 									case 4:
-										this.viewDate = this.moveYear(this.viewDate, dir);
+										this.viewDate = this.moveYear(
+											this.viewDate,
+											dir
+										);
 										break;
 								}
 								this.fill();
 								break;
-							case 'today':
+							case "today":
 								var date = new Date();
-								date = UTCDate(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), 0);
+								date = UTCDate(
+									date.getFullYear(),
+									date.getMonth(),
+									date.getDate(),
+									date.getHours(),
+									date.getMinutes(),
+									date.getSeconds(),
+									0
+								);
 
 								// Respect startDate and endDate.
-								if (date < this.startDate) date = this.startDate;
-								else if (date > this.endDate) date = this.endDate;
+								if (date < this.startDate)
+									date = this.startDate;
+								else if (date > this.endDate)
+									date = this.endDate;
 
 								this.viewMode = this.startViewMode;
 								this.showMode(0);
@@ -882,8 +1175,8 @@
 								break;
 						}
 						break;
-					case 'span':
-						if (!target.is('.disabled')) {
+					case "span":
+						if (!target.is(".disabled")) {
 							var year = this.viewDate.getUTCFullYear(),
 								month = this.viewDate.getUTCMonth(),
 								day = this.viewDate.getUTCDate(),
@@ -891,62 +1184,111 @@
 								minutes = this.viewDate.getUTCMinutes(),
 								seconds = this.viewDate.getUTCSeconds();
 
-							if (target.is('.month')) {
+							if (target.is(".month")) {
 								this.viewDate.setUTCDate(1);
-								month = target.parent().find('span').index(target);
+								month = target
+									.parent()
+									.find("span")
+									.index(target);
 								day = this.viewDate.getUTCDate();
 								this.viewDate.setUTCMonth(month);
 								this.element.trigger({
-									type: 'changeMonth',
-									date: this.viewDate
+									type: "changeMonth",
+									date: this.viewDate,
 								});
 								if (this.viewSelect >= 3) {
-									this._setDate(UTCDate(year, month, day, hours, minutes, seconds, 0));
+									this._setDate(
+										UTCDate(
+											year,
+											month,
+											day,
+											hours,
+											minutes,
+											seconds,
+											0
+										)
+									);
 								}
-							} else if (target.is('.year')) {
+							} else if (target.is(".year")) {
 								this.viewDate.setUTCDate(1);
 								year = parseInt(target.text(), 10) || 0;
 								this.viewDate.setUTCFullYear(year);
 								this.element.trigger({
-									type: 'changeYear',
-									date: this.viewDate
+									type: "changeYear",
+									date: this.viewDate,
 								});
 								if (this.viewSelect >= 4) {
-									this._setDate(UTCDate(year, month, day, hours, minutes, seconds, 0));
+									this._setDate(
+										UTCDate(
+											year,
+											month,
+											day,
+											hours,
+											minutes,
+											seconds,
+											0
+										)
+									);
 								}
-							} else if (target.is('.hour')) {
+							} else if (target.is(".minute")) {
 								hours = parseInt(target.text(), 10) || 0;
-								if (target.hasClass('hour_am') || target.hasClass('hour_pm')) {
-									if (hours == 12 && target.hasClass('hour_am')) {
+								if (
+									target.hasClass("hour_am") ||
+									target.hasClass("hour_pm")
+								) {
+									if (
+										hours == 12 &&
+										target.hasClass("hour_am")
+									) {
 										hours = 0;
-									} else if (hours != 12 && target.hasClass('hour_pm')) {
+									} else if (
+										hours != 12 &&
+										target.hasClass("hour_pm")
+									) {
 										hours += 12;
 									}
 								}
 								this.viewDate.setUTCHours(hours);
 								this.element.trigger({
-									type: 'changeHour',
-									date: this.viewDate
+									type: "changeHour",
+									date: this.viewDate,
 								});
-								if (this.viewSelect >= 1) {
-									this._setDate(UTCDate(year, month, day, hours, minutes, seconds, 0));
-								}
-							} else if (target.is('.minute')) {
-								minutes = parseInt(target.text().substr(target.text().indexOf(':') + 1), 10) || 0;
+								minutes =
+									parseInt(
+										target
+											.text()
+											.substr(
+												target.text().indexOf(":") + 1
+											),
+										10
+									) || 0;
 								this.viewDate.setUTCMinutes(minutes);
 								this.element.trigger({
-									type: 'changeMinute',
-									date: this.viewDate
+									type: "changeMinute",
+									date: this.viewDate,
 								});
 								if (this.viewSelect >= 0) {
-									this._setDate(UTCDate(year, month, day, hours, minutes, seconds, 0));
+									this._setDate(
+										UTCDate(
+											year,
+											month,
+											day,
+											hours,
+											minutes,
+											seconds,
+											0
+										)
+									);
 								}
 							}
-							if (this.viewMode != 0) {
+							if (this.viewMode != 1) {
 								var oldViewMode = this.viewMode;
 								this.showMode(-1);
 								this.fill();
-								if (oldViewMode == this.viewMode && this.autoclose) {
+								if (
+									oldViewMode == this.viewMode &&
+									this.autoclose
+								) {
 									this.hide();
 								}
 							} else {
@@ -957,22 +1299,22 @@
 							}
 						}
 						break;
-					case 'td':
-						if (target.is('.day') && !target.is('.disabled')) {
+					case "td":
+						if (target.is(".day") && !target.is(".disabled")) {
 							var day = parseInt(target.text(), 10) || 1;
 							var year = this.viewDate.getUTCFullYear(),
 								month = this.viewDate.getUTCMonth(),
 								hours = this.viewDate.getUTCHours(),
 								minutes = this.viewDate.getUTCMinutes(),
 								seconds = this.viewDate.getUTCSeconds();
-							if (target.is('.old')) {
+							if (target.is(".old")) {
 								if (month === 0) {
 									month = 11;
 									year -= 1;
 								} else {
 									month -= 1;
 								}
-							} else if (target.is('.new')) {
+							} else if (target.is(".new")) {
 								if (month == 11) {
 									month = 0;
 									year += 1;
@@ -983,11 +1325,21 @@
 							this.viewDate.setUTCFullYear(year);
 							this.viewDate.setUTCMonth(month, day);
 							this.element.trigger({
-								type: 'changeDay',
-								date: this.viewDate
+								type: "changeDay",
+								date: this.viewDate,
 							});
 							if (this.viewSelect >= 2) {
-								this._setDate(UTCDate(year, month, day, hours, minutes, seconds, 0));
+								this._setDate(
+									UTCDate(
+										year,
+										month,
+										day,
+										hours,
+										minutes,
+										seconds,
+										0
+									)
+								);
 							}
 						}
 						var oldViewMode = this.viewMode;
@@ -1001,40 +1353,40 @@
 			}
 		},
 
-		_setDate: function (date, which) {
-			if (!which || which == 'date')
-				this.date = date;
-			if (!which || which == 'view')
-				this.viewDate = date;
+		_setDate: function(date, which) {
+			if (!which || which == "date") this.date = date;
+			if (!which || which == "view") this.viewDate = date;
 			this.fill();
 			this.setValue();
 			var element;
 			if (this.isInput) {
 				element = this.element;
 			} else if (this.component) {
-				element = this.element.find('input');
+				element = this.element.find("input");
 			}
 			if (element) {
-				element.change();
-				if (this.autoclose && (!which || which == 'date')) {
+				element.trigger("change");
+				if (this.autoclose && (!which || which == "date")) {
 					//this.hide();
 				}
 			}
 			this.element.trigger({
-				type: 'changeDate',
-				date: this.date
+				type: "changeDate",
+				date: this.date,
 			});
 		},
 
-		moveMinute: function (date, dir) {
+		moveMinute: function(date, dir) {
 			if (!dir) return date;
 			var new_date = new Date(date.valueOf());
 			//dir = dir > 0 ? 1 : -1;
-			new_date.setUTCMinutes(new_date.getUTCMinutes() + (dir * this.minuteStep));
+			new_date.setUTCMinutes(
+				new_date.getUTCMinutes() + dir * this.minuteStep
+			);
 			return new_date;
 		},
 
-		moveHour: function (date, dir) {
+		moveHour: function(date, dir) {
 			if (!dir) return date;
 			var new_date = new Date(date.valueOf());
 			//dir = dir > 0 ? 1 : -1;
@@ -1042,7 +1394,7 @@
 			return new_date;
 		},
 
-		moveDate: function (date, dir) {
+		moveDate: function(date, dir) {
 			if (!dir) return date;
 			var new_date = new Date(date.valueOf());
 			//dir = dir > 0 ? 1 : -1;
@@ -1050,26 +1402,28 @@
 			return new_date;
 		},
 
-		moveMonth: function (date, dir) {
+		moveMonth: function(date, dir) {
 			if (!dir) return date;
 			var new_date = new Date(date.valueOf()),
 				day = new_date.getUTCDate(),
 				month = new_date.getUTCMonth(),
 				mag = Math.abs(dir),
-				new_month, test;
+				new_month,
+				test;
 			dir = dir > 0 ? 1 : -1;
 			if (mag == 1) {
-				test = dir == -1
-					// If going back one month, make sure month is not current month
-					// (eg, Mar 31 -> Feb 31 == Feb 28, not Mar 02)
-					? function () {
-					return new_date.getUTCMonth() == month;
-				}
-					// If going forward one month, make sure month is as expected
-					// (eg, Jan 31 -> Feb 31 == Feb 28, not Mar 02)
-					: function () {
-					return new_date.getUTCMonth() != new_month;
-				};
+				test =
+					dir == -1
+						? // If going back one month, make sure month is not current month
+						  // (eg, Mar 31 -> Feb 31 == Feb 28, not Mar 02)
+						  function() {
+								return new_date.getUTCMonth() == month;
+						  }
+						: // If going forward one month, make sure month is as expected
+						  // (eg, Jan 31 -> Feb 31 == Feb 28, not Mar 02)
+						  function() {
+								return new_date.getUTCMonth() != new_month;
+						  };
 				new_month = month + dir;
 				new_date.setUTCMonth(new_month);
 				// Dec -> Jan (12) or Jan -> Dec (-1) -- limit expected date to 0-11
@@ -1083,7 +1437,7 @@
 				// ...then reset the day, keeping it in the new month
 				new_month = new_date.getUTCMonth();
 				new_date.setUTCDate(day);
-				test = function () {
+				test = function() {
 					return new_month != new_date.getUTCMonth();
 				};
 			}
@@ -1096,23 +1450,27 @@
 			return new_date;
 		},
 
-		moveYear: function (date, dir) {
+		moveYear: function(date, dir) {
 			return this.moveMonth(date, dir * 12);
 		},
 
-		dateWithinRange: function (date) {
+		dateWithinRange: function(date) {
 			return date >= this.startDate && date <= this.endDate;
 		},
 
-		keydown: function (e) {
-			if (this.picker.is(':not(:visible)')) {
-				if (e.keyCode == 27) // allow escape to hide and re-show picker
+		keydown: function(e) {
+			if (this.picker.is(":not(:visible)")) {
+				if (e.keyCode == 27)
+					// allow escape to hide and re-show picker
 					this.show();
 				return;
 			}
 			var dateChanged = false,
-				dir, day, month,
-				newDate, newViewDate;
+				dir,
+				day,
+				month,
+				newDate,
+				newViewDate;
 			switch (e.keyCode) {
 				case 27: // escape
 					this.hide();
@@ -1138,9 +1496,6 @@
 						newDate = this.moveDate(this.date, dir);
 						newViewDate = this.moveDate(this.viewDate, dir);
 					} else if (viewMode == 1) {
-						newDate = this.moveHour(this.date, dir);
-						newViewDate = this.moveHour(this.viewDate, dir);
-					} else if (viewMode == 0) {
 						newDate = this.moveMinute(this.date, dir);
 						newViewDate = this.moveMinute(this.viewDate, dir);
 					}
@@ -1173,14 +1528,6 @@
 						newDate = this.moveDate(this.date, dir * 7);
 						newViewDate = this.moveDate(this.viewDate, dir * 7);
 					} else if (viewMode == 1) {
-						if (this.showMeridian) {
-							newDate = this.moveHour(this.date, dir * 6);
-							newViewDate = this.moveHour(this.viewDate, dir * 6);
-						} else {
-							newDate = this.moveHour(this.date, dir * 4);
-							newViewDate = this.moveHour(this.viewDate, dir * 4);
-						}
-					} else if (viewMode == 0) {
 						newDate = this.moveMinute(this.date, dir * 4);
 						newViewDate = this.moveMinute(this.viewDate, dir * 4);
 					}
@@ -1218,27 +1565,33 @@
 				if (this.isInput) {
 					element = this.element;
 				} else if (this.component) {
-					element = this.element.find('input');
+					element = this.element.find("input");
 				}
 				if (element) {
-					element.change();
+					element.trigger("change");
 				}
 				this.element.trigger({
-					type: 'changeDate',
-					date: this.date
+					type: "changeDate",
+					date: this.date,
 				});
 			}
 		},
 
-		showMode: function (dir) {
+		showMode: function(dir) {
 			if (dir) {
-				var newViewMode = Math.max(0, Math.min(DPGlobal.modes.length - 1, this.viewMode + dir));
-				if (newViewMode >= this.minView && newViewMode <= this.maxView) {
+				var newViewMode = Math.max(
+					0,
+					Math.min(DPGlobal.modes.length - 1, this.viewMode + dir)
+				);
+				if (
+					newViewMode >= this.minView &&
+					newViewMode <= this.maxView
+				) {
 					this.element.trigger({
-						type:        'changeMode',
-						date:        this.viewDate,
+						type: "changeMode",
+						date: this.viewDate,
 						oldViewMode: this.viewMode,
-						newViewMode: newViewMode
+						newViewMode: newViewMode,
 					});
 
 					this.viewMode = newViewMode;
@@ -1254,106 +1607,162 @@
 			 In jquery 1.7.2+ everything works fine.
 			 */
 			//this.picker.find('>div').hide().filter('.datetimepicker-'+DPGlobal.modes[this.viewMode].clsName).show();
-			this.picker.find('>div').hide().filter('.datetimepicker-' + DPGlobal.modes[this.viewMode].clsName).css('display', 'block');
-	
+			this.picker
+				.find(">div")
+				.hide()
+				.filter(
+					".datetimepicker-" + DPGlobal.modes[this.viewMode].clsName
+				)
+				.css("display", "block");
+
 			this.updateNavArrows();
 		},
 
-		reset: function (e) {
-			this._setDate(null, 'date');
-		}
+		reset: function(e) {
+			this._setDate(null, "date");
+		},
 	};
 
-	$.fn.datetimepicker = function (option) {
+	$.fn.datetimepicker = function(option) {
 		var args = Array.apply(null, arguments);
 		args.shift();
 		var internal_return;
-		this.each(function () {
+		this.each(function() {
 			var $this = $(this),
-				data = $this.data('datetimepicker'),
-				options = typeof option == 'object' && option;
+				data = $this.data("datetimepicker"),
+				options = typeof option == "object" && option;
 			if (!data) {
-				$this.data('datetimepicker', (data = new Datetimepicker(this, $.extend({}, $.fn.datetimepicker.defaults, options))));
+				$this.data(
+					"datetimepicker",
+					(data = new Datetimepicker(
+						this,
+						$.extend({}, $.fn.datetimepicker.defaults, options)
+					))
+				);
 			}
-			if (typeof option == 'string' && typeof data[option] == 'function') {
+			if (
+				typeof option == "string" &&
+				typeof data[option] == "function"
+			) {
 				internal_return = data[option].apply(data, args);
 				if (internal_return !== undefined) {
 					return false;
 				}
 			}
 		});
-		if (internal_return !== undefined)
-			return internal_return;
-		else
-			return this;
+		if (internal_return !== undefined) return internal_return;
+		else return this;
 	};
 
-	$.fn.datetimepicker.defaults = {
-	};
+	$.fn.datetimepicker.defaults = {};
 	$.fn.datetimepicker.Constructor = Datetimepicker;
-	var dates = $.fn.datetimepicker.dates = {
+	var dates = ($.fn.datetimepicker.dates = {
 		en: {
-			days:        ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-			daysShort:   ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-			daysMin:     ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
-			months:      ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-			monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-			meridiem:    ["am", "pm"],
-			suffix:      ["st", "nd", "rd", "th"],
-			today:       "Today"
-		}
-	};
+			days: [
+				"Sunday",
+				"Monday",
+				"Tuesday",
+				"Wednesday",
+				"Thursday",
+				"Friday",
+				"Saturday",
+				"Sunday",
+			],
+			daysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+			daysMin: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+			months: [
+				"January",
+				"February",
+				"March",
+				"April",
+				"May",
+				"June",
+				"July",
+				"August",
+				"September",
+				"October",
+				"November",
+				"December",
+			],
+			monthsShort: [
+				"Jan",
+				"Feb",
+				"Mar",
+				"Apr",
+				"May",
+				"Jun",
+				"Jul",
+				"Aug",
+				"Sep",
+				"Oct",
+				"Nov",
+				"Dec",
+			],
+			meridiem: ["am", "pm"],
+			suffix: ["st", "nd", "rd", "th"],
+			today: "Today",
+		},
+	});
 
 	var DPGlobal = {
-		modes:            [
+		modes: [
 			{
 				clsName: 'minutes',
-				navFnc:  'Hours',
-				navStep: 1
+				navFnc: 'Hours',
+				navStep: 1,
 			},
 			{
-				clsName: 'hours',
-				navFnc:  'Date',
-				navStep: 1
+				clsName: "minutes",
+				navFnc: "Hours",
+				navStep: 1,
 			},
 			{
-				clsName: 'days',
-				navFnc:  'Month',
-				navStep: 1
+				clsName: "days",
+				navFnc: "Month",
+				navStep: 1,
 			},
 			{
-				clsName: 'months',
-				navFnc:  'FullYear',
-				navStep: 1
+				clsName: "months",
+				navFnc: "FullYear",
+				navStep: 1,
 			},
 			{
-				clsName: 'years',
-				navFnc:  'FullYear',
-				navStep: 10
-			}
+				clsName: "years",
+				navFnc: "FullYear",
+				navStep: 10,
+			},
 		],
-		isLeapYear:       function (year) {
-			return (((year % 4 === 0) && (year % 100 !== 0)) || (year % 400 === 0))
+		isLeapYear: function(year) {
+			return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 		},
-		getDaysInMonth:   function (year, month) {
-			return [31, (DPGlobal.isLeapYear(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month]
+		getDaysInMonth: function(year, month) {
+			return [
+				31,
+				DPGlobal.isLeapYear(year) ? 29 : 28,
+				31,
+				30,
+				31,
+				30,
+				31,
+				31,
+				30,
+				31,
+				30,
+				31,
+			][month];
 		},
-		getDefaultFormat: function (type, field) {
+		getDefaultFormat: function(type, field) {
 			if (type == "standard") {
-				if (field == 'input')
-					return 'yyyy-mm-dd hh:ii';
-				else
-					return 'yyyy-mm-dd hh:ii:ss';
+				if (field == "input") return "yyyy-mm-dd hh:ii";
+				else return "yyyy-mm-dd hh:ii:ss";
 			} else if (type == "php") {
-				if (field == 'input')
-					return 'Y-m-d H:i';
-				else
-					return 'Y-m-d H:i:s';
+				if (field == "input") return "Y-m-d H:i";
+				else return "Y-m-d H:i:s";
 			} else {
 				throw new Error("Invalid format type.");
 			}
 		},
-		validParts:       function (type) {
+		validParts: function(type) {
 			if (type == "standard") {
 				return /hh?|HH?|p|P|ii?|ss?|dd?|DD?|mm?|MM?|yy(?:yy)?/g;
 			} else if (type == "php") {
@@ -1362,237 +1771,331 @@
 				throw new Error("Invalid format type.");
 			}
 		},
-		nonpunctuation:   /[^ -\/:-@\[-`{-~\t\n\r]+/g,
+		nonpunctuation: /([A-Za-z]+\.)|[^ -\/:-@\[-`{-~\t\n\r]+/g,
 		//nonpunctuation:   /[^ -\/:-@\[-`{-~\t\n\rTZ]+/g,
-		parseFormat:      function (format, type) {
+		parseFormat: function(format, type) {
 			// IE treats \0 as a string end in inputs (truncating the value),
 			// so it's a bad format delimiter, anyway
-			var separators = format.replace(this.validParts(type), '\0').split('\0'),
+			var separators = format
+					.replace(this.validParts(type), "\0")
+					.split("\0"),
 				parts = format.match(this.validParts(type));
-			if (!separators || !separators.length || !parts || parts.length == 0) {
+			if (
+				!separators ||
+				!separators.length ||
+				!parts ||
+				parts.length == 0
+			) {
 				throw new Error("Invalid date format.");
 			}
-			return {separators: separators, parts: parts};
+			return { separators: separators, parts: parts };
 		},
-		parseDate:        function (date, format, language, type) {
+
+		setMinuteStep: function(minuteStep){
+			if(minuteStep <= 0){
+				throw new Error('Invalide mminute step.');
+			}
+			this.minuteStep = parseInt(minuteStep);
+			var d = new Date(this.viewDate),
+				year = d.getUTCFullYear(),
+				month = d.getUTCMonth(),
+				dayMonth = d.getUTCDate(),
+				hours = d.getUTCHours(),
+				minutes = d.getUTCMinutes();
+			this.fillTime(dates, year, month, dayMonth, hours, minutes);
+		},
+
+		parseDate: function(date, format, language, type) {
 			if (date instanceof Date) {
-				var dateUTC = new Date(date.valueOf() - date.getTimezoneOffset() * 60000);
+				var dateUTC = new Date(
+					date.valueOf() - date.getTimezoneOffset() * 60000
+				);
 				dateUTC.setMilliseconds(0);
 				return dateUTC;
 			}
 			if (/^\d{4}\-\d{1,2}\-\d{1,2}$/.test(date)) {
-				format = this.parseFormat('yyyy-mm-dd', type);
+				format = this.parseFormat("yyyy-mm-dd", type);
 			}
 			if (/^\d{4}\-\d{1,2}\-\d{1,2}[T ]\d{1,2}\:\d{1,2}$/.test(date)) {
-				format = this.parseFormat('yyyy-mm-dd hh:ii', type);
+				format = this.parseFormat("yyyy-mm-dd hh:ii", type);
 			}
-			if (/^\d{4}\-\d{1,2}\-\d{1,2}[T ]\d{1,2}\:\d{1,2}\:\d{1,2}[Z]{0,1}$/.test(date)) {
-				format = this.parseFormat('yyyy-mm-dd hh:ii:ss', type);
+			if (
+				/^\d{4}\-\d{1,2}\-\d{1,2}[T ]\d{1,2}\:\d{1,2}\:\d{1,2}[Z]{0,1}$/.test(
+					date
+				)
+			) {
+				format = this.parseFormat("yyyy-mm-dd hh:ii:ss", type);
 			}
 			if (/^[-+]\d+[dmwy]([\s,]+[-+]\d+[dmwy])*$/.test(date)) {
 				var part_re = /([-+]\d+)([dmwy])/,
 					parts = date.match(/([-+]\d+)([dmwy])/g),
-					part, dir;
+					part,
+					dir;
 				date = new Date();
 				for (var i = 0; i < parts.length; i++) {
 					part = part_re.exec(parts[i]);
 					dir = parseInt(part[1]);
 					switch (part[2]) {
-						case 'd':
+						case "d":
 							date.setUTCDate(date.getUTCDate() + dir);
 							break;
-						case 'm':
-							date = Datetimepicker.prototype.moveMonth.call(Datetimepicker.prototype, date, dir);
+						case "m":
+							date = Datetimepicker.prototype.moveMonth.call(
+								Datetimepicker.prototype,
+								date,
+								dir
+							);
 							break;
-						case 'w':
+						case "w":
 							date.setUTCDate(date.getUTCDate() + dir * 7);
 							break;
-						case 'y':
-							date = Datetimepicker.prototype.moveYear.call(Datetimepicker.prototype, date, dir);
+						case "y":
+							date = Datetimepicker.prototype.moveYear.call(
+								Datetimepicker.prototype,
+								date,
+								dir
+							);
 							break;
 					}
 				}
-				return UTCDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), 0);
+				return UTCDate(
+					date.getUTCFullYear(),
+					date.getUTCMonth(),
+					date.getUTCDate(),
+					date.getUTCHours(),
+					date.getUTCMinutes(),
+					date.getUTCSeconds(),
+					0
+				);
 			}
-			var parts = date && date.match(this.nonpunctuation) || [],
+			var parts = (date && date.match(this.nonpunctuation)) || [],
 				date = new Date(0, 0, 0, 0, 0, 0, 0),
 				parsed = {},
-				setters_order = ['hh', 'h', 'ii', 'i', 'ss', 's', 'yyyy', 'yy', 'M', 'MM', 'm', 'mm', 'D', 'DD', 'd', 'dd', 'H', 'HH', 'p', 'P'],
+				setters_order = [
+					"hh",
+					"h",
+					"ii",
+					"i",
+					"ss",
+					"s",
+					"yyyy",
+					"yy",
+					"M",
+					"MM",
+					"m",
+					"mm",
+					"D",
+					"DD",
+					"d",
+					"dd",
+					"H",
+					"HH",
+					"p",
+					"P",
+				],
 				setters_map = {
-					hh:   function (d, v) {
+					hh: function(d, v) {
 						return d.setUTCHours(v);
 					},
-					h:    function (d, v) {
+					h: function(d, v) {
 						return d.setUTCHours(v);
 					},
-					HH:   function (d, v) {
+					HH: function(d, v) {
 						return d.setUTCHours(v == 12 ? 0 : v);
 					},
-					H:    function (d, v) {
+					H: function(d, v) {
 						return d.setUTCHours(v == 12 ? 0 : v);
 					},
-					ii:   function (d, v) {
+					ii: function(d, v) {
 						return d.setUTCMinutes(v);
 					},
-					i:    function (d, v) {
+					i: function(d, v) {
 						return d.setUTCMinutes(v);
 					},
-					ss:   function (d, v) {
+					ss: function(d, v) {
 						return d.setUTCSeconds(v);
 					},
-					s:    function (d, v) {
+					s: function(d, v) {
 						return d.setUTCSeconds(v);
 					},
-					yyyy: function (d, v) {
+					yyyy: function(d, v) {
 						return d.setUTCFullYear(v);
 					},
-					yy:   function (d, v) {
+					yy: function(d, v) {
 						return d.setUTCFullYear(2000 + v);
 					},
-					m:    function (d, v) {
+					m: function(d, v) {
 						v -= 1;
 						while (v < 0) v += 12;
 						v %= 12;
 						d.setUTCMonth(v);
 						while (d.getUTCMonth() != v)
-							if (isNaN(d.getUTCMonth()))
-								return d;
-							else
-								d.setUTCDate(d.getUTCDate() - 1);
+							if (isNaN(d.getUTCMonth())) return d;
+							else d.setUTCDate(d.getUTCDate() - 1);
 						return d;
 					},
-					d:    function (d, v) {
+					d: function(d, v) {
 						return d.setUTCDate(v);
 					},
-					p:    function (d, v) {
-						return d.setUTCHours(v == 1 ? d.getUTCHours() + 12 : d.getUTCHours());
-					}
+					p: function(d, v) {
+						return d.setUTCHours(
+							v == 1 ? d.getUTCHours() + 12 : d.getUTCHours()
+						);
+					},
 				},
-				val, filtered, part;
-			setters_map['M'] = setters_map['MM'] = setters_map['mm'] = setters_map['m'];
-			setters_map['dd'] = setters_map['d'];
-			setters_map['P'] = setters_map['p'];
-			date = UTCDate(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds());
-			if (parts.length == format.parts.length) {
-				for (var i = 0, cnt = format.parts.length; i < cnt; i++) {
+				val,
+				filtered,
+				part;
+			setters_map["M"] = setters_map["MM"] = setters_map["mm"] =
+				setters_map["m"];
+			setters_map["dd"] = setters_map["d"];
+			setters_map["P"] = setters_map["p"];
+			date = UTCDate(
+				date.getFullYear(),
+				date.getMonth(),
+				date.getDate(),
+				date.getHours(),
+				date.getMinutes(),
+				date.getSeconds()
+			);
+			if (parts.length == format.parts.length || parts.length > format.parts.length) {
+				for (var i = 0, cnt = 0; cnt < format.parts.length; i++, cnt++) {
 					val = parseInt(parts[i], 10);
-					part = format.parts[i];
-					if (isNaN(val)) {
-						switch (part) {
-							case 'MM':
-								filtered = $(dates[language].months).filter(function () {
-									var m = this.slice(0, parts[i].length),
-										p = parts[i].slice(0, m.length);
-									return m == p;
-								});
-								val = $.inArray(filtered[0], dates[language].months) + 1;
-								break;
-							case 'M':
-								filtered = $(dates[language].monthsShort).filter(function () {
-									var m = this.slice(0, parts[i].length),
-										p = parts[i].slice(0, m.length);
-									if(language == 'fr') {
-										return m.toLowerCase() == p.toLowerCase();
-	                                                   		} else {
-										return m.slice(0,3).toLowerCase() == p.slice(0,3).toLowerCase();
-									}
-								});
-								if(language == 'fr') {
-									val = $.inArray(filtered[0], dates[language].monthsShort) + 1;
-	                                                   	} else {
-									val = $.inArray(filtered[0] ? filtered[0].slice(0,3) : null, dates[language].monthsShort) + 1;
-								}
-								break;
-							case 'p':
-							case 'P':
-								val = $.inArray(parts[i].toLowerCase(), dates[language].meridiem);
-								break;
-						}
+					part = format.parts[cnt];
+					switch (part) {
+						case "MM":
+							val =
+								$.inArray(
+									parts[i],
+									dates[language].months
+								) + 1;
+							break;
+						case "M":
+							let shortMonths = dates[language].monthsShort[0].split(' ');
+							val = $.inArray(
+								parts.slice(i, i+shortMonths.length).join(' '),
+								dates[language].monthsShort
+							) + 1;
+							i += shortMonths.length - 1;
+							break;
+						case "p":
+						case "P":
+							val = $.inArray(
+								parts[i].toLowerCase(),
+								dates[language].meridiem
+							);
+							break;
 					}
 					parsed[part] = val;
 				}
 				for (var i = 0, s; i < setters_order.length; i++) {
 					s = setters_order[i];
 					if (s in parsed && !isNaN(parsed[s]))
-						setters_map[s](date, parsed[s])
+						setters_map[s](date, parsed[s]);
 				}
 			}
 			return date;
 		},
-		formatDate:       function (date, format, language, type) {
+		formatDate: function(date, format, language, type) {
 			if (date == null) {
-				return '';
+				return "";
 			}
 			var val;
-			if (type == 'standard') {
+			if (type == "standard") {
 				val = {
 					// year
-					yy:   date.getUTCFullYear().toString().substring(2),
+					yy: date
+						.getUTCFullYear()
+						.toString()
+						.substring(2),
 					yyyy: date.getUTCFullYear(),
 					// month
-					m:    date.getUTCMonth() + 1,
-					M:    dates[language].monthsShort[date.getUTCMonth()],
-					MM:   dates[language].months[date.getUTCMonth()],
+					m: date.getUTCMonth() + 1,
+					M: dates[language].monthsShort[date.getUTCMonth()],
+					MM: dates[language].months[date.getUTCMonth()],
 					// day
-					d:    date.getUTCDate(),
-					D:    dates[language].daysShort[date.getUTCDay()],
-					DD:   dates[language].days[date.getUTCDay()],
-					p:    (dates[language].meridiem.length == 2 ? dates[language].meridiem[date.getUTCHours() < 12 ? 0 : 1] : ''),
+					d: date.getUTCDate(),
+					D: dates[language].daysShort[date.getUTCDay()],
+					DD: dates[language].days[date.getUTCDay()],
+					p:
+						dates[language].meridiem.length == 2
+							? dates[language].meridiem[
+									date.getUTCHours() < 12 ? 0 : 1
+							  ]
+							: "",
 					// hour
-					h:    date.getUTCHours(),
+					h: date.getUTCHours(),
 					// minute
-					i:    date.getUTCMinutes(),
+					i: date.getUTCMinutes(),
 					// second
-					s:    date.getUTCSeconds()
+					s: date.getUTCSeconds(),
 				};
 
 				if (dates[language].meridiem.length == 2) {
-					val.H = (val.h % 12 == 0 ? 12 : val.h % 12);
-				}
-				else {
+					val.H = val.h % 12 == 0 ? 12 : val.h % 12;
+				} else {
 					val.H = val.h;
 				}
-				val.HH = (val.H < 10 ? '0' : '') + val.H;
+				val.HH = (val.H < 10 ? "0" : "") + val.H;
 				val.P = val.p.toUpperCase();
-				val.hh = (val.h < 10 ? '0' : '') + val.h;
-				val.ii = (val.i < 10 ? '0' : '') + val.i;
-				val.ss = (val.s < 10 ? '0' : '') + val.s;
-				val.dd = (val.d < 10 ? '0' : '') + val.d;
-				val.mm = (val.m < 10 ? '0' : '') + val.m;
-			} else if (type == 'php') {
+				val.hh = (val.h < 10 ? "0" : "") + val.h;
+				val.ii = (val.i < 10 ? "0" : "") + val.i;
+				val.ss = (val.s < 10 ? "0" : "") + val.s;
+				val.dd = (val.d < 10 ? "0" : "") + val.d;
+				val.mm = (val.m < 10 ? "0" : "") + val.m;
+			} else if (type == "php") {
 				// php format
 				val = {
 					// year
-					y: date.getUTCFullYear().toString().substring(2),
+					y: date
+						.getUTCFullYear()
+						.toString()
+						.substring(2),
 					Y: date.getUTCFullYear(),
 					// month
 					F: dates[language].months[date.getUTCMonth()],
 					M: dates[language].monthsShort[date.getUTCMonth()],
 					n: date.getUTCMonth() + 1,
-					t: DPGlobal.getDaysInMonth(date.getUTCFullYear(), date.getUTCMonth()),
+					t: DPGlobal.getDaysInMonth(
+						date.getUTCFullYear(),
+						date.getUTCMonth()
+					),
 					// day
 					j: date.getUTCDate(),
 					l: dates[language].days[date.getUTCDay()],
 					D: dates[language].daysShort[date.getUTCDay()],
 					w: date.getUTCDay(), // 0 -> 6
-					N: (date.getUTCDay() == 0 ? 7 : date.getUTCDay()),       // 1 -> 7
-					S: (date.getUTCDate() % 10 <= dates[language].suffix.length ? dates[language].suffix[date.getUTCDate() % 10 - 1] : ''),
+					N: date.getUTCDay() == 0 ? 7 : date.getUTCDay(), // 1 -> 7
+					S:
+						date.getUTCDate() % 10 <= dates[language].suffix.length
+							? dates[language].suffix[
+									(date.getUTCDate() % 10) - 1
+							  ]
+							: "",
 					// hour
-					a: (dates[language].meridiem.length == 2 ? dates[language].meridiem[date.getUTCHours() < 12 ? 0 : 1] : ''),
-					g: (date.getUTCHours() % 12 == 0 ? 12 : date.getUTCHours() % 12),
+					a:
+						dates[language].meridiem.length == 2
+							? dates[language].meridiem[
+									date.getUTCHours() < 12 ? 0 : 1
+							  ]
+							: "",
+					g:
+						date.getUTCHours() % 12 == 0
+							? 12
+							: date.getUTCHours() % 12,
 					G: date.getUTCHours(),
 					// minute
 					i: date.getUTCMinutes(),
 					// second
-					s: date.getUTCSeconds()
+					s: date.getUTCSeconds(),
 				};
-				val.m = (val.n < 10 ? '0' : '') + val.n;
-				val.d = (val.j < 10 ? '0' : '') + val.j;
+				val.m = (val.n < 10 ? "0" : "") + val.n;
+				val.d = (val.j < 10 ? "0" : "") + val.j;
 				val.A = val.a.toString().toUpperCase();
-				val.h = (val.g < 10 ? '0' : '') + val.g;
-				val.H = (val.G < 10 ? '0' : '') + val.G;
-				val.i = (val.i < 10 ? '0' : '') + val.i;
-				val.s = (val.s < 10 ? '0' : '') + val.s;
+				val.h = (val.g < 10 ? "0" : "") + val.g;
+				val.H = (val.G < 10 ? "0" : "") + val.G;
+				val.i = (val.i < 10 ? "0" : "") + val.i;
+				val.s = (val.s < 10 ? "0" : "") + val.s;
 			} else {
 				throw new Error("Invalid format type.");
 			}
@@ -1607,131 +2110,122 @@
 			if (seps.length) {
 				date.push(seps.shift());
 			}
-			return date.join('');
+			return date.join("");
 		},
-		convertViewMode:  function (viewMode) {
+		convertViewMode: function(viewMode) {
 			switch (viewMode) {
 				case 4:
-				case 'decade':
+				case "decade":
 					viewMode = 4;
 					break;
 				case 3:
-				case 'year':
+				case "year":
 					viewMode = 3;
 					break;
 				case 2:
-				case 'month':
+				case "month":
 					viewMode = 2;
 					break;
 				case 1:
-				case 'day':
+				case "day":
 					viewMode = 1;
 					break;
 				case 0:
-				case 'hour':
+				case "minute":
 					viewMode = 0;
 					break;
 			}
 
 			return viewMode;
 		},
-		headTemplate:     '<thead>' +
-							  '<tr>' +
-							  '<th class="prev"><i class="icon-arrow-left"/></th>' +
-							  '<th colspan="5" class="switch"></th>' +
-							  '<th class="next"><i class="icon-arrow-right"/></th>' +
-							  '</tr>' +
-			'</thead>',
-		headTemplateV3:   '<thead>' +
-							  '<tr>' +
-							  '<th class="prev"><i class="glyphicon glyphicon-arrow-left"></i> </th>' +
-							  '<th colspan="5" class="switch"></th>' +
-							  '<th class="next"><i class="glyphicon glyphicon-arrow-right"></i> </th>' +
-							  '</tr>' +
-			'</thead>',
-		contTemplate:     '<tbody><tr><td colspan="7"></td></tr></tbody>',
-		footTemplate:     '<tfoot><tr><th colspan="7" class="today"></th></tr></tfoot>'
+		headTemplate:
+			"<thead>" +
+			"<tr>" +
+			'<th class="prev"><div class="numbg"></div></th>' +
+			'<th colspan="5" class="switch"></th>' +
+			'<th class="next"><div class="numbg"></div></th>' +
+			"</tr>" +
+			"</thead>",
+		headTemplateV3:
+			"<thead>" +
+			"<tr>" +
+			'<th class="prev"><div class="numbg"></div></th>' +
+			'<th colspan="5" class="switch"></th>' +
+			'<th class="next"><div class="numbg"></div></th>' +
+			"</tr>" +
+			"</thead>",
+		contTemplate: '<tbody><tr><td colspan="7"></td></tr></tbody>',
+		footTemplate:
+			'<tfoot><tr><th colspan="7" class="today"></th></tr></tfoot>',
 	};
-	DPGlobal.template = '<div class="datetimepicker sln-datetimepicker">' +
+	DPGlobal.template =
+		'<div class="datetimepicker sln-datetimepicker">' +
 		'<div class="datetimepicker-minutes">' +
 		'<table class=" table-condensed">' +
 		DPGlobal.headTemplate +
 		DPGlobal.contTemplate +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
-		'<div class="datetimepicker-hours">' +
-		'<table class=" table-condensed">' +
-		DPGlobal.headTemplate +
-		DPGlobal.contTemplate +
-		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
+		"</table>" +
+		"</div>" +
 		'<div class="datetimepicker-days">' +
 		'<table class=" table-condensed">' +
 		DPGlobal.headTemplate +
-		'<tbody></tbody>' +
+		"<tbody></tbody>" +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
+		"</table>" +
+		"</div>" +
 		'<div class="datetimepicker-months">' +
 		'<table class="table-condensed">' +
 		DPGlobal.headTemplate +
 		DPGlobal.contTemplate +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
+		"</table>" +
+		"</div>" +
 		'<div class="datetimepicker-years">' +
 		'<table class="table-condensed">' +
 		DPGlobal.headTemplate +
 		DPGlobal.contTemplate +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
-		'</div>';
-	DPGlobal.templateV3 = '<div class="datetimepicker  sln-datetimepicker">' +
+		"</table>" +
+		"</div>" +
+		"</div>";
+	DPGlobal.templateV3 =
+		'<div class="datetimepicker  sln-datetimepicker">' +
 		'<div class="datetimepicker-minutes">' +
 		'<table class=" table-condensed">' +
 		DPGlobal.headTemplateV3 +
 		DPGlobal.contTemplate +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
-		'<div class="datetimepicker-hours">' +
-		'<table class=" table-condensed">' +
-		DPGlobal.headTemplateV3 +
-		DPGlobal.contTemplate +
-		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
+		"</table>" +
+		"</div>" +
 		'<div class="datetimepicker-days">' +
 		'<table class=" table-condensed">' +
 		DPGlobal.headTemplateV3 +
-		'<tbody></tbody>' +
+		"<tbody></tbody>" +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
+		"</table>" +
+		"</div>" +
 		'<div class="datetimepicker-months">' +
 		'<table class="table-condensed">' +
 		DPGlobal.headTemplateV3 +
 		DPGlobal.contTemplate +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
+		"</table>" +
+		"</div>" +
 		'<div class="datetimepicker-years">' +
 		'<table class="table-condensed">' +
 		DPGlobal.headTemplateV3 +
 		DPGlobal.contTemplate +
 		DPGlobal.footTemplate +
-		'</table>' +
-		'</div>' +
-		'</div>';
+		"</table>" +
+		"</div>" +
+		"</div>";
 	$.fn.datetimepicker.DPGlobal = DPGlobal;
 
 	/* DATETIMEPICKER NO CONFLICT
 	 * =================== */
 
-	$.fn.datetimepicker.noConflict = function () {
+	$.fn.datetimepicker.noConflict = function() {
 		$.fn.datetimepicker = old;
 		return this;
 	};
@@ -1740,17 +2234,17 @@
 	 * ================== */
 
 	$(document).on(
-		'focus.datetimepicker.data-api click.datetimepicker.data-api',
+		"focus.datetimepicker.data-api click.datetimepicker.data-api",
 		'[data-provide="datetimepicker"]',
-		function (e) {
+		function(e) {
 			var $this = $(this);
-			if ($this.data('datetimepicker')) return;
+			if ($this.data("datetimepicker")) return;
 			e.preventDefault();
 			// component click requires us to explicitly show it
-			$this.datetimepicker('show');
+			$this.datetimepicker("show");
 		}
 	);
-	$(function () {
+	$(function() {
 		$('[data-provide="datetimepicker-inline"]').datetimepicker();
 	});
-}(window.jQuery);
+})(window.jQuery);

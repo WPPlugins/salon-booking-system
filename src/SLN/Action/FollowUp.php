@@ -37,7 +37,7 @@ class SLN_Action_FollowUp
         $followup = $p->getSettings()->get('follow_up_'.$type);
         if ($followup) {
             $p->addLog($type.' follow up execution');
-            if (self::SMS === $type && SLN_Enum_CheckoutFields::isHiddenOrNotRequired('phone')) {
+            if (self::SMS === $type && SLN_Enum_CheckoutFields::getField('phone')->isHiddenOrNotRequired()) {
                 $p->addLog($type.' phone field is hidden or not required');
             }
             else {
@@ -78,20 +78,23 @@ class SLN_Action_FollowUp
         $ret         = array();
 
         $interval    = $this->plugin->getSettings()->get('follow_up_interval');
-        $currentTime = current_time('Y-m-d');
+        $currentTime = SLN_TimeFunc::currentDateTime()->format('Y-m-d');
 
-        $user_query  = new WP_User_Query(array('role' => SLN_Plugin::USER_ROLE_CUSTOMER));
+        $args = array('role' => SLN_Plugin::USER_ROLE_CUSTOMER);
+        $args = apply_filters('sln.action.follow_up.get_customers_criteria', $args);
+
+        $user_query  = new WP_User_Query($args);
 
         foreach ( $user_query->get_results() as $user ) {
             $customer = new SLN_Wrapper_Customer($user);
 
             if ($interval === 'custom') {
-                if ($customer->getNextBookingTime() && date('Y-m-d', strtotime('-2 days', strtotime($customer->getNextBookingTime()))) === $currentTime) {
+                if ($customer->getNextBookingTime() && SLN_TimeFunc::date('Y-m-d', strtotime('-2 days', $customer->getNextBookingTime())) === $currentTime) {
                     $ret[] = $customer;
                 }
             }
             else {
-                if ($customer->getLastBookingTime() && date('Y-m-d', strtotime($interval, strtotime($customer->getLastBookingTime()))) === $currentTime) {
+                if ($customer->getLastBookingTime() && SLN_TimeFunc::date('Y-m-d', strtotime($interval, $customer->getLastBookingTime())) === $currentTime) {
                     $ret[] = $customer;
                 }
             }

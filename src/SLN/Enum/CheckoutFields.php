@@ -1,102 +1,429 @@
 <?php
-
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 class SLN_Enum_CheckoutFields
 {
-    private static $fields;
+    static  $settings = [];
+    static protected $fields = [];
+    
+    static protected $cache = [];
+    
+    static $default_fields_settings;
+    static $field_type;
+    static $file_type;
+    static $field_widths;
+    
+    static $default_atts = [
+        "key" => '',
+        "label"     => '',
+        "type"      => 'text',
+        "width"     => 6,
+        "required"  => false,
+        "hidden"    => false,
+        "options"   => '',
+        "customer_profile" => false,
+        "booking_hidden"   => false,
+        "export_csv"       => false,
+        "additional" => true,
+        "default_value" => '',
+        "file_type" => ''
+    ];
+    
+    static function init(){
+        
+        self::$default_fields_settings = array(
+            'firstname' => [ 'label' => __('First name', 'salon-booking-system'), 'required' => true,"customer_profile" => true,"export_csv" => true ],
+            'lastname'  => [ 'label'=> __('Last name', 'salon-booking-system'),"customer_profile" => true,"export_csv" => true ],
+            'email'     => [ 'label' => __('E-mail', 'salon-booking-system'), 'required' => true,"customer_profile" => true,"export_csv" => true ],
+            'phone'     => [ 'label'=> __('Mobile phone', 'salon-booking-system'),"customer_profile" => true,"export_csv" => true ],
+            'address'   => [ 'label'=> __('Address', 'salon-booking-system'),"customer_profile" => true, 'width' => 12,"export_csv" => true ],
+        );
 
-    private static $requiredByDefault;
+        self::$field_type = ['text'=> __('Text', 'salon-booking-system'),'textarea'=> __('Textarea', 'salon-booking-system'),'checkbox'=> __('Checkbox', 'salon-booking-system'),'select'=> __('Select', 'salon-booking-system'), 'file' => __('File', 'salon-booking-system'), 'html'=> __('Html', 'salon-booking-system')];
+        self::$file_type = ['jpg' => 'jpg', 'gif' => 'gif', 'mp4' => 'mp4', 'doc' => 'doc', 'pdf' => 'pdf'];
 
-    private static $settingsLabels;
+        self::$field_widths = [ 12 => __('Full', 'salon-booking-system'), 6 => __('Half', 'salon-booking-system'), 3 => __('Quarter', 'salon-booking-system')];
 
-    public static function toArray()
-    {
-        return self::$fields;
+        $default_fields =  array_map(function($field){
+            $field['additional'] = false;
+            return $field;
+        },self::$default_fields_settings);
+        $plugin_settings = SLN_Plugin::getInstance()->getSettings();
+        $settings = $plugin_settings->get('checkout_fields');
+
+        if(is_array($settings) && !isset($settings['email']['customer_profile'])){
+            $migrated_fields = self::migrateSettings( $settings ?: [] ,$default_fields);
+            $plugin_settings->set('checkout_fields',$migrated_fields);
+            $plugin_settings->save();
+            $settings = $migrated_fields;
+        }
+
+        if(is_array($settings) && !isset($settings['email']['export_csv'])){
+            $migrated_fields = self::migrateAddExportCsv($settings ?: [], array_keys($default_fields));
+            $plugin_settings->set('checkout_fields',$migrated_fields);
+            $plugin_settings->save();
+            $settings = $migrated_fields;
+        }
+        
+        self::$settings = $settings ?: $default_fields;
+
+        self::ensure_wpml_config_file();
+        self::$fields= self::createFields();
     }
 
-    public static function toArrayFull()
-    {
-        $ret = self::$fields;
-
-        $ret['password']         = __('Password', 'salon-booking-system');
-        $ret['password_confirm'] = __('Confirm your password', 'salon-booking-system');
-
-        return $ret;
+    static function refresh(){
+        self::$settings = SLN_Plugin::getInstance()->getSettings()->get('checkout_fields');
+        self::$fields = [];
+        self::$cache = [];
+        self::$fields = self::createFields();
+        self::update_wpml(SLN_Plugin::getInstance()->getSettings()->get('checkout_fields'));
     }
 
-    public static function getLabel($key)
-    {
-        return isset(self::$fields[$key]) ? self::$fields[$key] : '';
+    static protected function get_wpml_config_path(){
+        return SLN_PLUGIN_DIR . '/wpml-config.xml';
     }
 
-    public static function getSettingLabel($key)
-    {
-        return isset(self::$settingsLabels[$key]) ? self::$settingsLabels[$key] : '';
+    static protected function get_default_wpml_config_xml(){
+        return '<?xml version="1.0"?>' . "\n"
+            . '<wpml-config>' . "\n"
+            . '  <custom-types>' . "\n"
+            . '     <custom-type translate="1">sln_service</custom-type>' . "\n"
+            . '     <custom-type translate="1">sln_attendant</custom-type>' . "\n"
+            . '     <custom-type translate="0">sln_booking</custom-type>' . "\n"
+            . '  </custom-types>' . "\n"
+            . '  <taxonomies>' . "\n"
+            . '   <taxonomy translate="1">sln_service_category</taxonomy>' . "\n"
+            . '  </taxonomies>' . "\n"
+            . '  <admin-texts>' . "\n"
+            . '    <key name="salon_settings">' . "\n"
+            . '      <key name="email_subject"/>' . "\n"
+            . '      <key name="disabled_message"/>' . "\n"
+            . '      <key name="gen_timetable"/>' . "\n"
+            . '      <key name="gen_address"/>' . "\n"
+            . '      <key name="email_nb_subject"/>' . "\n"
+            . '      <key name="new_booking_message"/>' . "\n"
+            . '      <key name="booking_update_message"/>' . "\n"
+            . '      <key name="feedback_message"/>' . "\n"
+            . '      <key name="last_step_note"/>' . "\n"
+            . '      <key name="checkout_fields">' . "\n"
+            . '        <key name="firstname"><key name="label"/></key>' . "\n"
+            . '        <key name="lastname"><key name="label"/></key>' . "\n"
+            . '        <key name="email"><key name="label"/></key>' . "\n"
+            . '        <key name="phone"><key name="label"/></key>' . "\n"
+            . '        <key name="address"><key name="label"/></key>' . "\n"
+            . '      </key>' . "\n"
+            . '    </key>' . "\n"
+            . '  </admin-texts>' . "\n"
+            . '</wpml-config>' . "\n";
     }
 
-    public static function isHidden($key, $checkoutFields = null) {
-        if (self::isRequiredByDefault($key)) {
+    static protected function write_wpml_config($xml){
+        return file_put_contents(self::get_wpml_config_path(), $xml, LOCK_EX) !== false;
+    }
+
+    static protected function is_wpml_config_valid($path){
+        if (!is_readable($path)) {
             return false;
         }
-        else {
-            $checkoutFieldsSettings = (array)(!empty($checkoutFields) ? $checkoutFields : SLN_Plugin::getInstance()->getSettings()->get('checkout_fields'));
 
-            if (isset($checkoutFieldsSettings[$key]['hide']) && $checkoutFieldsSettings[$key]['hide']) {
-                return true;
+        $size = filesize($path);
+        if ($size === false || $size === 0) {
+            return false;
+        }
+
+        libxml_use_internal_errors(true);
+        $xml = simplexml_load_file($path);
+        libxml_clear_errors();
+        libxml_use_internal_errors(false);
+
+        return $xml instanceof SimpleXMLElement;
+    }
+
+    static protected function load_wpml_config(){
+        if (!function_exists('simplexml_load_file')) {
+            return false;
+        }
+
+        $path = self::get_wpml_config_path();
+        if (!self::is_wpml_config_valid($path)) {
+            if (!self::write_wpml_config(self::get_default_wpml_config_xml())) {
+                SLN_Plugin::addLog('Cannot restore wpml-config.xml');
+                return false;
+            }
+            SLN_Plugin::addLog('wpml-config.xml was missing or invalid and has been restored.');
+        }
+
+        libxml_use_internal_errors(true);
+        $wpml_file = simplexml_load_file($path);
+        libxml_clear_errors();
+        libxml_use_internal_errors(false);
+
+        if (!$wpml_file) {
+            SLN_Plugin::addLog('Cannot open file wpml-config.xml');
+            return false;
+        }
+
+        return $wpml_file;
+    }
+
+    static function ensure_wpml_config_file(){
+        if (!function_exists('simplexml_load_file')) {
+            return;
+        }
+
+        $path = self::get_wpml_config_path();
+        if (self::is_wpml_config_valid($path)) {
+            return;
+        }
+
+        if (!self::write_wpml_config(self::get_default_wpml_config_xml())) {
+            SLN_Plugin::addLog('Cannot restore wpml-config.xml');
+            return;
+        }
+
+        SLN_Plugin::addLog('wpml-config.xml was missing or invalid and has been restored.');
+    }
+
+    static function update_wpml($settings){
+        if (!function_exists('simplexml_load_file')) {
+            SLN_Plugin::addLog('SimpleXML extension not available - WPML config update skipped');
+            return;
+        }
+
+        $wpml_file = self::load_wpml_config();
+        if (!$wpml_file) {
+            return;
+        }
+        if (empty($settings)) {
+            return;
+        }
+        $has_checkout_fields = false;
+        foreach($wpml_file->{'admin-texts'}->children() as $salon_setting_value){
+            if($salon_setting_value->attributes()->name == 'salon_settings'){
+                foreach($salon_setting_value->children() as $checkout_fields){
+                    if($checkout_fields->attributes()->name == 'checkout_fields'){
+                        $has_checkout_fields = true;
+                        foreach($checkout_fields->children() as $field){
+                            if(in_array($field->attributes()->name, array_keys($settings))){
+                                unset($settings[(string)$field->attributes()->name]);
+                            }else{
+                                unset($checkout_fields->xpath('key[@name="'.$field->attributes()->name.'"]')[0]);
+                            }
+                        }
+                        foreach(array_keys($settings) as $field_name){
+                            $new_field = $checkout_fields->addChild('key');
+                            $new_field->addAttribute('name', $field_name);
+                            $new_field_name = $new_field->addChild('key');
+                            $new_field_name->addAttribute('name', 'label');
+                        }
+                    }
+                }
+                if(!$has_checkout_fields){
+                    $checkout_fields = $salon_setting_value->addChild('key');
+                    $checkout_fields->addAttribute('name', 'checkout_fields');
+                    foreach(array_keys($settings) as $field_name){
+                        $field = $checkout_fields->addChild('key');
+                        $field->addAttribute('name', $field_name);
+                        $new_field_name = $field->addChild('key');
+                        $new_field_name->addAttribute('name', 'label');
+                    }
+                }
+            }
+        }
+        if (!self::write_wpml_config($wpml_file->asXML())) {
+            SLN_Plugin::addLog('Cant update wpml config file.');
+        }
+    }
+
+    static function createFields($settings = false){
+        $settings = apply_filters('sln.checkout_fields.create_fields', $settings ?: self::$settings);
+        $fields = [];
+        foreach ($settings as $field => $opts ) {
+            $opts['key'] = $field;
+            $fields[$field] = self::createField(self::validateField($opts));
+        }
+        return $fields;
+    }
+    
+    protected static function getCollection($fields = false){
+        if(!$fields){
+            if(self::$fields === null) self::init();
+            $fields = self::$fields;
+        }
+        return new SLN_CheckoutFieldsCollection($fields);
+    }
+
+    protected static function createField($opts){
+        return new SLN_CheckoutField($opts);
+    }
+    
+    protected static function validateField($opts = []){
+        $ret =[];
+        foreach (self::$default_atts as $key => $value) {
+            if(array_key_exists($key, $opts)){
+                if(!in_array($key,['default_value'])){
+                    $type = gettype($value);
+                                settype($opts[$key],$type);
+                }
+                if($key === 'type'){
+                    $opts[$key] = in_array($opts[$key],array_keys(self::$field_type)) ? $opts[$key] : $value;
+                }
+                if($key === 'width'){
+                    $opts[$key] = in_array($opts[$key],array_keys(self::$field_widths)) ? $opts[$key] : $value;
+                }
+                                
+                if( (is_bool($value) || in_array($key,['default_value']) ) && in_array($opts[$key],['true','false'],true)){
+                    $opts[$key] =  $opts[$key] === 'true' ? true : false;
+                }
+                if($key === 'options' && is_array($opts[$key])){
+                    $opts[$key] = implode(PHP_EOL,array_map(function($option){
+                        return sanitize_title($option).':'.$option;
+                    },$opts[$key]));
+                }
+                if($key === 'file_type'){
+                    $opts[$key] = explode(',', $opts[$key]);
+                    $opts[$key] = array_intersect($opts[$key], array_keys(self::$file_type)) == $opts[$key] ? $opts[$key] : $value;
+                }
+                $ret[$key] = $opts[$key];
+            }else{
+                $ret[$key] = $value;
+            }
+        }
+        return $ret;
+    }
+    
+    public static function migrateSettings($db_settings,$defaults){
+        foreach ($db_settings as $key => $opts) {
+            foreach ($opts as $opt => $value) {
+                if($opt === 'require' ){ $opt = 'required';  }
+                if($value === '1'){
+                    $defaults[$key][$opt] = true;
+                }
+            }
+        }
+        $legacy_additional_fields = apply_filters('sln.checkout.additional_fields',array());
+        $width_migration = ['half'=>6,'quarter'=>3,'full'=>12];
+        foreach ($legacy_additional_fields as $field_key => $opts) {
+            $new_field = [];
+            foreach (self::$default_atts as $key => $default) {
+                
+                if(isset($opts[$key])){
+                    $opt_value = $opts[$key];
+                    if($key === 'default_value'){
+                        $opt_value = $opts['default'];
+                    }
+                    if($key === 'width'){
+                        $opt_value = $width_migration[$opt_value];  
+                    }
+                    if($key === 'customer_profile' && $opt_value === 'booking_hidden'){
+                        $opt_value = true;
+                        $new_field['booking_hidden'] = true;
+                    }
+                    if($key === 'file_type'){
+                        $opt_value = $opts['file_type'];
+                    }
+
+
+                    if($key === 'options' && is_array($opts[$key])){
+                        $opt_value = implode(PHP_EOL,array_map(function($option){
+                            return sanitize_title($option).':'.$option;
+                        },$opts[$key]));
+                    }
+                    
+                    $new_field[$key] = $opt_value;              
+                }elseif(!isset($new_field[$key])){
+                    if($key === 'key') $default = $field_key;
+                    $new_field[$key] = $default;
+                }
+            }
+            $legacy_additional_fields[$field_key] = $new_field;
+        }
+        
+        return array_merge($defaults,$legacy_additional_fields);
+    }
+
+    protected static function migrateAddExportCsv($settings, $default_field_keys){
+        foreach($default_field_keys as $key) {
+            if(isset($settings[$key])) {
+                $settings[$key]['export_csv'] = "1";
             }
         }
 
+        return $settings;
+    }
+    
+    protected static function cache($value,$key){
+        self::$cache[$key] = serialize($value);
+        return $value;
+    }
+
+    protected static function getCache($key){
+        if(array_key_exists($key,self::$cache)){
+            return unserialize(self::$cache[$key]);
+        }
         return false;
     }
 
-    public static function isRequired($key, $checkoutFields = null) {
-        if (self::isRequiredByDefault($key)) {
-            return true;
-        }
-        else {
-            $checkoutFieldsSettings = (array)(!empty($checkoutFields) ? $checkoutFields : SLN_Plugin::getInstance()->getSettings()->get('checkout_fields'));
-
-            if (isset($checkoutFieldsSettings[$key]['require']) && $checkoutFieldsSettings[$key]['require']) {
-                return true;
-            }
-        }
-
-        return false;
+    static function getField($key){
+        return self::getCollection()->getField($key);
     }
 
-    public static function isRequiredNotHidden($key, $checkoutFields = null) {
-        return self::isRequired($key, $checkoutFields) && !self::isHidden($key, $checkoutFields);
+    static function all(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection(), __METHOD__ );
     }
 
-    public static function isHiddenOrNotRequired($key, $checkoutFields = null) {
-        return !self::isRequiredNotHidden($key, $checkoutFields);
+    static function defaults(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection()->defaults(), __METHOD__ );
     }
 
-    public static function isRequiredByDefault($key) {
-        return in_array($key, self::$requiredByDefault);
+    static function additional(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection()->additional(), __METHOD__ );
     }
 
-    public static function init()
-    {
-        self::$fields = array(
-            'firstname' => __('First name', 'salon-booking-system'),
-            'lastname'  => __('Last name', 'salon-booking-system'),
-            'email'     => __('e-mail', 'salon-booking-system'),
-            'phone'     => __('Mobile phone', 'salon-booking-system'),
-            'address'   => __('Address', 'salon-booking-system'),
-        );
+    static function forBooking(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection()->filter("booking_hidden",false ), __METHOD__ );
+    }
 
-        self::$settingsLabels = array(
-            'firstname' => __('First name (not editable)', 'salon-booking-system'),
-            'lastname'  => __('Last name', 'salon-booking-system'),
-            'email'     => __('Email address (not editable)', 'salon-booking-system'),
-            'phone'     => __('Telephone', 'salon-booking-system'),
-            'address'   => __('Address', 'salon-booking-system'),
-        );
+    static function forCustomer(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection()->filter('customer_profile'), __METHOD__ );
+    }
 
-        self::$requiredByDefault = array(
-            'firstname',
-            'email',
-        );
+    static function forBookingAndCustomer(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::forBooking()->intersect(self::forCustomer()), __METHOD__ );
+    }
+
+    static function forBookingNotCustomer(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::forBooking()->diff(self::forCustomer()), __METHOD__ );
+    }
+
+    static function forRegistration(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::forDetailsStep()->intersect(self::forCustomer()), __METHOD__ );
+    }
+
+    static function forGuestCheckout(){
+         return self::getCache( __METHOD__ ) ?: self::cache(self::forDetailsStep()->filter(function($field){ return !$field->isCustomer() || !$field->isAdditional(); }), __METHOD__ );
+    }
+
+    static function forDetailsStep(){
+        return self::getCache( __METHOD__ ) ?:  self::cache(self::getCollection()->filter('hidden',false), __METHOD__ );
+    }
+
+    static function passwordField(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection(self::createFields([
+            'password' => ['label' => __('Password', 'salon-booking-system'), 'customer_profile' => true],
+            'password_confirm' =>['label' => __('Confirm your password', 'salon-booking-system'), 'customer_profile' => true],
+        ])), __METHOD__ );
+    }
+
+    public static function hasSelectFields(){
+        return self::cache((bool) self::getCollection()->filter('type','select')->count(), __METHOD__ );
+    }
+
+    static function smsPrefixField(){
+        return self::getCache( __METHOD__ ) ?: self::cache(self::getCollection(self::createFields([
+            'sms_prefix' => ['label' => __('Country code', 'salon-booking-system'), "customer_profile" => true],
+        ])), __METHOD__ );
     }
 }
-SLN_Enum_CheckoutFields::init();
+
+
+

@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 use Salon\Util\Date;
 use Salon\Util\DateInterval;
@@ -18,15 +19,19 @@ class SLN_Helper_AvailabilityItem
 		$this->data = $data;
 		if ( $data ) {
 			for ( $i = 0; $i <= 1; $i ++ ) {
-				if ( $data['from'][ $i ] != '00:00' ) {
-//					if ( $data['to'][ $i ] == '24:00' ) {
-//						$data['to'][ $i ] = '23:59';
-//					}
-					$this->times[] = new TimeInterval(
-						new Time( $data['from'][ $i ] ),
-						new Time( $data['to'][ $i ] )
-					);
+                if(!isset($data['from'][ $i ],$data['to'][ $i ])) continue;
+				// Skip only genuinely disabled/empty ranges where both from and to are '00:00'.
+				// A disabled second shift is stored as ['00:00','00:00'].
+				// Previously this check was `from != '00:00'`, which silently discarded any
+				// range that legitimately starts at midnight (e.g. 00:00→18:00), causing
+				// the 24-hour fallback below to kick in and making the rule appear always open.
+				if ( $data['from'][ $i ] === '00:00' && $data['to'][ $i ] === '00:00' ) {
+					continue;
 				}
+				$this->times[] = new TimeInterval(
+					new Time( $data['from'][ $i ] ),
+					new Time( $data['to'][ $i ] )
+				);
 			}
 			$from         = isset( $data['from_date'] ) ? new Date( $data['from_date'] ) : null;
 			$to           = isset( $data['to_date'] ) ? new Date( $data['to_date'] ) : null;
@@ -46,9 +51,9 @@ class SLN_Helper_AvailabilityItem
      * @param $date
      * @return bool
      */
-    public function isValidDate(Date $date)
+    public function isValidDate(Date $date, SLN_Wrapper_ServiceInterface $service=null)
     {
-        return $this->isValidDayOfPeriod($date) && $this->isValidDayOfWeek($date);
+        return $this->isValidDayOfPeriod($date) && (!$this->isSelectSpecificDates() ? $this->isValidDayOfWeek($date) : $this->isValidSpecificDates($date, $service));
     }
 
     public function isAlwaysOn()
@@ -80,16 +85,13 @@ class SLN_Helper_AvailabilityItem
      */
     public function isValidTime(Time $time)
     {
-        //#SBP-470
-//        $time2 = $time->isMidnight() ? new Time('23:59') : null;
+        $endWorkTime = $this->data['to'][array_key_last($this->data['to'])];
         foreach ($this->times as $t) {
-            if ($t->containsTime($time)) {
+            if ($t->containsTime($time) && $time->toString() !== $endWorkTime ) {
                 return true;
             }
         }
         return false;
-        //#SBP-470
-//        return $time2 ? $this->isValidTime($time2) : false;
     }
 
     /**
@@ -116,15 +118,23 @@ class SLN_Helper_AvailabilityItem
      */
     public function __toString()
     {
-        $days = SLN_Func::getDays();
-        $ret  = array();
-        if (isset($this->data['days'])) {
-            foreach ($this->data['days'] as $d => $v) {
-                $ret[] = $days[$d];
-            }
-        }
+        $ret     = array();
         $allDays = count($ret) == 7;
-        $ret     = $allDays ? null : implode('-', $ret);
+
+        if ( ! $this->isSelectSpecificDates() ) {
+            $days = SLN_Func::getDays();
+            $ret  = array();
+            if (isset($this->data['days'])) {
+                foreach ($this->data['days'] as $d => $v) {
+                    $ret[] = $days[$d];
+                }
+            }
+            $allDays = count($ret) == 7;
+            $ret     = $allDays ? null : implode('-', $ret);
+        } else {
+            $ret  = isset($this->data['specific_dates']) ? implode(', ', array_map(function ($item) { return SLN_Plugin::getInstance()->format()->date($item); }, explode(',', $this->data['specific_dates']))) : '';
+        }
+
         $format  = SLN_Plugin::getInstance()->format();
 	    foreach ( $this->times as $t ) {
 		    if ( ! ( $t->isAlways() || $t->isNever() ) ) {
@@ -150,5 +160,24 @@ class SLN_Helper_AvailabilityItem
      */
     public function getTimes(){
         return $this->times;
+    }
+
+    public function isSelectSpecificDates() {
+        return defined("SLN_VERSION_PAY") && isset($this->data['select_specific_dates']) && $this->data['select_specific_dates'];
+    }
+
+    public function isValidSpecificDates(Date $date, SLN_Wrapper_ServiceInterface $service=null) {
+        $specificDates = isset($this->data['specific_dates']) ? explode(',', $this->data['specific_dates']) : array();
+
+        if(class_exists('SalonMultishop\Wrapper\ShopService') && $service instanceof SalonMultishop\Wrapper\ShopService) {
+            return in_array($date->getDateTime()->format('Y-m-d'), $specificDates);
+        }
+
+        return in_array($date->getDateTime()->format('Y-m-d'), $specificDates)
+            && (
+                empty($service)
+                || isset($this->data['day_specific_service']) && !empty($service)
+                && ($this->data['day_specific_service'] == 0 || $this->data['day_specific_service'] == $service->getId())
+            );
     }
 }

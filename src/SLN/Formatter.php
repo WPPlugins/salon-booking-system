@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 class SLN_Formatter
 {
     private $plugin;
@@ -9,17 +9,18 @@ class SLN_Formatter
         $this->plugin = $plugin;
     }
 
-    public function money($val, $showFree = true, $useDefaultSep = true, $removeDecimals = false, $htmlEntityDecode = false)
+    public function money($val, $showFree = true, $useDefaultSep = true, $removeDecimals = false, $htmlEntityDecode = false, $isLeftCurrencySymbol = null, $spaceAroundSymbol = true)
     {
+	$val = floatval($val);
         $s = $this->plugin->getSettings();
-        $isLeft = $s->get('pay_currency_pos') == 'left';
+        $isLeft = is_null($isLeftCurrencySymbol) ? $s->get('pay_currency_pos') == 'left' : $isLeftCurrencySymbol;
         $rightSymbol = $isLeft ? '' : $s->getCurrencySymbol();
         $rightSymbol = $htmlEntityDecode ? html_entity_decode($rightSymbol) : $rightSymbol;
         $leftSymbol = $isLeft ? $s->getCurrencySymbol() : '';
         $leftSymbol = $htmlEntityDecode ? html_entity_decode($leftSymbol) : $leftSymbol;
-        
+
         if ($showFree && $val <= 0) {
-            $money = __('free','salon-booking-system');
+            $money = '<span class="sln-service-price-free">' . __('free','salon-booking-system') . '</span>';
         }
         else {
             if ($useDefaultSep) {
@@ -32,14 +33,17 @@ class SLN_Formatter
             }
 
             $decimals = $removeDecimals && floor($val) === floatval($val) ? 0 : 2;
-            $money = ($leftSymbol . number_format($val, $decimals, $decimalSeparator, $thousandSeparator) . $rightSymbol);
+            // $spaceAroundSymbol controls the gap between the currency symbol and the number.
+            // It does not touch the thousand separator, so locale-specific spacing is preserved.
+            $symbolSep = $spaceAroundSymbol ? ' ' : '';
+            $money = ($leftSymbol . ( !empty( $leftSymbol ) ? $symbolSep : '' ) . number_format((float)$val, $decimals, $decimalSeparator, $thousandSeparator) . ( !empty( $rightSymbol ) ? $symbolSep : '' ) . $rightSymbol);
         }
 
         return $money;
     }
 
-    public function moneyFormatted($val) {
-        return $this->money($val, true, false, true);
+    public function moneyFormatted($val, $showFree = true, $htmlEntityDecode = false, $isLeftCurrencySymbol = null, $spaceAroundSymbol = true) {
+        return $this->money($val, $showFree, false, true, $htmlEntityDecode, $isLeftCurrencySymbol, $spaceAroundSymbol);
     }
 
     public function datetime($val)
@@ -49,35 +53,66 @@ class SLN_Formatter
 
     public function date($val)
     {
-        if ($val instanceof DateTime) {
-            $val = $val->format('Y-m-d H:i');
+        $timezone = '';
+
+        if ($val instanceof DateTime || $val instanceof DateTimeImmutable) {
+            $timezone = $val->getTimezone();
+            $val = $val->getTimestamp();
+        }else{
+            $val = SLN_TimeFunc::strtotime($val);
         }
 
         $f = $this->plugin->getSettings()->getDateFormat();
         $phpFormat = SLN_Enum_DateFormat::getPhpFormat($f);
-        return ucwords(date_i18n($phpFormat, strtotime($val)));
+        remove_filter( 'date_i18n', 'wp_maybe_decline_date' );
+        $formatted  = ucwords(SLN_TimeFunc::translateDate($phpFormat, $val, $timezone ));
+        add_filter( 'date_i18n', 'wp_maybe_decline_date' );
+        return $formatted;
     }
 
-    public function time($val)
+    public function time($val, $customFormat = false)
     {
 	    $f         = $this->plugin->getSettings()->getTimeFormat();
-	    $phpFormat = SLN_Enum_TimeFormat::getPhpFormat( $f );
-	    if ( $val instanceof DateTime ) {
-		    $val = $val->format( 'Y-m-d H:i' );
+	    $phpFormat = $customFormat ?: SLN_Enum_TimeFormat::getPhpFormat( $f );
+	    $timezone  = '';
+	    if ( $val instanceof DateTime || $val instanceof DateTimeImmutable ) {
+		    $timezone = $val->getTimezone();
+		    $val = $val->getTimestamp();
 	    } elseif ( $val instanceof \Salon\Util\Time ) {
-		    $val = $val->toDateTime()->format( 'Y-m-d H:i' );
-	    }
+		    $val = $val->toDateTime()->getTimestamp();
+	    }else{
+            $val = SLN_TimeFunc::strtotime( $val );
+        }
 
-	    return date_i18n( $phpFormat, strtotime( $val ) );
+	    return SLN_TimeFunc::translateDate( $phpFormat, $val, $timezone );
     }
 
-    public function phone($val){
-        $s = $this->plugin->getSettings();
-        $prefix = $s->get('sms_prefix');
-        if($s->get('sms_trunk_prefix') && strpos($val,'0') === 0){
+    public function phone($val, $prefix = null, $trunk_prefix = null){
+
+	$s = $this->plugin->getSettings();
+
+	if (empty($prefix)) {
+	    $prefix = $s->get('sms_prefix');
+	}
+
+	if (!isset($trunk_prefix)) {
+	    $trunk_prefix = $s->get('sms_trunk_prefix');
+	}
+
+        if($trunk_prefix && strpos($val,'0') === 0){
             $val = substr($val,1);
         }
         $val = str_replace(' ','',$val);
-        return $prefix . $val;
+        return substr($val, 0, 1) === '+' ? $val : $prefix . $val;
+    }
+
+    public function duration($val, $hoursPostfix=false, $minutesPostfix=false){
+        $hoursPostfix = (!$hoursPostfix)? _n('hr', 'hrs', $val->format('G'), 'salon-booking-system') : $hoursPostfix;
+        $minutesPostfix = (!$minutesPostfix) ? _n('mn', 'mns', intval($val->format('i')), 'salon-booking-system') : $minutesPostfix;
+        return (
+                ($val->format('G') != 0)
+                ? ($val->format('G') . $hoursPostfix . ' ')
+                : ''
+            ). (intval($val->format('i')) != 0 ? intval($val->format('i')) . $minutesPostfix : '');
     }
 }

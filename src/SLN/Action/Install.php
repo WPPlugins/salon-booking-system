@@ -1,13 +1,24 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 class SLN_Action_Install
 {
 
     public static function execute($force = false)
     {
-        $data = require SLN_PLUGIN_DIR . '/_install_data.php';
-        $ids = SLN_Func::savePosts($data['posts']);
-        if (!get_option(SLN_Settings::KEY)) {
+        $has_settings = (bool)get_option(SLN_Settings::KEY) ? count(get_option(SLN_Settings::KEY)) > 2 : false;
+        if (!$has_settings || $force) {
+
+            $data = require SLN_PLUGIN_DIR . '/_install_data.php';
+
+            // Only create essential pages (booking, thankyou, bookingmyaccount) - no dummy services, assistants, or bookings
+            $pagesOnly = array(
+                'booking'        => $data['posts']['booking'],
+                'thankyou'       => $data['posts']['thankyou'],
+                'bookingmyaccount' => $data['posts']['bookingmyaccount'],
+            );
+            $ids = SLN_Func::savePosts($pagesOnly);
+
             if (isset($ids['thankyou'])) {
                 $data['settings']['thankyou'] = $ids['thankyou'];
             }
@@ -15,12 +26,10 @@ class SLN_Action_Install
                 $data['settings']['bookingmyaccount'] = $ids['bookingmyaccount'];
             }
             if (isset($ids['booking'])) {
-                $data['settings']['booking'] = $ids['booking'];
-                if(isset($data['settings']['pay']))
-                    $data['settings']['pay'] = $ids['pay'];
+                $data['settings']['pay'] = $ids['booking'];
             }
 
-            update_option(SLN_Settings::KEY, $data['settings']);
+            update_option(SLN_Settings::KEY, array_merge(get_option(SLN_Settings::KEY) ? get_option(SLN_Settings::KEY) : array(), $data['settings']));
         }
 
         new SLN_UserRole_SalonStaff(SLN_Plugin::getInstance(), SLN_Plugin::USER_ROLE_STAFF, __('Salon staff', 'salon-booking-system'));
@@ -28,7 +37,20 @@ class SLN_Action_Install
     }
 
     public static function isInstalled() {
-        return (bool) get_option(SLN_Settings::KEY);
+	$adminRole = get_role('administrator');
+    $has_settings = get_option(SLN_Settings::KEY) ? count(get_option(SLN_Settings::KEY)) > 2 : false;
+    
+        return $has_settings
+                    && (!$adminRole 
+                        || (
+                            isset($adminRole->capabilities['manage_salon_settings']) 
+                            && isset($adminRole->capabilities['create_sln_bookings']) 
+                            && isset($adminRole->capabilities['edit_sln_discounts']) 
+                            && isset($adminRole->capabilities['create_sln_resources'])
+                        )
+                    )
+                    && get_role(SLN_Plugin::USER_ROLE_STAFF)
+                    && get_role(SLN_Plugin::USER_ROLE_CUSTOMER);
     }
 
     /**
@@ -37,7 +59,7 @@ class SLN_Action_Install
     public static function inPluginUpdateMessage( $args ) {
 
         $transient_name = 'sln_upgrade_notice_' . $args['Version'];
-    
+
         if ( false === ( $upgrade_notice = get_transient( $transient_name ) ) ) {
             $response = wp_safe_remote_get( 'https://plugins.svn.wordpress.org/salon-booking-system/trunk/readme.txt' );
 
@@ -48,6 +70,24 @@ class SLN_Action_Install
         }
 
         echo wp_kses_post( $upgrade_notice );
+    }
+
+    protected static function createDemoBookings($b_data, $pre_created_posts){
+        if(count($pre_created_posts) != 8){
+            return array();
+        }
+        for($b_count = 0; $b_count < count($b_data); $b_count++){
+            foreach($b_data[$b_count]['meta']['_sln_booking_services'] as $key => $service){
+                $b_data[$b_count]['meta']['_sln_booking_services'][$key]['service'] = $pre_created_posts[$service['service']];
+                $b_data[$b_count]['meta']['_sln_booking_services'][$key]['attendant'] = $pre_created_posts[$service['attendant']];
+            }
+            $services = SLN_Wrapper_Booking_Services::build($b_data[$b_count]['meta']['_sln_booking_services'], new SLN_DateTime(
+                $b_data[$b_count]['meta']['_sln_booking_date'] . ' '
+                . $b_data[$b_count]['meta']['_sln_booking_time']
+            ));
+            $b_data[$b_count]['meta']['_sln_booking_services'] = $services->toArrayRecursive();
+        }
+        return $b_data;
     }
 
     /**

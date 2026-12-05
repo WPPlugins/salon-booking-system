@@ -1,56 +1,120 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-$servicesData = array();
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
+
+$servicesData = array(0 => array(
+    'title' => ', ' . __('Select a service', 'salon-booking-system'),
+    'name' => ', ' . __('Select a service', 'salon-booking-system'),
+    'price' => 0,
+    'duration' => 0,
+    'break_duration' => 0,
+    'exec_order' => 0,
+    'attendants' => array(0),
+    'resources' => array(0),
+));
 $formatter = $plugin->format();
 $isAttendants = $plugin->getSettings()->isAttendantsEnabled();
 $isMultipleAttendants = $plugin->getSettings()->isMultipleAttendantsEnabled();
 $isAttendants = $isAttendants || $booking->getAttendant();
 $isMultipleAttendants = $isAttendants && ($isMultipleAttendants || (count($booking->getAttendants(true)) > 1));
 /** @var SLN_Repository_ServiceRepository $sRepo */
-$sRepo =  $plugin->getRepository(SLN_Plugin::POST_TYPE_SERVICE);
+$sRepo = $plugin->getRepository(SLN_Plugin::POST_TYPE_SERVICE);
 $allServices = $sRepo->getAll();
+$allServices = $sRepo->sortByExecAndTitleDESC($allServices);
+$allServices = apply_filters('sln.shortcode.salon.ServicesStep.getServices', $allServices);
+
 /** @var SLN_Repository_AttendantRepository $sRepo */
-$sRepo =  $plugin->getRepository(SLN_Plugin::POST_TYPE_ATTENDANT);
+$sRepo = $plugin->getRepository(SLN_Plugin::POST_TYPE_ATTENDANT);
 $allAttendants = $sRepo->getAll();
-    
+$allAttendants = apply_filters('sln.shortcode.salon.AttendantStep.getAttendants', $allAttendants);
 $attendantsData = array();
 foreach ($allAttendants as $attendant) {
-    $attendantsData[ $attendant->getId()] = $attendant->getName();
+    $attendantsData[$attendant->getId()] = $attendant->getName();
 }
-?>
-    <div id="sln_booking_services" class="form-group sln_meta_field row">
-        <div class="col-xs-12 col-sm-12 col-md-12">
-            <?php if($isMultipleAttendants): ?>
-            <h3><?php _e('Services & Attendants', 'salon-booking-system'); ?></h3>
-            <?php else: ?>
-            <h3><?php _e('Services', 'salon-booking-system'); ?></h3>
-            <?php endif ?>
-        </div>
+$allServicesSelectionArray = array(0 => '' . __('Select a service', 'salon-booking-system'));
+foreach ($allServices as $service) {
+    $serviceCategoryName = !empty($service->getServiceCategory()) ? $service->getServiceCategory()->getName() . ' sln 998877 slc ' : ' sln 998877 slc ';
+    $allServicesSelectionArray[$service->getId()] = $serviceCategoryName . $service->getName() . ' sln 998877 slc ' .
+        $formatter->money($service->getPrice()) . ' - ' .
+        $service->getDuration()->format('H:i') . ' sln 998877 slc ';
+    $servicesData[$service->getId()] = array(
+        'title' => $serviceCategoryName . $service->getName() . ', ' . $formatter->money($service->getPrice()) . ' - ' . $service->getDuration()->format('H:i'),
+        'name' => $service->getName(),
+        'price' => $service->getPrice(),
+        'duration' => SLN_Func::getMinutesFromDuration($service->getDuration()),
+        'break_duration' => SLN_Func::getMinutesFromDuration($service->getBreakDuration()),
+        'exec_order' => $service->getExecOrder(),
+        'attendants' => $service->getAttendantsIds(),
+        'isMultipleAttendants' => $service->isMultipleAttendantsForServiceEnabled(),
+        'countMultipleAttendants' => $service->getCountMultipleAttendants(),
+        'isAttendantsEnabled' => $service->isAttendantsEnabled(),
+        'resources' => array_map(function ($i) {
+            return $i->getId();
+        }, $service->getResources()),
+    );
+}
+$isResourcesEnabled = $plugin->getSettings()->isResourcesEnabled();
 
-        <?php ob_start(); ?>
-        <div class="row col-xs-12 col-sm-12 col-md-12 sln-booking-service-line">
-            <?php if ($isMultipleAttendants): ?>
-                <div class="col-xs-6 col-sm-1 col-md-1">
-                    <label class="time"></label>
+/** @var SLN_Repository_ResourceRepository $sRepo */
+$sRepo = $plugin->getRepository(SLN_Plugin::POST_TYPE_RESOURCE);
+$allResources = $sRepo->getAllEnabled();
+$allResources = apply_filters('sln.shortcode.salon.ResourceStep.getResources', $allResources);
+$resourcesData = array(0 => __('Select a resource', 'salon-booking-system'));
+foreach ($allResources as $resource) {
+    $resourcesData[$resource->getId()] = $resource->getTitle();
+}
+$bookingServices = $booking->getBookingServices()->getItems();
+?>
+<div id="sln_booking_services" class="form-group sln_meta_field row">
+    <div class="col-xs-12">
+        <div class="sln-booking-services-alerts">
+            <span id="sln-alert-noservices"
+                class="sln-alert sln-alert--warning sln-alert--inline <?php echo $bookingServices ? 'hide' : '' ?>"><?php echo esc_html__('No services addded yet', 'salon-booking-system') ?></span>
+            <span id="sln-alert-no-duration"
+                class="sln-alert sln-alert--error sln-alert--inline hide"><?php echo esc_html__('This service has no duration, change it or add another one!', 'salon-booking-system') ?></span>
+        </div>
+    </div>
+
+    <?php ob_start(); ?>
+    <div class="col-xs-12 sln-booking-service-line">
+        <div class="sln-row sln-booking-service-line__content <?php if ('highend' == $plugin->getSettings()->getAvailabilityMode()) {
+                                                                    echo ' sln-booking-service-line__content--highend';
+                                                                }
+                                                                if ($isResourcesEnabled) {
+                                                                    echo ' sln-booking-service-line__content--resources';
+                                                                } ?>">
+            <div class="sln-booking-service--move-line">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+            <?php if ('highend' == $plugin->getSettings()->getAvailabilityMode()): ?>
+                <div class="sln-booking-service--startend">
+                    <div>
+                        <h5 class="sln-booking-service-line__label"><?php esc_html_e('Start at', 'salon-booking-system') ?></h5>
+                        <label class="time"></label>
+                    </div>
+                    <div>
+                        <h5 class="sln-booking-service-line__label"><?php esc_html_e('End at', 'salon-booking-system') ?></h5>
+                        <label class="time"></label>
+                    </div>
                 </div>
-                <div class="col-xs-6 col-sm-1 col-md-1">
-                    <label class="time"></label>
-                </div>
-                <div class="col-xs-12 col-sm-4 col-md-4  sln-select">
-            <?php else: ?>
-                <div class="col-xs-12 col-sm-6 col-md-6  sln-select">
             <?php endif; ?>
+            <div class="sln-booking-service--itemselection sln-select">
+                <h5 class="sln-booking-service-line__label"><?php esc_html_e('Service', 'salon-booking-system') ?></h5>
                 <?php SLN_Form::fieldSelect(
                     '_sln_booking[services][]',
-                    array('__service_id__' => '__service_title__'),
+                    $allServicesSelectionArray,
                     '__service_id__',
                     array(
                         'attrs' => array(
-                            'disabled'      => 'disabled',
-                            'data-price'    => '__service_price__',
+                            'data-price' => '__service_price__',
                             'data-duration' => '__service_duration__',
-                            'data-break'    => '__service_break_duration__',
-                        )
+                            'data-break' => '__service_break_duration__',
+                            'data-selection' => 'service-selected',
+                        ),
+                        'no_id' => true,
                     ),
                     true
                 )
@@ -80,187 +144,250 @@ foreach ($allAttendants as $attendant) {
                 )
                 ?>
             </div>
-            <?php if($isMultipleAttendants || $isAttendants): ?>
-            <div class="col-xs-12 col-sm-2 col-md-2 sln-select">
-                <?php SLN_Form::fieldSelect(
-                    '_sln_booking[attendants][__service_id__]',
-                    array('__attendant_id__' => '__attendant_name__'),
-                    '__attendant_id__',
-                    array('attrs' => array('data-service' => '__service_id__', 'data-attendant' => '')),
-                    true
-                ) ?>
-            </div>
-            <?php endif ?>
-            <div class="col-xs-12 col-sm-4 col-md-4">
-                <div>
-                    <button class="sln-btn sln-btn--problem sln-btn--big sln-btn--icon sln-icon--trash" data-collection="remove"><?php echo __('Remove', 'salon-booking-system')?></button>
-                </div>
-            </div>
-        </div>
-        <div class="clearfix"></div>
-        <?php
-        $lineItem = ob_get_clean();
-        $lineItem = preg_replace("/\r\n|\n/", ' ', $lineItem);
-        ?>
-        <div class="row col-xs-12 col-sm-12 col-md-12">
-            <?php if ($isMultipleAttendants): ?>
-                <div class="col-xs-6 col-sm-1 col-md-1"><h4><?php _e('Start at', 'salon-booking-system') ?></h4></div>
-                <div class="col-xs-6 col-sm-1 col-md-1"><h4><?php _e('End at', 'salon-booking-system') ?></h4></div>
-            <?php endif; ?>
-            <div class="col-xs-12 col-sm-4 col-md-4"><h4><?php _e('Service', 'salon-booking-system') ?></h4></div>
-            <?php if ($isMultipleAttendants): ?>
-            <div class="col-xs-12 col-sm-3 col-md-3"><h4><?php _e('Attendant', 'salon-booking-system') ?></h4></div>
-            <?php endif; ?>
-            <div class="col-xs-12 col-sm-2 col-md-2"><h4></h4></div>
-        </div>
-
-<?php  foreach($booking->getBookingServices()->getItems() as $bookingService): ?>
-                <?php
-                $serviceName = $bookingService->getService()->getName();
-                $serviceId = $bookingService->getService()->getId();
- 
-                $servicesData[ $serviceId] = array(
-                    'old_price'    => $bookingService->getPrice(),
-                    'old_duration' => SLN_Func::getMinutesFromDuration($bookingService->getDuration()),
-                    'old_break_duration' => SLN_Func::getMinutesFromDuration($bookingService->getBreakDuration()),
-                );
-               ?>
-
-        <div class="row col-xs-12 col-sm-12 col-md-12 sln-booking-service-line">
-            <?php if ($isMultipleAttendants): ?>
-                <div class="col-xs-6 col-sm-1 col-md-1">
-                    <label class="time"><?php echo $formatter->time($bookingService->getStartsAt()) ?></label>
-                </div>
-                <div class="col-xs-6 col-sm-1 col-md-1">
-                    <label class="time"><?php echo $formatter->time($bookingService->getEndsAt()) ?></label>
-                </div>
-            <?php endif; ?>
-                <div class="col-xs-12 col-sm-4 col-md-4 sln-select">
-                <?php SLN_Form::fieldSelect(
-                    '_sln_booking[services][]',
-                    array(
-                        $serviceId => $serviceName . ' (' .
-                                                                  $formatter->money($bookingService->getPrice()) . ') - ' .
-                                                                  $bookingService->getDuration()->format('H:i')
-                    ),
-                    $bookingService->getService()->getId(),
-                    array(
-                        'attrs' => array(
-                            'disabled'      => 'disabled',
-                            'data-price'    => $servicesData[ $serviceId]['old_price'],
-                            'data-duration' => $servicesData[ $serviceId]['old_duration'],
-                        )
-                    ),
-                    true
-                    )
-                ?>
-                <?php SLN_Form::fieldText(
-                    '_sln_booking[service]['.$serviceId.']',
-                    $serviceId,
-                    array('type' => 'hidden')
-                )
-                ?>
-                <?php SLN_Form::fieldText(
-                    '_sln_booking[price]['.$serviceId.']',
-                    $servicesData[ $serviceId]['old_price'],
-                    array('type' => 'hidden')
-                )
-                ?>
-                <?php SLN_Form::fieldText(
-                    '_sln_booking[duration]['.$serviceId.']',
-                    $servicesData[ $serviceId]['old_duration'],
-                    array('type' => 'hidden')
-                )
-                ?>
-                <?php SLN_Form::fieldText(
-                    '_sln_booking[break_duration]['.$serviceId.']',
-                    $servicesData[ $serviceId]['old_break_duration'],
-                    array('type' => 'hidden')
-                )
-                ?>
-            </div>
-            <?php if ($isMultipleAttendants || $isAttendants): ?>
-            <div class="col-xs-12 col-sm-3 col-md-3 sln-select">
-                <?php SLN_Form::fieldSelect(
-                    '_sln_booking[attendants][' . $serviceId . ']',
-                    ($bookingService->getAttendant() ?
-                        array($bookingService->getAttendant()->getId() => $bookingService->getAttendant()->getName()) : array('')),
-                    ($bookingService->getAttendant() ? $bookingService->getAttendant()->getId() : ''),
-                    array('attrs' => array('data-service' => $serviceId, 'data-attendant' => '')),
-                    true
-                ) ?>
-            </div>
-            <?php endif ?>
-            <div class="col-xs-12 col-sm-2 col-md-2">
-                <div>
-                    <button class="sln-btn sln-btn--problem sln-btn--big sln-btn--icon sln-icon--trash" data-collection="remove"><?php echo __('Remove', 'salon-booking-system')?></button>
-                </div>
-            </div>
-        </div>
-        <div class="clearfix"></div>
-<?php endforeach ?>
- 
-        <div class="row col-xs-12 col-sm-12 col-md-12 sln-booking-service-action">
-            <?php if ($isMultipleAttendants): ?>
-                <div class="col-xs-12 col-sm-4 col-md-4 col-sm-offset-2 col-md-offset-2 sln-select">
-            <?php else: ?>
-                <div class="col-xs-12 col-sm-4 col-md-4 sln-select">
-            <?php endif; ?>
-                <select class="sln-select" name="_sln_booking_service_select" id="_sln_booking_service_select">
-                    <option value=""><?php _e('Select a service','salon-booking-system') ?></option>
-                <?php
-
-                foreach ($allServices as $service) {
-                    $servicesData[ $service->getId()] = array_merge(
-                        isset($servicesData[ $service->getId() ]) ? $servicesData[ $service->getId() ] : array(),
+            <?php if ($isResourcesEnabled): ?>
+                <div class="sln-booking-service--resources sln-select">
+                    <h5 class="sln-booking-service-line__label"><?php esc_html_e('Resource', 'salon-booking-system') ?></h5>
+                    <p class="sln-no-resources hide"><?php esc_html_e('No resources', 'salon-booking-system') ?></p>
+                    <?php SLN_Form::fieldSelect(
+                        '_sln_booking[services_resources][__service_id__]',
+                        array('__resource_id__' => '__resource_title__'),
+                        '__resource_id__',
                         array(
-                            'title'      => $service->getName() . ' (' . $formatter->money($service->getPrice()) . ') - ' . $service->getDuration()->format('H:i'),
-                            'name'       => $service->getName(),
-                            'price'      => $service->getPrice(),
-                            'duration'   => SLN_Func::getMinutesFromDuration($service->getDuration()),
-                            'break_duration' => SLN_Func::getMinutesFromDuration($service->getBreakDuration()),
-                            'exec_order' => $service->getExecOrder(),
-                            'attendants' => $service->getAttendantsIds()
-                        )
+                            'attrs' => array(
+                                'data-service' => '__service_id__',
+                                'data-resource' => '',
+                                'data-selection' => 'resource-selected'
+                            ),
+                            'no_id' => true
+                        ),
+                        true
+                    ) ?>
+                </div>
+            <?php endif ?>
+            <?php if ($isMultipleAttendants || $isAttendants): ?>
+                <div class="sln-booking-service--attendants sln-select">
+                    <h5 class="sln-booking-service-line__label"><?php esc_html_e('Attendant', 'salon-booking-system') ?></h5>
+                    <p class="sln-alert sln-alert--multiple sln-alert--warning sln-alert--inline hide" data-alert="<?php esc_html_e('more assistant') ?>"></p>
+                    <p class="sln-no-attendant-required hide"><?php esc_html_e('No assistant required', 'salon-booking-system') ?></p>
+                    <?php SLN_Form::fieldSelect(
+                        '_sln_booking[attendants][__service_id__]',
+                        array('__attendant_id__' => '__attendant_name__'),
+                        '__attendant_id__',
+                        array(
+                            'attrs' => array('data-service' => '__service_id__', 'data-attendant' => '', 'data-selection' => 'attendant-selected'),
+                            'no_id' => true
+                        ),
+                        true
+                    ) ?>
+                </div>
+            <?php endif ?>
+            <div class="sln-booking-service--action">
+                <span class="sln-alert sln-alert--fadeinout sln-alert--ok sln-alert--onremove hide"><?php echo esc_html__('Service addded', 'salon-booking-system') ?></span>
+                <button type="button" class="sln-btn sln-btn--big sln-btn--icon sln-btn--icon--left--alt sln-icon--times sln-btn--textonly sln-btn--textonly--emph" data-collection="remove"><?php echo esc_html__('Remove', 'salon-booking-system') ?></button>
+            </div>
+        </div>
+    </div>
+    <?php
+    $lineItem = ob_get_clean();
+    $lineItem = preg_replace("/\r\n|\n/", ' ', $lineItem);
+    ?>
+
+    <?php
+    $at_id = 0;
+    $arr_ids = array();
+    ?>
+
+    <?php foreach ($bookingServices as $bookingService): ?>
+        <?php
+        $at_id = rand(1, 1000);
+        while (in_array($at_id, $arr_ids)) {
+            $at_id = rand(1, 1000);
+        }
+        $arr_ids[] = $at_id;
+        $serviceName = $bookingService->getService()->getName();
+        $serviceId = $bookingService->getService()->getId();
+
+        $servicesData[$serviceId] = array_merge(
+            isset($servicesData[$serviceId]) ? $servicesData[$serviceId] : array(),
+            array(
+                'old_price' => $bookingService->getPrice(),
+                'old_duration' => SLN_Func::getMinutesFromDuration($bookingService->getDuration()),
+                'old_break_duration' => SLN_Func::getMinutesFromDuration($bookingService->getBreakDuration()),
+            )
+        );
+        ?>
+
+        <div class="col-xs-12 sln-booking-service-line <?php if ('highend' == $plugin->getSettings()->getAvailabilityMode()) {
+                                                            echo ' sln-booking-service-line--highend';
+                                                        }
+                                                        if ($isResourcesEnabled) {
+                                                            echo ' sln-booking-service-line--resources';
+                                                        } ?>">
+            <div class="sln-row sln-booking-service-line__content <?php if ('highend' == $plugin->getSettings()->getAvailabilityMode()) {
+                                                                        echo ' sln-booking-service-line__content--highend';
+                                                                    }
+                                                                    if ($isResourcesEnabled) {
+                                                                        echo ' sln-booking-service-line__content--resources';
+                                                                    } ?>">
+                <div class="sln-booking-service--move-line">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+
+                <?php if ('highend' == $plugin->getSettings()->getAvailabilityMode()): ?>
+                    <div class="sln-booking-service--startend">
+                        <div>
+                            <h5 class="sln-booking-service-line__label"><?php esc_html_e('Start at', 'salon-booking-system') ?></h5>
+                            <label class="time"><?php echo $formatter->time($bookingService->getStartsAt()) ?></label>
+                        </div>
+                        <div>
+                            <h5 class="sln-booking-service-line__label"><?php esc_html_e('End at', 'salon-booking-system') ?></h5>
+                            <label class="time"><?php echo $formatter->time($bookingService->getEndsAt()) ?></label>
+                        </div>
+                    </div>
+                <?php endif; ?>
+                <div class="sln-booking-service--itemselection sln-select">
+                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 0.5rem;">
+                        <h5 class="sln-booking-service-line__label" style="margin: 0;"><?php esc_html_e('Service', 'salon-booking-system') ?></h5>
+                        <?php 
+                        // Display quantity for variable duration services at the top-right
+                        $serviceQuantity = $bookingService->getCountServices();
+                        if ($serviceQuantity > 1): 
+                            $serviceDuration = SLN_Func::getMinutesFromDuration($bookingService->getTotalDuration());
+                            $totalServiceDuration = $serviceDuration * $serviceQuantity;
+                        ?>
+                            <div style="font-size: 14px; color: #555; white-space: nowrap; text-align: right;">
+                                <strong><?php esc_html_e('Quantity booked:', 'salon-booking-system'); ?></strong> 
+                                <span style="font-weight: 600; color: #333; margin-left: 0.25rem;"><?php echo esc_html($serviceQuantity) . '/' . esc_html($totalServiceDuration) . '\''; ?></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <?php SLN_Form::fieldSelect(
+                        '_sln_booking[services][]',
+                        $allServicesSelectionArray,
+                        $bookingService->getService()->getId(),
+                        array(
+                            'attrs' => array(
+                                'data-price' => $servicesData[$serviceId]['old_price'],
+                                'data-duration' => $servicesData[$serviceId]['old_duration'],
+                                'data-selection' => 'service-selected',
+                            ),
+                            'no_id' => true,
+                        ),
+                        true
                     );
                     ?>
-                    <option data-id="<?php echo SLN_Form::makeID('sln[service]['.$service->getId().']') ?>"
-                            value="<?php echo $service->getId();?>"
-                    ><strong class="service-name"><?php echo $servicesData[ $service->getId()]['title']; ?></option>
-                    <?php
-                }
-                ?>
-                </select>
-            </div>
+                    <?php SLN_Form::fieldText(
+                        '_sln_booking[service][' . $serviceId . ']',
+                        $serviceId,
+                        array('type' => 'hidden')
+                    )
+                    ?>
+                    <?php SLN_Form::fieldText(
+                        '_sln_booking[price][' . $serviceId . ']',
+                        $servicesData[$serviceId]['old_price'],
+                        array('type' => 'hidden')
+                    )
+                    ?>
+                    <?php SLN_Form::fieldText(
+                        '_sln_booking[duration][' . $serviceId . ']',
+                        $servicesData[$serviceId]['old_duration'],
+                        array('type' => 'hidden')
+                    )
+                    ?>
+                    <?php SLN_Form::fieldText(
+                        '_sln_booking[break_duration][' . $serviceId . ']',
+                        $servicesData[$serviceId]['old_break_duration'],
+                        array('type' => 'hidden')
+                    )
+                    ?>
+                    <?php 
+                    // Persist quantity for variable duration services (hidden field for data persistence only)
+                    $serviceQuantity = $bookingService->getCountServices();
+                    if ($serviceQuantity > 1): 
+                    ?>
+                        <input type="hidden" name="_sln_booking[service_count][<?php echo $serviceId; ?>]" value="<?php echo esc_attr($serviceQuantity); ?>" />
+                    <?php endif; ?>
+                </div>
+                <?php if ($isResourcesEnabled): ?>
+                    <div class="sln-booking-service--resources sln-select">
+                        <h5 class="sln-booking-service-line__label"><?php esc_html_e('Resource', 'salon-booking-system') ?></h5>
+                        <p class="sln-no-resources hide"><?php esc_html_e('No resources', 'salon-booking-system') ?></p>
+                        <?php
+                        $resource  = $bookingService->getResource();
+                        SLN_Form::fieldSelect(
+                            '_sln_booking[services_resources][' . $serviceId . ']',
+                            $resourcesData,
+                            ($resource ? $resource->getId() : ''),
+                            array(
+                                'attrs' => array(
+                                    'data-service'  => $at_id,
+                                    'data-resource' => '',
+                                    'data-selection' => 'resource-selected'
+                                ),
+                                'no_id' => true
+                            ),
+                            true
+                        );
+                        ?>
+                    </div>
+                <?php endif ?>
+                <?php if ($isMultipleAttendants || $isAttendants): ?>
+                    <div class="sln-booking-service--attendants sln-select">
+                        <h5 class="sln-booking-service-line__label"><?php esc_html_e('Attendant', 'salon-booking-system') ?></h5>
+                        <p class="sln-alert sln-alert--multiple sln-alert--warning sln-alert--inline hide" data-alert="<?php esc_html_e('more assistant') ?>"></p>
+                        <p class="sln-no-attendant-required hide"><?php esc_html_e('No assistant required', 'salon-booking-system') ?></p>
+                        <?php
+                        $attendant = $bookingService->getAttendant();
+                        $multipleAttr = is_array($attendant) ? array('multiple' => '') : array();
+                        if (!is_array($attendant) && $attendant) {
+                            $attendantItem = array($attendant->getId() => $attendant->getName());
+                        } elseif (is_array($attendant)) {
+                            $attendantItem = array();
+                            foreach ($attendant as $att) {
+                                $attendantItem[$att->getId()] = $att->getName();
+                            }
+                        }
+                        SLN_Form::fieldSelect(
+                            '_sln_booking[attendants][' . $serviceId . ']' . (is_array($attendant) ? '[]' : ''),
+                            ($attendant ? $attendantItem : array('')),
+                            ($attendant ? array_keys($attendantItem) : ''),
+                            array(
+                                'attrs' => array('data-service' => $serviceId, 'data-attendant' => '', 'data-selection' => 'attendant-selected') + $multipleAttr,
+                                'no_id' => true
+                            ),
+                            true
+                        );
+                        ?>
+                    </div>
+                <?php endif ?>
+                <div class="sln-booking-service--action">
+                    <span class="sln-alert sln-alert--fadeinout sln-alert--ok sln-alert--onremove hide"><?php echo esc_html__('Service addded', 'salon-booking-system') ?></span>
+                    <button type="button" class="sln-btn sln-btn--big sln-btn--icon sln-btn--icon--left--alt sln-icon--times sln-btn--textonly sln-btn--textonly--emph" data-collection="remove"><?php echo esc_html__('Remove', 'salon-booking-system') ?></button>
+                </div>
 
-            <?php if ($isMultipleAttendants || $isAttendants): ?>
-            <div class="col-xs-12 col-sm-3 col-md-3 sln-select">
-                <select class="sln-select" name="_sln_booking_attendant_select" id="_sln_booking_attendant_select">
-                    <option value=""><?php _e('Select an assistant','salon-booking-system') ?></option>
-                </select>
-            </div>
-                <?php /*
-            <?php elseif($isAttendants) : ?>
-            <div class="col-xs-12 col-sm-3 col-md-3 sln-select">
-                <?php SLN_Form::fieldSelect(
-                    '_sln_booking[attendant]',
-                    $attendantsData,
-                    $booking->getAttendant() ? $booking->getAttendant()->getId() : '',
-                    array('empty_value' => __('Select an assistant','salon-booking-system')),
-                    true
-                ) ?>
-            </div> */ ?>
-            <?php endif ?>
-            <div class="col-xs-12 col-sm-2 col-md-2">
-                <button data-collection="addnewserviceline"class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--file">
-                    <?php _e('Add service','salon-booking-system') ?>
-                </button>
             </div>
         </div>
-        <script>
-            var servicesData = '<?php echo addslashes(json_encode($servicesData)); ?>';
-            var attendantsData = '<?php echo addslashes(json_encode($attendantsData)); ?>';
-            var lineItem = '<?php echo $lineItem; ?>';
-        </script>
-    </div>
+    <?php endforeach ?>
 
+    <div class="col-xs-12 sln-booking-service-action">
+    </div>
+    <div class="row">
+        <?php if ($isMultipleAttendants): ?>
+            <div class="col-xs-12 col-sm-5 col-sm-offset-2 col-md-offset-2 sln-booking-service-action__btns">
+            <?php else: ?>
+                <div class="col-xs-12 col-sm-5 col-lg-6 sln-booking-service-action__btns">
+                <?php endif; ?>
+                <button id="sln-addservice" data-collection="addnewserviceline" class="sln-btn sln-btn--main--tonal sln-btn--big sln-btn--icon sln-icon--plus">
+                    <?php esc_html_e('Add a service', 'salon-booking-system') ?>
+                </button>
+                </div>
+                <script>
+                    var servicesData = '<?php echo addslashes(wp_json_encode($servicesData)); ?>';
+                    var attendantsData = '<?php echo addslashes(wp_json_encode(array(0 => __('Select an assistant', 'salon-booking-system')) + $attendantsData)); ?>';
+                    var lineItem = '<?php echo addslashes($lineItem); ?>';
+                    var resourcesData = '<?php echo addslashes(wp_json_encode($resourcesData)); ?>';
+                </script>
+            </div>
+    </div>

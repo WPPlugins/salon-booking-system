@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 class SLN_Admin_Reports_TopCustomersReport extends SLN_Admin_Reports_AbstractReport {
 
@@ -21,7 +22,9 @@ class SLN_Admin_Reports_TopCustomersReport extends SLN_Admin_Reports_AbstractRep
 
 		$ret['labels']['x'] = array(
 				array(
-						'label'  => sprintf(__('Earnings (%s)', 'salon-booking-system'), $this->getCurrencyString()),
+						'label'  => sprintf(
+                            // translators: %s will be replaced by the currency string
+                            __('Earnings (%s)', 'salon-booking-system'), $this->getCurrencyString()),
 						'type'   => 'number',
 						'format_axis' => array(
 								'pattern' => '####.##'.$this->getCurrencySymbol(),

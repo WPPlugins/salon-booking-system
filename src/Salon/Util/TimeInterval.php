@@ -35,7 +35,7 @@ class TimeInterval
 
     public function containsTime(Time $time)
     {
-        return $this->from->isLte($time) && $this->to->isGte($time);
+        return $this->from->isLte($time) && $this->to->isGt($time);
     }
 
     public function containsInterval(TimeInterval $time)
@@ -45,8 +45,6 @@ class TimeInterval
         } else {
             $ret = $this->from->isLte($time->getFrom()) && $this->to->isGte($time->getTo());
         }
-
-        //echo '<br/>'.$time->toString().($ret ? ' ⊂ ' : '⊄').$this->toString();
 
         return $ret;
     }

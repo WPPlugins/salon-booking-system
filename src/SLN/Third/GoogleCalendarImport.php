@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 class SLN_Third_GoogleCalendarImport
 {
     const SUCCESS_COLOR_ID = '10';
@@ -10,11 +10,14 @@ class SLN_Third_GoogleCalendarImport
     const EXCEPTION_CODE_FOR_INVALID_CALENDAR_EVENT     = 1002;
     const EXCEPTION_CODE_FOR_CONFLICTING_CALENDAR_EVENT = 1003;
 
+    const EVENT_DELETED_STATUS = 'cancelled';
+
     private static $googleClientCalendarSyncToken = 'salon_google_client_calendar_sync_token';
 
     private static $instance;
     /** @var SLN_GoogleScope */
     private $gScope;
+    protected $timezone;
 
     public static function launch($gScope)
     {
@@ -31,8 +34,9 @@ class SLN_Third_GoogleCalendarImport
     {
         $this->gScope = $gScope;
 
-        if (defined('DOING_CRON') && $_GET['action'] === 'sln_sync_from_google_calendar') {
+        if (defined('DOING_CRON') && isset($_GET['action']) && $_GET['action'] === 'sln_sync_from_google_calendar') {
             add_action('wp_loaded', array($this, 'syncFull'));
+            add_action('wp_loaded', array($this, 'syncFullShops'));
             add_filter('user_has_cap', array($this, 'userHasCapCallback'), 10, 4);
         }
     }
@@ -50,42 +54,177 @@ class SLN_Third_GoogleCalendarImport
     {
         $gScope = $this->gScope;
 
+        if ( ! $gScope->is_connected() ) {
+            return;
+        }
+
+        // Suppress all email/SMS notifications for the duration of the import so
+        // that Google-driven cancellations, reschedules, and new bookings do not
+        // send automated messages to customers without the salon's explicit action.
+        SLN_Plugin::getInstance()->messages()->setDisabled( true );
+
+        try {
         $syncToken = self::getSyncToken();
         $this->printMsg(sprintf("Current token '%s'", $syncToken));
 
-        $params = array();
+        $showDeletedParams = array(
+           'showDeleted' => true,
+        );
+
+        $params = $showDeletedParams;
+
+	    $now	 = new SLN_DateTime();
+	    $timeMin = $now->sub(new DateInterval('P2M'))->format(DateTime::RFC3339);
+
+	    $showDeletedParams['timeMin'] = $timeMin;
+
         if (!empty($syncToken)) {
             $params['syncToken'] = $syncToken;
-        }
-        try {
-            $gCalendarEvents = $gScope->get_google_service()->events->listEvents(
-                $gScope->google_client_calendar,
-                $params
-            );
-        } catch (Google_Service_Exception $e) {
-            $gCalendarEvents = $gScope->get_google_service()->events->listEvents($gScope->google_client_calendar);
-        }
+        } else {
+	        $params['timeMin'] = $timeMin;
+	    }
 
         $nextPageToken = null;
+
+        try {
+            $timezone = $gScope->get_google_service()->settings->get('timezone')->value;
+            $this->timezone = SLN_Func::createDateTimeZone($timezone);
+        }catch (\Exception $e) {
+            $this->timezone = SLN_TimeFunc::getWpTimezone();
+        }
+
         do {
-            $gCalendarEvents->setNextPageToken($nextPageToken);
+
+            if ($nextPageToken) {
+                $params['pageToken'] = $nextPageToken;
+            }
+
+            try {
+                $gCalendarEvents = $gScope->get_google_service()->events->listEvents(
+                    $gScope->google_client_calendar,
+                    $params
+                );
+            } catch (Google_Service_Exception $e) {
+		        $params = $showDeletedParams;
+                $gCalendarEvents = $gScope->get_google_service()->events->listEvents($gScope->google_client_calendar, $params);
+            }
 
             $gEvents = $gCalendarEvents->getItems();
+
             $this->printMsg(sprintf("Need to process %s events", count($gEvents)));
 
             $this->importBookingsFromGoogleCalendarEvents($gEvents);
 
             $nextPageToken = $gCalendarEvents->getNextPageToken();
+
             $this->printMsg(sprintf("Next page token '%s'", $nextPageToken));
+
         } while ($nextPageToken);
 
         $nextSyncToken = $gCalendarEvents->getNextSyncToken();
+
         $this->printMsg(sprintf("Next sync token '%s'", $syncToken));
 
         self::updateSyncToken($nextSyncToken);
+
+        } finally {
+            SLN_Plugin::getInstance()->messages()->setDisabled( false );
+        }
+    }
+    public function syncFullShops()
+    {
+        global $wpdb;
+        $meta_key = '_sln_shop_google_client_calendar';
+
+        $shops = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s",
+                $meta_key
+            ),
+            ARRAY_A
+        );
+
+        // Suppress notifications for the full shops import (same reason as syncFull).
+        SLN_Plugin::getInstance()->messages()->setDisabled( true );
+
+        try {
+        foreach ($shops as $shop){
+        $gScope = $this->gScope;
+        $gScope->google_client_calendar = $shop['meta_value'];
+        if ( ! $gScope->is_connected() ) {
+            continue;
+        }
+
+        $syncToken = self::getSyncToken();
+        $this->printMsg(sprintf("Current token '%s'", $syncToken));
+
+        $showDeletedParams = array(
+           'showDeleted' => true,
+        );
+
+        $params = $showDeletedParams;
+
+	    $now	 = new SLN_DateTime();
+	    $timeMin = $now->sub(new DateInterval('P2M'))->format(DateTime::RFC3339);
+
+	    $showDeletedParams['timeMin'] = $timeMin;
+
+        if (!empty($syncToken)) {
+            //$params['syncToken'] = $syncToken;
+        } else {
+	        $params['timeMin'] = $timeMin;
+	    }
+
+        $nextPageToken = null;
+
+        try {
+            $timezone = $gScope->get_google_service()->settings->get('timezone')->value;
+            $this->timezone = SLN_Func::createDateTimeZone($timezone);
+        }catch (\Exception $e) {
+            $this->timezone = SLN_TimeFunc::getWpTimezone();
+        }
+
+        do {
+
+            if ($nextPageToken) {
+                $params['pageToken'] = $nextPageToken;
+            }
+
+            try {
+                $gCalendarEvents = $gScope->get_google_service()->events->listEvents(
+                    $gScope->google_client_calendar,
+                    $params
+                );
+            } catch (Google_Service_Exception $e) {
+		        $params = $showDeletedParams;
+                $gCalendarEvents = $gScope->get_google_service()->events->listEvents($gScope->google_client_calendar, $params);
+            }
+
+            $gEvents = $gCalendarEvents->getItems();
+
+            $this->printMsg(sprintf("Need to process %s events", count($gEvents)));
+
+            $this->importBookingsFromGoogleCalendarEvents($gEvents, $shop['post_id']);
+
+            $nextPageToken = $gCalendarEvents->getNextPageToken();
+
+            $this->printMsg(sprintf("Next page token '%s'", $nextPageToken));
+
+        } while ($nextPageToken);
+
+        $nextSyncToken = $gCalendarEvents->getNextSyncToken();
+
+        $this->printMsg(sprintf("Next sync token '%s'", $syncToken));
+
+        self::updateSyncToken($nextSyncToken);
+        }
+
+        } finally {
+            SLN_Plugin::getInstance()->messages()->setDisabled( false );
+        }
     }
 
-    private function importBookingsFromGoogleCalendarEvents($gEvents)
+    private function importBookingsFromGoogleCalendarEvents($gEvents, $shop_id = false)
     {
         if (empty($gEvents)) {
             return;
@@ -94,7 +233,7 @@ class SLN_Third_GoogleCalendarImport
         foreach ($gEvents as $gEvent) {
             $this->eventError = '';
             $this->printMsg(str_repeat('*', 100));
-            $this->importBookingFromGoogleCalendarEvent($gEvent);
+            $this->importBookingFromGoogleCalendarEvent($gEvent, $shop_id);
             $this->printMsg(str_repeat('*', 100));
         }
     }
@@ -102,14 +241,22 @@ class SLN_Third_GoogleCalendarImport
     /**
      * @param Google_Service_Calendar_Event $gEvent
      */
-    private function importBookingFromGoogleCalendarEvent($gEvent)
+    private function importBookingFromGoogleCalendarEvent($gEvent, $shop_id = false)
     {
         $this->printMsg(sprintf("Start processing event '%s' with title '%s'", $gEvent->getId(), $gEvent->getSummary()));
 
         $bookingId = $this->getBookingIdFromEventId($gEvent->getId());
+
+        if (!$bookingId && ( $gEvent->getStatus() === self::EVENT_DELETED_STATUS || preg_match('/(http)/im', $gEvent->getDescription(), $matches) ) ) {
+            return;
+        }
+
         if (!$bookingId) {
             try {
                 $bookingDetails = $this->getBookingDetailsFromGoogleCalendarEvent($gEvent);
+                if(empty($bookingDetails)){
+                    return;
+                }
                 if (empty($bookingDetails['user_id'])) {
                     $this->printMsg("Start creating new user");
                     $bookingDetails['user_id'] = $this->createCustomer($bookingDetails);
@@ -119,7 +266,9 @@ class SLN_Third_GoogleCalendarImport
                 $this->printMsg("Event parsed details:");
                 $this->printMsg(print_r($bookingDetails, true));
                 $this->printMsg("Start creating booking");
-
+                if($shop_id){
+                    $bookingDetails['shop_id'] = $shop_id;
+                }
                 $this->importNewBookingFromGoogleCalendarEvent($gEvent, $bookingDetails);
 
                 $gEvent = $this->gScope->get_google_service()->events->get(
@@ -144,10 +293,58 @@ class SLN_Third_GoogleCalendarImport
             }
         }
         else {
+
+            $booking = new SLN_Wrapper_Booking($bookingId);
+
+            if ($gEvent->getStatus() === self::EVENT_DELETED_STATUS && $booking->getStatus() !== SLN_Enum_BookingStatus::CANCELED) {
+
+                $booking->setStatus(SLN_Enum_BookingStatus::CANCELED);
+
+                $this->printMsg(sprintf("Booking for this event set status to Cancelled '%s'", $bookingId));
+            } else {
+                $localStartTime = new \DateTime($booking->getStartsAt());
+                $googleStartTime = new \DateTime($gEvent->getStart()->getDateTime());
+
+                $localUpdated = new \DateTime(get_post_modified_time('Y-m-d H:i:s', false, $booking->getId()));
+                $googleUpdated = new \DateTime($gEvent->getUpdated());
+                $googleUpdated->setTimezone(SLN_TimeFunc::getWpTimezone());
+
+                $localUpdatedFormatted = $localUpdated->format('Y-m-d H:i:s');
+                $googleUpdatedFormatted = $googleUpdated->format('Y-m-d H:i:s');
+
+                if($localStartTime != $googleStartTime &&  $googleUpdatedFormatted  > $localUpdatedFormatted){
+
+                    $this->updateBookingFromGoogleCalendarEvent($gEvent, $booking);
+                    $this->printMsg(sprintf("Booking update id: '%s'", $booking->getId()));
+                }
+
+            }
+
             $this->printMsg(sprintf("Booking for this event already exist '%s'", $bookingId));
         }
 
         $this->printMsg(sprintf("End processing event '%s'", $gEvent->getId()));
+    }
+
+
+    /**
+     * @param Google_Service_Calendar_Event $gEvent
+     * @param SLN_Wrapper_Booking $booking
+     * @return bool
+     */
+    private function updateBookingFromGoogleCalendarEvent($gEvent, $booking)
+    {
+        $googleStartTime = new \DateTime($gEvent->getStart()->getDateTime());
+
+        wp_update_post(array(
+            'ID' => $booking->getId(),
+            'meta_input'  => array(
+                '_sln_booking_date'      => $googleStartTime->format('Y-m-d'),
+                '_sln_booking_time'      => $googleStartTime->format('H:i'),
+            ),
+        ));
+
+        return true;
     }
 
     /**
@@ -157,7 +354,7 @@ class SLN_Third_GoogleCalendarImport
      */
     private function importNewBookingFromGoogleCalendarEvent($gEvent, $bookingDetails)
     {
-        $date            = new SLN_DateTime($bookingDetails['date'].' '.$bookingDetails['time']);
+        $date            = new SLN_DateTime($bookingDetails['date'].' '.$bookingDetails['time'], SLN_TimeFunc::getWpTimezone());
         $bookingServices = $this->prepareAndValidateBookingServices($bookingDetails);
 
         // create booking
@@ -170,7 +367,7 @@ class SLN_Third_GoogleCalendarImport
             'post_author' => $bookingDetails['user_id'],
             'post_type'   => SLN_Plugin::POST_TYPE_BOOKING,
             'post_title'  => $name.' - '.$dateString,
-            'post_status' => SLN_Enum_BookingStatus::PAY_LATER,
+            'post_status' => 'sln-b-paylater',
             'meta_input'  => array(
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_date'      => $bookingDetails['date'],
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_time'      => $bookingDetails['time'],
@@ -178,13 +375,21 @@ class SLN_Third_GoogleCalendarImport
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_lastname'  => $bookingDetails['last_name'],
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_email'     => !empty($bookingDetails['email']) ? $bookingDetails['email'] : $user->user_email,
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_phone'     => $bookingDetails['phone'],
+                '_'.SLN_Plugin::POST_TYPE_BOOKING.'_sms_prefix'=> $bookingDetails['sms_prefix'],
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_address'   => '',
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_note'      => $bookingDetails['note'],
                 '_sln_calendar_event_id'                       => $gEvent->getId(),
                 '_'.SLN_Plugin::POST_TYPE_BOOKING.'_services'  => $bookingServices->toArrayRecursive(),
             ),
         );
-        $postId  = wp_insert_post($postArr);
+
+	    remove_action('save_post', 'synch_a_booking', 12);
+
+	    $postId  = wp_insert_post($postArr);
+	    if(isset($bookingDetails['shop_id'])){
+	        add_post_meta($postId,'_sln_booking_shop', $bookingDetails['shop_id'], true);
+        }
+	    add_action('save_post', 'synch_a_booking', 12, 2);
 
         if ($postId instanceof WP_Error) {
             throw new ErrorException($postId->get_error_message(), self::EXCEPTION_CODE_FOR_INVALID_CALENDAR_EVENT);
@@ -195,13 +400,14 @@ class SLN_Third_GoogleCalendarImport
         $booking->getBookingServices();
         $booking->evalTotal();
         $booking->evalDuration();
+        //$booking->setStatus(SLN_Enum_BookingStatus::PAY_LATER);
 
         return true;
     }
 
     private function prepareAndValidateBookingServices($bookingDetails)
     {
-        $date = new SLN_DateTime($bookingDetails['date'].' '.$bookingDetails['time']);
+        $date = new SLN_DateTime($bookingDetails['date'].' '.$bookingDetails['time'],SLN_TimeFunc::getWpTimezone());
         $this->validateBookingStartTime($date);
 
         $ah = SLN_Plugin::getInstance()->getAvailabilityHelper();
@@ -245,69 +451,104 @@ class SLN_Third_GoogleCalendarImport
     private function validateBookingServices($ah, $bookingServices)
     {
         $settings               = SLN_Plugin::getInstance()->getSettings();
-        $servicesCount          = $settings->get('services_count');
+        $primaryServicesCount   = $settings->get('primary_services_count');
+        $secondaryServicesCount = $settings->get( 'secondary_services_count' );
         $bookingOffsetEnabled   = $settings->get('reservation_interval_enabled');
         $bookingOffset          = $settings->get('minutes_between_reservation');
         $isMultipleAttSelection = $settings->get('m_attendant_enabled');
 
+    	// $isServicesCountPrimaryServices = $settings->get('is_services_count_primary_services');
+
+        if ($servicesCount) {
+
+            $_services = $bookingServices->getItems();
+
+            // if($isServicesCountPrimaryServices) {
+            $_services = array_filter($_services, function ($bookingService) {
+                return !$bookingService->getService()->isSecondary();
+            });
+            // }
+
+            if (count($_services) >= $primaryServicesCount) {
+            throw new SLN_Exception(
+                sprintf(
+                    // translators: %s will be replaced by the primary services count
+                    esc_html__('You can select up to %d items', 'salon-booking-system'), $primaryServicesCount)
+            );
+            }
+        }
+        if( $secondaryServicesCount ){
+            $_services = array_filter( $services, function( $bookingService ){
+                return $bookingService->getService()->isSecondary();
+            });
+            
+            if( count( $_services ) >= $secondaryServicesCount ){
+                throw new SLN_Exception(
+                    sprintf(
+                        // translators: %s will be replaced by the secondary services count
+                        esc_html__('You can select up to %d items', 'salon-booking-system'), $secondaryServicesCount)
+                );
+            }
+        }
+
         $firstSelectedAttendant = null;
         foreach ($bookingServices->getItems() as $bookingService) {
-            if ($servicesCount && $bookingServices->getPosInQueue($bookingService) > $servicesCount) {
-                throw new SLN_Exception(
-                    sprintf(__('You can select up to %d items', 'salon-booking-system'), $servicesCount)
-                );
-            } else {
-                $serviceErrors = $ah->validateServiceFromOrder($bookingService->getService(), $bookingServices);
-                if (!empty($serviceErrors)) {
-                    throw new SLN_Exception(reset($serviceErrors));
-                }
 
-                if ($bookingServices->isLast($bookingService) && $bookingOffsetEnabled) {
-                    $offsetStart   = $bookingService->getEndsAt();
-                    $offsetEnd     = $bookingService->getEndsAt()->modify('+'.$bookingOffset.' minutes');
-                    $serviceErrors = $ah->validateTimePeriod($offsetStart, $offsetEnd);
+	    $serviceErrors = $ah->validateServiceFromOrder($bookingService->getService(), $bookingServices);
 
-                    if (!empty($serviceErrors)) {
-                        throw new SLN_Exception(reset($serviceErrors));
-                    }
-                }
+	    if (!empty($serviceErrors)) {
+		throw new SLN_Exception(reset($serviceErrors));
+	    }
 
-                $serviceErrors = $ah->validateBookingService($bookingService);
-                if (!empty($serviceErrors)) {
-                    throw new SLN_Exception(reset($serviceErrors));
-                }
+	    if ($bookingServices->isLast($bookingService) && $bookingOffsetEnabled) {
+		$offsetStart   = $bookingService->getEndsAt();
+		$offsetEnd     = $bookingService->getEndsAt()->modify('+'.$bookingOffset.' minutes');
+		$serviceErrors = $ah->validateTimePeriod($offsetStart, $offsetEnd);
 
-                if (!$isMultipleAttSelection) {
-                    if (!$firstSelectedAttendant) {
-                        $firstSelectedAttendant = $bookingService->getAttendant() ?
-                            $bookingService->getAttendant()->getId() : false;
-                    }
-                    if ($bookingService->getAttendant() &&
-                        $bookingService->getAttendant()->getId() != $firstSelectedAttendant
-                    ) {
-                        throw new SLN_Exception(
-                            __(
-                                'Multiple attendants selection is disabled. You must select one attendant for all services.',
-                                'salon-booking-system'
-                            )
-                        );
-                    }
-                }
-                if ($bookingService->getAttendant()) {
-                    $attendantErrors = $ah->validateAttendantService(
-                        $bookingService->getAttendant(),
-                        $bookingService->getService()
-                    );
-                    if (!empty($attendantErrors)) {
-                        throw new SLN_Exception(reset($attendantErrors));
-                    }
+		if (!empty($serviceErrors)) {
+		    throw new SLN_Exception(reset($serviceErrors));
+		}
+	    }
 
-                    $attendantErrors = $ah->validateBookingAttendant($bookingService);
-                    if (!empty($attendantErrors)) {
-                        throw new SLN_Exception(reset($attendantErrors));
-                    }
-                }
+	    $serviceErrors = $ah->validateBookingService($bookingService);
+	    if (!empty($serviceErrors)) {
+		throw new SLN_Exception(reset($serviceErrors));
+	    }
+
+	    if (!$isMultipleAttSelection && !is_array($bookingService->getAttendant())) {
+            if (!$firstSelectedAttendant) {
+                $firstSelectedAttendant = $bookingService->getAttendant() ?
+                $bookingService->getAttendant()->getId() : false;
             }
+            if ($bookingService->getAttendant() &&
+                $bookingService->getAttendant()->getId() != $firstSelectedAttendant
+            ) {
+                throw new SLN_Exception(
+                esc_html__(
+                    'Multiple attendants selection is disabled. You must select one attendant for all services.',
+                    'salon-booking-system'
+                )
+                );
+            }
+	    }
+	    if ($bookingService->getAttendant()) {
+		$attendantErrors = $ah->validateAttendantService(
+		    $bookingService->getAttendant(),
+		    $bookingService->getService()
+		);
+		if (!empty($attendantErrors)) {
+		    throw new SLN_Exception(reset($attendantErrors));
+		}
+
+		if(!is_array($bookingService->getAttendant())){
+            $attendantErrors = $ah->validateBookingAttendant($bookingService, $bookingServices->isLast($bookingService));
+        }else{
+            $attendantErrors = $ah->validateBookingAttendants($bookingService, $bookingServices->isLast($bookingService));
+        }
+		if (!empty($attendantErrors)) {
+		    throw new SLN_Exception(reset($attendantErrors));
+		}
+	    }
         }
     }
 
@@ -325,20 +566,22 @@ class SLN_Third_GoogleCalendarImport
         }
 
         $eventDateTime = $gEvent->getStart()->getDateTime();
+        $timezone = ($eventTimeZone = $gEvent->getStart()->getTimeZone()) ? SLN_Func::createDateTimeZone($eventTimeZone) : $this->timezone;
         if (empty($eventDateTime)) {
             throw new ErrorException('Event start time is null', self::EXCEPTION_CODE_FOR_INVALID_CALENDAR_EVENT);
         }
-        $eventDateTimeString = date('Y-m-d H:i', strtotime($eventDateTime));
-        $localDateTime       = new DateTime($eventDateTimeString);
-        $localTimezone       = SLN_DateTime::getWpTimezoneString();
-        $localDateTime->setTimezone(new DateTimeZone($localTimezone));
 
+        $localDateTime       = SLN_DateTime::createFromFormat ( DateTime::RFC3339 , $eventDateTime, $timezone );
+        $localDateTime->setTimezone(SLN_TimeFunc::getWpTimezone());
         $bookingDetails['date'] = $localDateTime->format('Y-m-d');
         $bookingDetails['time'] = $localDateTime->format('H:i');
-
+        $_bookingDetails = $this->parseGoogleCalendarEventDescription($gEvent->getSummary());
+        if(empty($_bookingDetails)){
+            return null;
+        }
         $bookingDetails = array_merge(
             $bookingDetails,
-            $this->parseGoogleCalendarEventDescription($gEvent->getSummary())
+            $_bookingDetails
         );
 
         $bookingDetails['user_id'] = $this->getCustomerIdByName(
@@ -374,6 +617,7 @@ class SLN_Third_GoogleCalendarImport
             'services'   => array(),
             'email'      => '',
             'phone'      => '',
+            'sms_prefix' => '',
             'note'       => '',
         );
 
@@ -381,12 +625,21 @@ class SLN_Third_GoogleCalendarImport
         $items = array_map('trim', $items);
 
         if (count($items) < 2) {
-            throw new ErrorException("Invalid string. 'First_name last_name, service name' not found", self::EXCEPTION_CODE_FOR_INVALID_CALENDAR_EVENT);
+            return null;
+            // throw new ParseError("Invalid string. 'First_name last_name, service name' not found", self::EXCEPTION_CODE_FOR_INVALID_CALENDAR_EVENT);
         }
 
         $details['services'] = array_filter(array_map('trim', explode('+', $items[1])));
         $details['email']    = isset($items[2]) ? $items[2] : '';
-        $details['phone']    = isset($items[3]) ? $items[3] : '';
+        if(isset($items[3])){
+            $parse_phone = explode(' ', $items[3]);
+            if(count($parse_phone) >= 2 && $parse_phone[0][0] == '+'){
+                $details['sms_prefix'] = $parse_phone[0];
+                $details['phone'] = implode(' ', array_slice($parse_phone, 1));
+            }else{
+                $details['phone'] = $items[3];
+            }
+        }
         $details['note']     = isset($items[4]) ? $items[4] : '';
 
         $details = array_merge($details, $this->parseCustomerName(trim($items[0])));
@@ -467,9 +720,12 @@ class SLN_Third_GoogleCalendarImport
             array('ID' => $user_id, 'first_name' => $values['first_name'], 'last_name' => $values['last_name'], 'role' => SLN_Plugin::USER_ROLE_CUSTOMER)
         );
         add_user_meta($user_id, '_sln_phone', $values['phone']);
+        add_user_meta($user_id, '_sln_sms_prefix', $value['sms_prefix']);
         add_user_meta($user_id, '_sln_address', isset($values['address']) ? $values['address'] : '');
 
-        wp_new_user_notification($user_id, null, 'both');
+        if (!SLN_Plugin::getInstance()->getSettings()->isDisableNewUserWelcomeEmail()) {
+            wp_new_user_notification($user_id, null, 'both');
+        }
 
         return $user_id;
     }
@@ -571,6 +827,7 @@ class SLN_Third_GoogleCalendarImport
 
     private function printMsg($text) {
         echo "{$text}<br/>";
+        SLN_Plugin::addLog($text);
     }
 
     private static function updateSyncToken($syncToken)

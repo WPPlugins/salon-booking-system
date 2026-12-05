@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 
 class SLN_Repository_ServiceRepository extends SLN_Repository_AbstractWrapperRepository
 {
@@ -101,6 +102,40 @@ class SLN_Repository_ServiceRepository extends SLN_Repository_AbstractWrapperRep
         }
 
         return ($min ? $min : new SLN_DateTime('1970-01-01 00:00'));
+    }
+
+    /**
+     * Sort services by drag-and-drop position only (_sln_service_order), ignoring exec_order.
+     * Uses service ID as tiebreaker for stability.
+     *
+     * @param SLN_Wrapper_Service[] $services
+     *
+     * @return SLN_Wrapper_Service[]
+     */
+    public function sortByPosOrder($services)
+    {
+        usort($services, array($this, 'servicePosOrderCmp'));
+
+        return $services;
+    }
+
+    public static function servicePosOrderCmp($a, $b)
+    {
+        if ( ! $a instanceof SLN_Wrapper_Service) {
+            $a = SLN_Plugin::getInstance()->createService($a);
+        }
+        if ( ! $b instanceof SLN_Wrapper_Service) {
+            $b = SLN_Plugin::getInstance()->createService($b);
+        }
+
+        $aPosOrder = (int) $a->getPosOrder();
+        $bPosOrder = (int) $b->getPosOrder();
+
+        if ($aPosOrder !== $bPosOrder) {
+            return $aPosOrder > $bPosOrder ? 1 : -1;
+        }
+
+        return $a->getId() > $b->getId() ? 1 : -1;
     }
 
     /**
@@ -221,33 +256,38 @@ class SLN_Repository_ServiceRepository extends SLN_Repository_AbstractWrapperRep
     public static function groupServicesByCategory($services)
     {
         global $wpdb;
-        $ret        = array(0 => array('term' => false, 'services' => array()));
-        $order      = get_option(SLN_Plugin::CATEGORY_ORDER, '""');
-        $sql        = "SELECT * FROM {$wpdb->term_taxonomy} tt, {$wpdb->terms} t WHERE tt.term_id = t.term_id AND tt.taxonomy = '".SLN_Plugin::TAXONOMY_SERVICE_CATEGORY."' ORDER BY FIELD(t.term_id, $order)";
-        $categories = $wpdb->get_results($sql);
-        foreach ($categories as $cat) {
-            foreach ($services as $s) {
-                $post_terms = get_the_terms($s->getId(), SLN_Plugin::TAXONOMY_SERVICE_CATEGORY);
+        $order = explode(',', get_option(SLN_Plugin::CATEGORY_ORDER, ''));
+        $ret = array(0 => array('term' => false, 'services' => array()));
 
-                if ( ! empty($post_terms)) {
-                    foreach ($post_terms as $post_term) {
-                        if ($post_term->term_id == $cat->term_id) {
-                            $ret[$post_term->term_id]['term']       = $post_term;
-                            $ret[$post_term->term_id]['services'][] = $s;
-                        }
+        foreach ($services as $s) {
+            $post_terms = wp_get_object_terms($s->getId(), SLN_Plugin::TAXONOMY_SERVICE_CATEGORY);
+
+
+            if ( ! empty($post_terms)) {
+                foreach ($post_terms as $post_term) {
+                    $post_term_obj = new SLN_Wrapper_ServiceCategory($post_term);
+                    $order_pos = array_search($post_term->term_id, $order);
+                    if(!is_int($order_pos)){ // if category not fing in order pos
+                        $order_pos = count($order);
+                        $order[] = $post_term->term_id;
                     }
-                } else {
-                    $ret[0]['services'][$s->getId()] = $s;
+                    $order_pos++;
+                    if ($post_term_obj->getId() == $post_term_obj->getId()) {
+                        $ret[$order_pos]['term']       = $post_term_obj;
+                        $ret[$order_pos]['services'][] = $s;
+                    }
                 }
+            } else {
+                $ret[0]['services'][$s->getId()] = $s;
             }
         }
-        if (empty($categories)) {
-            $ret[0]['services'] = $services;
+        foreach($ret as $term_id => &$data){
+            if($term_id !== 0 && count($data['services']) < 2){
+                $ret[0]['services'] = array_merge((array)$ret[0]['services'], $data['services']);
+                $data['services'] = array();
+            }
         }
-        if (empty($ret['0']['services'])) {
-            unset($ret['0']);
-        }
-
+        ksort($ret);
         return $ret;
     }
 }

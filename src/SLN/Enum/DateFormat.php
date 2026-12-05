@@ -1,6 +1,6 @@
 <?php
 
-class SLN_Enum_DateFormat
+class SLN_Enum_DateFormat extends SLN_Enum_AbstractEnum
 {
     const _DEFAULT = 'default';
     const _SHORT   = 'short';
@@ -8,7 +8,7 @@ class SLN_Enum_DateFormat
     const _MDY = 'mm/dd/yyyy';
     const _MYSQL = 'mysql';
 
-    private static $labels = array();
+    protected static $labels = array();
     private static $phpFormats = array(
         self::_DEFAULT => 'd M Y',
         self::_SHORT => 'd/m/Y',
@@ -26,12 +26,13 @@ class SLN_Enum_DateFormat
 
     public static function toArray()
     {
-        return self::$labels;
+        return self::getLabels();
     }
 
     public static function getLabel($key)
-    {
-        return isset(self::$labels[$key]) ? self::$labels[$key] : self::$labels[self::_DEFAULT];
+    {   
+        $labels = self::getLabels();
+        return isset($labels[$key]) ? $labels[$key] : $labels[self::_DEFAULT];
     }
     public static function getPhpFormat($key)
     {
@@ -44,12 +45,9 @@ class SLN_Enum_DateFormat
 
     public static function init()
     {
-        $d = new DateTime;
-        $d = $d->format('U');
+        $d = time();
         foreach(self::$phpFormats as $k => $v){
-            self::$labels[$k] = date_i18n($v,$d); 
+            self::$labels[$k] = SLN_TimeFunc::translateDate($v,$d); 
         }
     }
 }
-
-SLN_Enum_DateFormat::init();

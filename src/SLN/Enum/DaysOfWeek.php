@@ -1,6 +1,6 @@
 <?php
-
-class SLN_Enum_DaysOfWeek
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
+class SLN_Enum_DaysOfWeek extends SLN_Enum_AbstractEnum
 {
     const SUNDAY    = 0;
     const MONDAY    = 1;
@@ -10,16 +10,17 @@ class SLN_Enum_DaysOfWeek
     const FRIDAY    = 5;
     const SATURDAY  = 6;
 
-    private static $labels;
+    protected static $labels;
 
     public static function toArray()
     {
-        return self::$labels;
+        return self::getLabels();
     }
 
     public static function getLabel($key)
     {
-        return isset(self::$labels[$key]) ? self::$labels[$key] : self::$labels[self::SUNDAY];
+        $labels = self::getLabels();
+        return isset($labels[$key]) ? $labels[$key] : $labels[self::SUNDAY];
     }
 
     public static function init()
@@ -35,5 +36,3 @@ class SLN_Enum_DaysOfWeek
         );
     }
 }
-
-SLN_Enum_DaysOfWeek::init();

@@ -1,14 +1,39 @@
-<div class="sln-admin-sidebar mobile">
-<div class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--save sln-update-settings">
-<input type="submit" name="submit" id="submit" class="" value="Update Settings">
-</div>
-<div class="sln-toolbox">
-<button class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--tools sln-toolbox-trigger visible-md-inline-block visible-lg-inline-block">Tools </button>
-<a href="edit.php?post_type=sln_booking" class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--booking">Manage bookings </a>
-<a href="admin.php?page=salon" class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--calendar">Check calendar </a>
-<a href="edit.php?post_type=sln_attendant" class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--assistants">Active assistants </a>
-</div>
-<button class="sln-btn sln-btn--main sln-btn--small--round sln-btn--icon sln-icon--tools sln-toolbox-trigger-mob 
-hidden-md hidden-lg">Tools </button>
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
+?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<div class="sln-admin-sidebar <?php if (!defined("SLN_VERSION_PAY") || !SLN_VERSION_PAY) {
+									echo " sln-admin-sidebar--free";
+								} ?>">
+	<div class="sln-update-settings__wrapper">
+		<div class="sln-btn sln-btn--main sln-btn--big sln-btn--fullwidth sln-btn--icon sln-icon--save sln-update-settings">
+			<input type="submit" name="submit" id="submit" class="" value="Update Settings">
+		</div>
+	</div>
+
+	<?php if (!defined("SLN_VERSION_PAY") || !SLN_VERSION_PAY) {
+	?>
+		<!-- <div class="sln-admin-banner">
+		<div class="col-md4"></div>
+		<div class="col-md4">
+
+			<div class="sln-promo-message">
+
+
+			</div>
+
+
+		</div>
+		<div class="col-md4"></div>
+	</div> -->
+	<?php } ?>
+	<?php if (! in_array(SLN_Plugin::USER_ROLE_WORKER,  wp_get_current_user()->roles)): ?>
+		<div class="sln-help-button__block">
+			<button class="sln-help-button sln-btn sln-btn--nobkg sln-btn--big sln-btn--icon sln-icon--helpchat sln-btn--icon--al visible-md-inline-block visible-lg-inline-block"><?php esc_html_e('Do you need help ?', 'salon-booking-system') ?></button>
+			<button class="sln-help-button sln-btn sln-btn--mainmedium sln-btn--small--round sln-btn--icon  sln-icon--helpchat sln-btn--icon--al hidden-md hidden-lg"><?php esc_html_e('Do you need help ?', 'salon-booking-system') ?> </button>
+		</div>
+	<?php endif; ?>
 </div>
 <div class="clearfix"></div>

@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 class SLN_Metabox_Helper
 {
     public static function updateMetas($post_id, $meta)
@@ -8,10 +8,29 @@ class SLN_Metabox_Helper
             $meta_value = get_post_meta($post_id, $meta_key, true);
             if ($new_meta_value && $new_meta_value != $meta_value) {
                 update_post_meta($post_id, $meta_key, $new_meta_value);
-            } elseif ('' == $new_meta_value && $meta_value) {
+            } elseif (empty($new_meta_value) && !empty($meta_value)) {
                 delete_post_meta($post_id, $meta_key, $meta_value);
             }
         }
+    }
+
+    public static function isMetaNewForPost($post_id, $meta) {
+        // except _sln_booking_services (it changes after evalBookingServices())
+        // exclude _sln_booking_soap_notes key (its notes for admins)
+        $is_new = false;
+        $excluded_meta_keys = array('_sln_booking_services', '_sln_booking_dont_notify_customer', '_sln_booking_soap_notes');
+        foreach ($meta as $meta_key => $new_meta_value) {
+            $meta_value = get_post_meta($post_id, $meta_key, true);
+            if(in_array($meta_key, $excluded_meta_keys)) {
+                continue;
+            }
+            if (($new_meta_value && $new_meta_value != $meta_value) ||
+            (empty($new_meta_value) && $meta_value)) {
+                $is_new = true;
+                break;
+            }
+        }
+        return $is_new;
     }
 
     public static function processRequest($postType, $fieldList)
@@ -28,10 +47,15 @@ class SLN_Metabox_Helper
         return '_' . $postType . '_' . $key;
     }
 
+    public static function transformFieldKey($str = '')
+    {
+        return strtolower(preg_replace('/[^a-zA-Z0-9]/', '_', trim($str)));
+    }
+
     public static function isValidRequest($postType, $post_id, $post)
     {
         if (!isset($_POST[$postType . '_details_meta_nonce']) || !wp_verify_nonce(
-                $_POST[$postType . '_details_meta_nonce'],
+                sanitize_text_field(wp_unslash($_POST[$postType . '_details_meta_nonce'])),
                 $postType
             )
         ) {
@@ -82,4 +106,4 @@ class SLN_Metabox_Helper
     <?php
     }
 
-} 
+}

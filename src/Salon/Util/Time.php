@@ -1,6 +1,8 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 namespace Salon\Util;
+
 
 use SLN_Func;
 use SLN_Plugin;
@@ -8,6 +10,8 @@ use SLN_Plugin;
 class Time
 {
     private $time;
+
+    private static $settingsInterval;
 
     /**
      * @param $time
@@ -18,7 +22,7 @@ class Time
     {
         if ($time instanceof Time) {
             $ret = $time;
-        } elseif ($time instanceof \DateTime) {
+        } elseif ($time instanceof \DateTime || $time instanceof \DateTimeImmutable) {
             $ret = new Time($time->format('H:i'));
         } else {
             $ret = new Time($time);
@@ -35,20 +39,20 @@ class Time
     }
 
     private static function parseStr($str){
-        if($str == '23:59') return 24*60;
+
+	if($str == '23:59') return 24*60;
+
         if ( ! strpos($str, ':')) {
-            throw new \Exception('bad time value'.$str);
+            throw new \Exception('bad time value'.esc_html($str));
         }
 
-        $x = explode(':', $str);
-
-        return ($x[0] * 60) + $x[1];
+        return (strtok($str, ':') * 60) + strtok(':');
     }
 
     public function __construct($str)
     {
         if (is_int($str)) {
-            $this->time = self::parseStr(self::parseInt($str));
+            $this->time = $str;
         } else {
             $this->time = self::parseStr($str);
             if (empty($this->time)) {
@@ -67,7 +71,7 @@ class Time
      */
     public function toDateTime()
     {
-        return new \DateTime('1970-01-01 '.$this->toString());
+        return new \SLN_DateTime('1970-01-01 '.$this->toString());
     }
 
     /**
@@ -190,7 +194,7 @@ class Time
 
     public function getMinutes()
     {
-        return $this->time - $this->getHours() * 60;
+        return $this->time % 60;
     }
 
     /**
@@ -202,14 +206,14 @@ class Time
      */
     public static function increment(Time $time, $interval = null, $negative = false)
     {
-        $interval = self::bindInterval($interval);
+	$interval = self::bindInterval($interval);
         if ($interval == 0) {
             return $time;
         }
         $m = $negative ? ($time->toMinutes() - $interval) : ($time->toMinutes() + $interval);
         $h = floor($m / 60);
 
-        return new Time(SLN_Func::zerofill($h).':'.SLN_Func::zerofill($m % 60));
+        return new Time($m);
     }
 
     /**
@@ -220,10 +224,16 @@ class Time
     private static function bindInterval($interval = null)
     {
         if ($interval === null) {
-            $interval = SLN_Plugin::getInstance()->getSettings()->getInterval();
+
+	    if (!self::$settingsInterval) {
+		self::$settingsInterval = SLN_Plugin::getInstance()->getSettings()->getInterval();
+	    }
+
+	    $interval = self::$settingsInterval;
+
         } elseif ($interval instanceof Time) {
             $interval = $interval->toMinutes();
-        } elseif ($interval instanceof \DateTime) {
+        } elseif ($interval instanceof \DateTime || $interval instanceof \DateTimeImmutable) {
             $interval = Time::create($interval)->toMinutes();
         }
 
@@ -240,9 +250,12 @@ class Time
     {
         foreach ($times as $k => $t) {
             $t = $t instanceof Time ? $t : Time::create($t);
+            $debugMessage = __( 'Check the duration time.', 'salon-booking-system' );
             if ( ! self::checkTimeDuration($times, $t, $duration)) {
                 unset($times[$k]);
+                $debugMessage .= ' '. __( 'Duration time equale:', 'salon-booking-system' ). $duration. '.';
             }
+            \SLN_Helper_Availability_AdminRuleLog::getInstance()->addLog( $t->toDateTime()->format( 'H:i' ), self::checkTimeDuration( $times, $t, $duration), $debugMessage );
         }
 
         return $times;

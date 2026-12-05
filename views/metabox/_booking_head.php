@@ -1,3 +1,6 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+ // phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 <style type="text/css">
     #post-preview, #view-post-btn,
     #misc-publishing-actions #visibility,
@@ -6,10 +9,17 @@
         display: none;
     }
 </style>
+
 <script type="text/javascript">
     jQuery(function () {
-        jQuery('#_sln_booking_status, #post_status').change(function () {
+        jQuery('#_sln_booking_status, #post_status').on('change', function () {
             jQuery('#_sln_booking_status, #post_status').val(jQuery(this).val());
         });
+        <?php if(isset($_GET['action']) && 'duplicate' == $_GET['action']): ?>
+            jQuery(document).ready(function(){
+                console.log(<?php echo get_post($_GET['post'])->post_author ?>);
+                jQuery('#post_author').val(<?php echo get_post($_GET['post'])->post_author ?>);
+            })
+        <?php endif; ?>
     });
 </script>

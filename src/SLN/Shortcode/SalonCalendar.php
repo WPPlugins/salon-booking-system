@@ -1,7 +1,12 @@
 <?php // algolplus
-
+// phpcs:ignoreFile WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 class SLN_Shortcode_SalonCalendar {
+
 	const NAME = 'salon_booking_calendar';
+
+        const VISIBILITY_PUBLIC  = 'public';
+        const DEFAULT_SHOW_DAYS  = 7;
+        const NAV_PAGES          = 4; // how many pages of dates to pre-render
 
 	private $plugin;
 	private $attrs;
@@ -24,17 +29,19 @@ class SLN_Shortcode_SalonCalendar {
 		$obj = new self(SLN_Plugin::getInstance(), $attrs);
 
 		$ret = $obj->execute();
-		SLN_TimeFunc::endRealTimezone();
+		SLN_TimeFunc::endRealTimezone(	);
 		return $ret;
 	}
 
 	public function execute()
 	{
-		if (!is_user_logged_in()) {
-			return wp_login_form();
-		}
+            $visibility = isset($this->attrs['visibility']) ? $this->attrs['visibility'] : '';
 
-		return $this->getContentFull();
+            if (!is_user_logged_in() && $visibility !== self::VISIBILITY_PUBLIC) {
+                return wp_login_form();
+            }
+
+            return $this->getContentFull();
 	}
 
 	public function getContentFull() {
@@ -50,48 +57,67 @@ class SLN_Shortcode_SalonCalendar {
     }
 
     private function prepareContentData() {
+
+	do_action('sln_salon_calendar_shortcode_before', $this->attrs);
+
         $plugin    = $this->plugin;
         $formatter = $plugin->format();
 
         $ret = array();
 
-        $colors   = array();
-        $statuses = SLN_Enum_BookingStatus::toArray();
-        foreach($statuses as $k => $status) {
-            $colors[] = SLN_Enum_BookingStatus::getColor($k);
+        $showDays = self::DEFAULT_SHOW_DAYS;
+
+        if (isset($this->attrs['days'])) {
+            $showDays = (int)$this->attrs['days'];
         }
-        $colors = array_values(array_unique($colors));
 
-        $timestamp = current_time('timestamp');
-        for ($i = 1; $i <= 7; $i++) {
-            $key = date('Y-m-d', $timestamp);
-            $ret['dates'][$key] = date('l', $timestamp) . ' / ' . $formatter->date($key);
-            $timestamp = strtotime('+1 day', $timestamp);
+        $totalDays = $showDays * self::NAV_PAGES;
+
+        $datetime = SLN_TimeFunc::currentDateTime();
+        for ($i = 1; $i <= $totalDays; $i++) {
+            $ret['dates'][] = clone $datetime;
+            $datetime= $datetime->modify('+1 day');
         }
-        unset($timestamp);
+        unset($datetime);
 
+        $ret['page_size'] = $showDays;
 
-        /** @var SLN_Wrapper_Attendant[] $assistants */
-        $assistants = $plugin->getRepository(SLN_Plugin::POST_TYPE_ATTENDANT)->get();
+	$assistantsIDs = array();
+
+        $criteria = array();
+	/** @var SLN_Wrapper_Attendant[] $assistants */
+	if(!empty($this->attrs['assistants'])){
+	    $assistantsIDs	    = explode(",", $this->attrs['assistants']);
+	    $criteria ['@wp_query'] = array( 'post__in' =>  $assistantsIDs);
+	}
+
+	$criteria = apply_filters('sln_salon_calendar_shortcode_assistants_query_args', $criteria, $this->attrs);
+
+        $repo       = $plugin->getRepository(SLN_Plugin::POST_TYPE_ATTENDANT);
+        $assistants = $repo->sortByPos($repo->get($criteria));
         $attData    = array();
         foreach($assistants as $k => $assistant) {
             $attData[$assistant->getId()] = array(
                 'name'   => $assistant->getTitle(),
-                'color'  => $colors[$k % count($colors)],
+		'img'    => get_the_post_thumbnail_url($assistant->getId()),
                 'events' => array(),
             );
         }
 
-        $bookings = $this->buildBookings();
+        $bookings = $this->buildBookings($totalDays);
         /** @var SLN_Wrapper_Booking $b */
         foreach($bookings as $b) {
             if ($plugin->getSettings()->isMultipleAttendantsEnabled() && $plugin->getSettings()->getAvailabilityMode() === 'highend') {
                 foreach($b->getBookingServices()->getItems() as $bookingService) {
-                    if ($bookingService->getAttendant()) {
+                    if ($bookingService->getAttendant() && ( !$assistantsIDs || in_array($bookingService->getAttendant()->getId(), $assistantsIDs) )) {
                         $date = $bookingService->getStartsAt()->format('Y-m-d');
                         $attData[$bookingService->getAttendant()->getId()]['events'][$date][] = array(
-                            'title' => $plugin->format()->time($bookingService->getStartsAt()) . ' - ' . $b->getDisplayName(),
-                            'desc'  => $bookingService->getService()->getName() . '<br/><br/><strong>' . SLN_Enum_BookingStatus::getLabel($b->getStatus()) . '</strong>',
+                            'time'        => $plugin->format()->time($bookingService->getStartsAt()),
+                            'time_end'    => $plugin->format()->time($b->getEndsAt()),
+                            'title'       => $b->getDisplayName(),
+                            'services'    => array($bookingService->getService()->getName()),
+                            'status'      => SLN_Enum_BookingStatus::getLabel($b->getStatus()),
+                            'status_type' => SLN_Enum_BookingStatus::getColor($b->getStatus()),
                         );
                     }
                 }
@@ -100,15 +126,29 @@ class SLN_Shortcode_SalonCalendar {
                 $rows = array();
                 foreach($b->getBookingServices()->getItems() as $bookingService) {
                     if ($bookingService->getAttendant()) {
-                        $rows[$bookingService->getAttendant()->getId()][] = $bookingService->getService()->getName();
+                    	if(is_array($bookingService->getAttendant())){
+                    		foreach($bookingService->getAttendant() as $att){
+                    			if(!$assistantsIDs || in_array($att->getId(), $assistantsIDs)){
+                    				$rows[$att->getId()][] = $bookingService->getService()->getName();
+                    			}
+                    		}
+                    	}else{
+                    		if(!$assistantsIDs || in_array($bookingService->getAttendant()->getId(), $assistantsIDs)){
+                    			$rows[$bookingService->getAttendant()->getId()][] = $bookingService->getService()->getName();
+                    		}
+                    	}
                     }
                 }
 
                 foreach($rows as $attId => $services) {
                     $date = $b->getStartsAt()->format('Y-m-d');
                     $attData[$attId]['events'][$date][] = array(
-                        'title' => $plugin->format()->time($b->getStartsAt()) . ' - ' . $b->getDisplayName(),
-                        'desc'  => implode('<br/>', $services) . '<br/><br/><strong>' . SLN_Enum_BookingStatus::getLabel($b->getStatus()) . '</strong>',
+                        'time'        => $plugin->format()->time($b->getStartsAt()),
+                        'time_end'    => $plugin->format()->time($b->getEndsAt()),
+                        'title'       => $b->getDisplayName(),
+                        'services'    => $services,
+                        'status'      => SLN_Enum_BookingStatus::getLabel($b->getStatus()),
+                        'status_type' => SLN_Enum_BookingStatus::getColor($b->getStatus()),
                     );
                 }
             }
@@ -116,10 +156,12 @@ class SLN_Shortcode_SalonCalendar {
 
         $ret['attendants'] = $attData;
 
+	$ret['attrs'] = $this->attrs;
+
         return $ret;
     }
 
-	private function buildBookings()
+	private function buildBookings($showDays)
 	{
 		$statuses = SLN_Enum_BookingStatus::toArray();
 		unset($statuses[SLN_Enum_BookingStatus::CANCELED], $statuses[SLN_Enum_BookingStatus::ERROR]);
@@ -128,29 +170,29 @@ class SLN_Shortcode_SalonCalendar {
 		/** @var SLN_Repository_BookingRepository $repo */
 		$repo = $this->plugin->getRepository(SLN_Plugin::POST_TYPE_BOOKING);
 
-		$ret  = $repo->get(
-			array(
-				'@wp_query'   => array(
-					'post_status' => $statuses,
-					'meta_query'  => array(
-						'relation' => 'AND',
-						array(
-							'key'     => '_sln_booking_date',
-							'value'   => current_time('Y-m-d'),
-							'type'    => 'DATE',
-							'compare' => '>=',
-						),
-						array(
-							'key'     => '_sln_booking_date',
-							'value'   => date('Y-m-d', strtotime('+7 days', current_time('timestamp'))),
-							'type'    => 'DATE',
-							'compare' => '<',
-						)
+		$args = apply_filters('sln_salon_calendar_shortcode_bookings_query_args', array(
+			'@wp_query'   => array(
+				'post_status' => $statuses,
+				'meta_query'  => array(
+					'relation' => 'AND',
+					array(
+						'key'     => '_sln_booking_date',
+						'value'   => current_time('Y-m-d'),
+						'type'    => 'DATE',
+						'compare' => '>=',
 					),
+					array(
+						'key'     => '_sln_booking_date',
+						'value'   => SLN_TimeFunc::currentDateTime()->modify(sprintf('+%s days', $showDays))->format('Y-m-d'),
+						'type'    => 'DATE',
+						'compare' => '<',
+					)
 				),
-				'@query' => array(),
-			)
-		);
+			),
+			'@query' => array(),
+		), $this->attrs);
+
+		$ret  = $repo->get($args);
 
 		usort($ret, array($this, 'orderBy'));
 

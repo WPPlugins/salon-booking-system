@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 abstract class SLN_Admin_AbstractPage
 {
     const PAGE = '';
@@ -45,4 +45,13 @@ abstract class SLN_Admin_AbstractPage
         );
         add_action($pagename, array($this, 'enqueueAssets'), 0);
     }
+
+    public function in_admin_header() {
+	if (isset($_GET['page']) && $_GET['page'] == static::PAGE) {
+	    echo '<div class="sln-help-button-in-header-page">';
+	    echo $this->plugin->loadView('admin/help');
+	    echo '</div>';
+	}
+    }
+
 }

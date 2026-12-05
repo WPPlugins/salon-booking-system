@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 /**
  * @var $plugin SLN_Plugin
  */
@@ -7,46 +10,56 @@ $row = null;
 $key = 'holiday';
 $label = __('Holidays days', 'salon-booking-system');
 $block = __(
-    'Set one or more rules for your holidays.<br /> Users will not be able to make reservation during these periods',
-    'salon-booking-system'
+	'Set one or more rules for your holidays.<br /> Users will not be able to make reservation during these periods',
+	'salon-booking-system'
 );
 if (!is_array($holidays)) {
-    $holidays = array();
+	$holidays = array();
 }
+$aiSetupUrl = admin_url('admin.php?page=' . SLN_Admin_AISetup::PAGE);
 ?>
-<div class="sln-box--sub sln-booking-holiday-rules row">
-    <div class="col-xs-12">
-        <h2 class="sln-box-title"><?php echo $label ?> <span class="block"><?php echo $block ?></span></h2>
-    </div>
-    <div class="sln-booking-holiday-rules-wrapper">
-        <?php $n = 0;
-        foreach ($holidays as $k => $row): $n++; ?>
-            <?php echo $plugin->loadView(
-                'settings/_holiday_row',
-                array(
-                    'prefix' => $base."[$k]",
-                    'row' => $row,
-                    'rulenumber' => $n,
-                )
-            ); ?>
-        <?php endforeach ?>
-    </div>
-    <div class="col-xs-12">
-        <button data-collection="addnewholiday"
-                class="sln-btn sln-btn--main sln-btn--big sln-btn--icon sln-icon--file"><?php _e(
-                'Add new',
-                'salon-booking-system'
-            ) ?>
-        </button>
-    </div>
-    <div data-collection="prototype" data-count="<?php echo count($holidays) ?>">
-        <?php echo $plugin->loadView(
-            'settings/_holiday_row',
-            array(
-                'prefix' => $base."[__new__]",
-                'row' => array(),
-                'rulenumber' => 'New',
-            )
-        ); ?>
-    </div>
+<div id="sln-holidays_days" class="sln-box sln-box--main sln-booking-holiday-rules sln-box--haspanel">
+	<h2 class="sln-box-title sln-box__paneltitle"><?php echo esc_attr($label); ?>
+		<span class="block"><?php echo $block ?></span>
+		<span class="block" style="margin-top:0.5em;">
+			<a href="<?php echo esc_url($aiSetupUrl); ?>">
+				<?php esc_html_e('Prefer to describe holidays in chat? Open AI Setup', 'salon-booking-system'); ?>
+			</a>
+		</span>
+	</h2>
+	<div class="collapse sln-box__panelcollapse">
+		<div class="row">
+			<div class="sln-booking-holiday-rules-wrapper">
+			<?php $n = 0;
+				foreach ($holidays as $k => $row):
+					$n++;
+					echo $plugin->loadView(
+										'settings/_holiday_row',
+										array(
+											'prefix' => esc_attr($base) . "[$k]",
+											'row' => $row,
+											'rulenumber' => esc_attr($n),
+										)
+					);
+				endforeach;
+			?>
+			</div>
+			<div class="col-xs-12 sln-box__actions">
+				<button data-collection="addnewholiday"
+						class="sln-btn sln-btn--main--tonal sln-btn--big sln-btn--icon sln-icon--file"><?php esc_html_e('Add new','salon-booking-system')?>
+				</button>
+			</div>
+			<div data-collection="prototype" data-count="<?php echo count($holidays) ?>">
+				<?php echo $plugin->loadView(
+											'settings/_holiday_row',
+											array(
+												'prefix' => $base . "[__new__]",
+												'row' => array(),
+												'rulenumber' => 'New',
+											)
+				); ?>
+			</div>
+		</div>
+	</div>
 </div>
+

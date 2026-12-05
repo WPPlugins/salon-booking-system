@@ -1,20 +1,12 @@
 <?php
-/**
- * @var SLN_Wrapper_Booking $booking
- */
-?>
+if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-<?php
-$discounts = SLB_Discount_Helper_Booking::getBookingDiscounts($booking);
-/** @var SLB_Discount_Wrapper_Discount $discount */
-$discount = reset($discounts);
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 ?>
-<div class="col-md-2 col-sm-4">
-	<div class="form-group sln-input--simple">
-		<label for=""><?php _e('Discount applied', 'salon-booking-system'); ?></label>
-
-		<div>
-			<label><?php echo $discount->getAmountString(); ?></label>
-		</div>
+<div class="sln-box__fl__item sln-input--simple sln-box__fl__item--full sln-booking-discounts">
+	<div class="form-group sln-input--simple sln-booking-discounts--infotext">
+		<?php foreach ($discounts as $discount): ?>
+		    <label for=""><?php esc_html_e('Discount applied', 'salon-booking-system'); ?>: <span><?php echo esc_attr($discount->getAmountString()); ?></span></label>
+		<?php endforeach; ?>
 	</div>
 </div>

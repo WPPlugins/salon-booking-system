@@ -1,10 +1,12 @@
 <?php
+// phpcs:ignoreFile WordPress.PHP.DevelopmentFunctions.error_log_print_r
 
 class SLN_Action_Sms_Fake extends SLN_Action_Sms_Abstract
 {
-    public function send($to, $message)
+    public function send($to, $message, $sms_prefix = '')
     {
         $message = print_r(array($to, $message),true);
-        wp_mail(SLN_Plugin::getInstance()->getSettings()->getSalonEmail(), 'sms verification', $message);
+        $headers = 'From: '.SLN_Plugin::getInstance()->getSettings()->getSalonName().' <'.SLN_Plugin::getInstance()->getSettings()->getSalonEmail().'>'."\r\n";
+        wp_mail(SLN_Plugin::getInstance()->getSettings()->getSalonEmail(), 'sms verification', $message, $headers);
     }
 }

@@ -1,32 +1,53 @@
-<div class="row sln-attendant">
-    <div
-        class="col-xs-2 col-sm-1 sln-radiobox sln-steps-check sln-attendant-check <?php echo $isChecked ? 'is-checked' : '' ?>">
-        <?php SLN_Form::fieldRadioboxForGroup($field, $field, $attendant->getId(), $isChecked, $settings) ?>
-    </div>
-    <div class="col-xs-4 col-sm-3 col-md-3 sln-steps-thumb sln-attendant-thumb">
-        <?php echo $thumb ?>
-    </div>
-    <div class="col-xs-6 visible-xs-block">
-        <label for="<?php echo $elemId ?>">
-            <h3 class="sln-steps-name sln-attendant-name"><?php echo $attendant->getName(); ?></h3>
-        </label>
-    </div>
-    <div class="col-xs-12 col-sm-8 col-md-8">
-        <div class="row sln-steps-info sln-attendant-info">
-            <div class="col-md-12 hidden-xs">
-                <label for="<?php echo $elemId ?>">
-                    <h3 class="sln-steps-name sln-attendant-name"><?php echo $attendant->getName(); ?></h3>
-                </label>
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
+$isMulti = $plugin->getSettings()->isMultipleAttendantsEnabled();
+?>
+<label for="<?php echo esc_attr($elemId); ?>" class="sln-list__item <?php if ($isMulti) { echo 'sln-list--multiple__item'; } ?> sln-attendant">
+    <?php if ($thumb): ?>
+        <div class="sln-list__item__thumb">
+            <?php echo $thumb; ?>
+        </div>
+    <?php endif ?>
+    <div class="sln-list__item__content">
+        <h3 class="sln-steps-name sln-attendant-name sln-list__item__name"><?php echo esc_attr($attendant->getName()); ?></h3>
+        <?php
+            $string = $attendant->getContent();
+            $incipit = array_shift(explode("\n", wordwrap($string, 50)));
+            $more = str_replace($incipit, '', $string) ;
+        ?>
+        <p class="sln-steps-description sln-attendant-description sln-list__item__description <?php if (!empty($more)) { echo "sln-list__item__description__toggle"; } ?>">
+            <?php
+            echo esc_attr($incipit);
+            if (!empty($more) && !$isMulti) {
+                echo ' <span class="sln-list__item__description__breakdots">...</span> <span class="sln-list__item__description__more">' . esc_attr($more) . '</span>';
+            } else if (!empty($more) && $isMulti)  {
+                echo ' <span class="sln-list__item__description__breakdots">...</span>';
+            }
+            ?>
+        </p>
+        <div class="sln-service__info sln-list__item__info">
+            <div>
+            <?php
+            if($plugin->getSettings()->get('hide_prices') != '1'){
+                include 'service_variable_price.php';
+            }
+            ?>
             </div>
         </div>
-        <div class="row sln-steps-description sln-attendant-description">
-            <div class="col-md-12">
-                <label for="<?php echo $elemId ?>">
-                    <p><?php echo $attendant->getContent() ?></p>
-                </label>
-            </div>
+    </div>
+    <div class="sln-service__action sln-list__item__action">
+        <div class="sln-radiobox sln-steps-check sln-attendant-check <?php $isChecked  ? 'is-checked' : '' ?>">
+            <?php SLN_Form::fieldRadioboxForGroup($field, $field, $attendant->getId(), $isChecked, $settings) ?>
         </div>
     </div>
-    <?php echo $tplErrors ?>
-</div>
-<div class="clearfix"></div>
+        <?php if ($isMulti) : ?>
+        <span class="sln-list__item__content--add">
+            <p class="sln-steps-description sln-attendant-description sln-list__item__description sln-list__item__description__toggle">
+                <?php echo esc_attr($string); ?>
+            </p>
+        </span>
+        <?php endif ?>
+    <?php echo $tplErrors; ?>
+</label>

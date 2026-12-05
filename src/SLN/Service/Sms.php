@@ -10,15 +10,15 @@ class SLN_Service_Sms
         $this->plugin = $plugin;
     }
 
-    public function send($number, $message)
+    public function send($number, $message, $sms_prefix = '')
     {
         try {
             $provider = SLN_Enum_SmsProvider::getService(
                 $this->plugin->getSettings()->get('sms_provider'),
                 $this->plugin
             );
-            $provider->send($number, $message);
-        } catch (SLN_Action_Sms_Exception $e) {
+            $provider->send($number, trim($message), $sms_prefix);
+        } catch (Exception $e) {
             $this->exception = $e;
         }
     }
@@ -39,5 +39,10 @@ class SLN_Service_Sms
     public function getException()
     {
         return $this->exception;
+    }
+
+    public function clearError()
+    {
+        $this->exception = null;
     }
 }

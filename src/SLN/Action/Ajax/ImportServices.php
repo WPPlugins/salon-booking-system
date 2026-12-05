@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 
 class SLN_Action_Ajax_ImportServices extends SLN_Action_Ajax_AbstractImport
 {
@@ -69,9 +70,8 @@ class SLN_Action_Ajax_ImportServices extends SLN_Action_Ajax_AbstractImport
         update_post_meta($postID, '_sln_service_secondary', $data['is_secondary']);
         update_post_meta($postID, '_sln_service_secondary_display_mode', $data['secondary_mode']);
         update_post_meta($postID, '_sln_service_attendants', $data['no_assistant']);
-	    if (!empty($data['external_id'])) {
-		    update_post_meta($postID, '_sln_service_external_id', $data['external_id']);
-	    }
+
+	    update_post_meta($postID, '_sln_service_external_id', $data['external_id'] ? $data['external_id'] : $data['name']);
 
 	    $secondaryParents = array();
 	    $parents = explode('|', $data['secondary_parents']);

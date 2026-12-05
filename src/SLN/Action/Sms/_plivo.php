@@ -1,5 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 // try to use HTTP/Request2 else use curl
 if ((@include 'HTTP/Request2.php') == 'OK') {
     define("PLIVO_USE_CURL", FALSE);
@@ -82,7 +84,7 @@ class RestAPI {
         );
 
         if ($method == "POST") {
-            $json_params = json_encode($params);
+            $json_params = wp_json_encode($params);
             $options[CURLOPT_POSTFIELDS] = $json_params;
             $options[CURLOPT_POST] = TRUE;
             array_push($headers, "Content-Type:application/json");
@@ -111,7 +113,7 @@ class RestAPI {
             $req = new HTTP_Request2($url, HTTP_Request2::METHOD_POST);
             $req->setHeader('Content-type: application/json');
             if ($params) {
-                $req->setBody(json_encode($params));
+                $req->setBody(wp_json_encode($params));
             }
         } else if (!strcmp($method, "GET")) {
             $req = new HTTP_Request2($url, HTTP_Request2::METHOD_GET);

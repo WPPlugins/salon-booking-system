@@ -1,11 +1,12 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 class SLN_Action_Ajax_UpdateUser extends SLN_Action_Ajax_Abstract
 {
     public function execute()
     {
-       if(!current_user_can( 'manage_salon' )) throw new Exception('not allowed');
-       $result = $this->getResult($_POST['s']);
+       if(!$this->authorizeSalonAjax()) throw new Exception('not allowed');
+       $result = $this->getResult(sanitize_text_field(wp_unslash( $_POST['s'] )));
        if(!$result){
            $ret = array(
                'success' => 0,
@@ -25,14 +26,12 @@ class SLN_Action_Ajax_UpdateUser extends SLN_Action_Ajax_Abstract
         $number = 1;
         $u = new WP_User($id);
         if(!$u) return;
-        $values = array(
-            'id' => $u->ID,
-            'firstname' => $u->user_firstname,
-            'lastname'  => $u->user_lastname,
-            'email'     => $u->user_email,
-            'phone'     => get_user_meta($u->ID, '_sln_phone', true),
-            'address'     => get_user_meta($u->ID, '_sln_address', true)
-        );
+        $values = [ 'id' => $u->ID, ];
+        foreach (SLN_Enum_CheckoutFields::forBookingAndCustomer()->appendSmsPrefix() as $key => $field){
+            $values[$key] = $field->getValue($u->ID);
+        }
+        $values['admin_url'] = add_query_arg(array('page' => 'salon-customers', 'id' => $u->ID), admin_url( "admin.php" ));
+        $values['score']     = (new SLN_Wrapper_Customer($id))->getFidelityScore();
         return $values;
     }
 }

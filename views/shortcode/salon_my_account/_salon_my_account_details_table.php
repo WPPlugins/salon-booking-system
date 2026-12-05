@@ -1,17 +1,22 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
+?>
 <table class="table">
 	<thead>
 	<tr>
-		<td><?php _e('ID','salon-booking-system');?></td>
-		<td><?php _e('When','salon-booking-system');?></td>
-		<td><?php _e('Services','salon-booking-system');?></td>
+		<td><?php esc_html_e('ID','salon-booking-system');?></td>
+		<td><?php esc_html_e('When','salon-booking-system');?></td>
+		<td><?php esc_html_e('Services','salon-booking-system');?></td>
 		<?php if($data['attendant_enabled']): ?>
-			<td><?php _e('Assistants','salon-booking-system');?></td>
+			<td><?php esc_html_e('Assistants','salon-booking-system');?></td>
 		<?php endif; ?>
 		<?php if(!$data['hide_prices']): ?>
-			<td><?php _e('Price','salon-booking-system');?></td>
+			<td><?php esc_html_e('Price','salon-booking-system');?></td>
 		<?php endif; ?>
-		<td><?php _e('Status','salon-booking-system');?></td>
-		<td><?php _e('Action','salon-booking-system');?></td>
+		<td><?php esc_html_e('Status','salon-booking-system');?></td>
+		<td><?php esc_html_e('Action','salon-booking-system');?></td>
 	</tr>
 	</thead>
 	<tbody>

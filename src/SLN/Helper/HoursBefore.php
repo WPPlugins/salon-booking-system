@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.PHP.DevelopmentFunctions.error_log_print_r
 class SLN_Helper_HoursBefore
 {
     private $settings;
@@ -28,21 +28,27 @@ class SLN_Helper_HoursBefore
         if ($this->to) {
             $this->toString = $txt[$this->to];
         }
-        $now = new SLN_DateTime(date('Y-m-d H:i:00'));
-        $tmp = $now->format('i');
-        $i             = SLN_Plugin::getInstance()->getSettings()->getInterval();
-        $diff = $tmp % $i;
-        if($diff > 0)
-            $now->modify('+'.( $i - $diff).' minutes');
-        $this->fromDate = $now;
-        //$now->setTime($now->format('H'), $minutes);
-        $this->toDate = $now2 = clone $now;
+        // Add the minimum notice first, then round up to the next slot.
+        // Rounding first added up to one extra interval on top of the
+        // minimum (at 14:03 with 20-min slots and a 5-min minimum the
+        // first slot was 14:40 instead of 14:20).
+        $now = new SLN_DateTime(SLN_TimeFunc::date('Y-m-d H:i:00'));
         if ($this->from) {
             $now->modify($this->from);
         }
+        $now = SLN_Func::alignDateTimeToInterval($now, SLN_Plugin::getInstance()->getSettings()->getInterval());
+        $this->fromDate = $now;
+        $this->toDate = $now2 = clone $now;
         if ($this->to) {
             $now2->modify($this->to);
         }
+
+        //fix for days, month, weeks times of day
+
+        if (!strstr($this->to, 'minutes') && !strstr($this->to, 'hour')) {
+            $this->toDate->setTime(23, 59, 59)->modify('-1 day');
+        }
+
         $str = $this->getHoursBeforeString();
         SLN_Plugin::addLog(__CLASS__.'Initialized with'.print_r($str,true));
 

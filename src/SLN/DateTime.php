@@ -3,17 +3,12 @@
 class SLN_DateTime extends DateTime
 {
     public static $Format = 'Y-m-d H:i:s';
- 
-    public function formatWithWordpress($format){
-        return date_i18n($format, $this->format('U'));
+
+    function __construct($time = "now", $timezone = null){
+        if(null === $timezone || $timezone instanceof DateTimeZone !== true) $timezone = self::getWpTimezone();
+        $time = preg_replace('/[^[:print:]]/', '', $time);
+        return parent::__construct($time, $timezone);
     }
-    public function formatLocal($format){
-        $off = get_option('gmt_offset');
-        $this->modify(($off > 0 ? '+'.$off : $off).' hours');
-        $ret = parent::format($format);
-        $this->modify(($off > 0 ? '-'.$off : '+'.abs($off) ).' hours');
-        return $ret;
-    } 
 
     public function __toString()
     {
@@ -21,41 +16,54 @@ class SLN_DateTime extends DateTime
     }
 
     public static function getWpTimezone() {
-        $timezone = get_option( 'timezone_string' );
-        if( empty( $timezone ) ) {
-            $timezone = sprintf( 'UTC%+.4g', get_option( 'gmt_offset', 0 ) );
+        static $static_wp_timezone;
+        if(null === $static_wp_timezone ){
+            if(!self::getTimezoneWpSettingsOption() && function_exists('wp_timezone')){
+                $static_wp_timezone = wp_timezone();
+                return $static_wp_timezone;
+            }
+            $static_wp_timezone = new DateTimeZone( self::getWpTimezoneString() );
         }
-        return $timezone;
+        return $static_wp_timezone;
     }
 
     public static function getWpTimezoneString() {
-        // if site timezone string exists, return it
-        if ($timezone = get_option('timezone_string'))
-            return $timezone;
+        static $static_timezone_string;
 
-        // get UTC offset, if it isn't set then return UTC
-        if (0 === ($utc_offset = get_option('gmt_offset', 0)))
-            return 'UTC';
+        if(null === $static_timezone_string ){
 
-        // adjust UTC offset from hours to seconds
-        $utc_offset *= 3600;
+            $timezone_string = self::getTimezoneWpSettingsOption();
 
-        // attempt to guess the timezone string from the UTC offset
-        if ($timezone = timezone_name_from_abbr('', $utc_offset, 0)) {
-            return $timezone;
-        }
-
-        // last try, guess timezone string manually
-        $is_dst = date('I');
-
-        foreach (timezone_abbreviations_list() as $abbr) {
-            foreach ($abbr as $city) {
-                if ($city['dst'] == $is_dst && $city['offset'] == $utc_offset)
-                    return $city['timezone_id'];
+            if ( $timezone_string ) {
+                $static_timezone_string = $timezone_string;
+                return $static_timezone_string;
             }
-        }
 
-        // fallback to UTC
-        return 'UTC';
+            if(function_exists('wp_timezone_string')){
+                $static_timezone_string = wp_timezone_string();
+                return $static_timezone_string;
+            }
+
+            $offset  = (float) get_option( 'gmt_offset' );
+            $hours   = (int) $offset;
+            $minutes = ( $offset - $hours );
+
+            $sign      = ( $offset < 0 ) ? '-' : '+';
+            $abs_hour  = abs( $hours );
+            $abs_mins  = abs( $minutes * 60 );
+            $tz_offset = sprintf( '%s%02d:%02d', $sign, $abs_hour, $abs_mins );
+
+            $static_timezone_string = $tz_offset;
+        }
+        return $static_timezone_string;
     }
+
+    public static function getTimezoneObjectFromWpSettingsOption() {
+       return  new DateTimeZone(self::getTimezoneWpSettingsOption());
+    }
+
+    public static function getTimezoneWpSettingsOption() {
+       return apply_filters('sln.date_time.get_timezone_wp_settings_option', get_option('timezone_string'));
+    }
+
 }

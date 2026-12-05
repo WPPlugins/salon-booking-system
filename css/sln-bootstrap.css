@@ -5173,7 +5173,7 @@
 .sln-salon-bs-wrap .label,
 .sln-calendar--wrapper .label {
   display: inline;
-  padding: .2em .6em .3em;
+  padding: 0.2em 0.6em 0.3em;
   font-size: 75%;
   font-weight: bold;
   line-height: 1;
@@ -5181,7 +5181,7 @@
   text-align: center;
   white-space: nowrap;
   vertical-align: baseline;
-  border-radius: .25em;
+  border-radius: 0.25em;
 }
 #sln-salon a.label:hover,
 #sln-salon--admin a.label:hover,
@@ -6748,10 +6748,10 @@
   background-color: transparent;
   border: 0;
 }
-#sln-salon body:not(.wp-admin) .hidden,
-#sln-salon--admin body:not(.wp-admin) .hidden,
-.sln-salon-bs-wrap body:not(.wp-admin) .hidden,
-.sln-calendar--wrapper body:not(.wp-admin) .hidden {
+#sln-salon .hidden,
+#sln-salon--admin .hidden,
+.sln-salon-bs-wrap .hidden,
+.sln-calendar--wrapper .hidden {
   display: none !important;
   visibility: hidden !important;
 }

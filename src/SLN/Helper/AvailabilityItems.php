@@ -59,8 +59,19 @@ class SLN_Helper_AvailabilityItems {
 			}
 		}
 		if ( ! $ret ) {
-			// case 3 fake item always on
-			$ret[] = new SLN_Helper_AvailabilityItemNull( array() );
+			// case 3: no rules matched this date.
+			// Only inject the "always open" null rule when NO real rules are configured at all
+			// (i.e. $this->items contains only the constructor-injected AvailabilityItemNull).
+			// If real rules exist but none cover this date, the correct behaviour is to return
+			// an empty subset so callers treat the date as unavailable (fail-closed).
+			// Falling back to always-open here was the bug that let bookings slip through when
+			// a date-range rule expired or a weekday was left unchecked.
+			$hasRealRules = ! empty( $this->items )
+				&& ! ( $this->items[0] instanceof SLN_Helper_AvailabilityItemNull );
+
+			if ( ! $hasRealRules ) {
+				$ret[] = new SLN_Helper_AvailabilityItemNull( array() );
+			}
 		}
 
 		return $ret;
@@ -76,24 +87,24 @@ class SLN_Helper_AvailabilityItems {
 
 		for ( $i = 0; $i < count( $ranges['from'] ); $i ++ ) {
 			for ( $j = 0; $j < count( $ranges['from'] ); $j ++ ) {
-				if ( $j === $i ) {
+				if ( $j === $i || ! isset( $ranges['from'][ $i ] ) || ! isset( $ranges['from'][ $j ] ) ) {
 					continue;
 				}
 
 				$first  = array( 'from' => $ranges['from'][ $i ], 'to' => $ranges['to'][ $i ] );
 				$second = array( 'from' => $ranges['from'][ $j ], 'to' => $ranges['to'][ $j ] );
-				if ( strtotime( $second['to'] ) >= strtotime( $first['from'] ) && strtotime( $second['to'] ) <= strtotime(
+				if ( SLN_TimeFunc::strtotime( $second['to'] ) >= SLN_TimeFunc::strtotime( $first['from']) && SLN_TimeFunc::strtotime( $second['to']) <= SLN_TimeFunc::strtotime(
 						$first['to']
 					)      // end of 2nd range in 1st range
-				     || strtotime( $first['to'] ) >= strtotime( $second['from'] ) && strtotime( $first['to'] ) <= strtotime(
+				     || SLN_TimeFunc::strtotime( $first['to']) >= SLN_TimeFunc::strtotime( $second['from']) && SLN_TimeFunc::strtotime( $first['to']) <= SLN_TimeFunc::strtotime(
 						$second['to']
 					)   // or end of 1st range in 2nd range
 				) {
 					// 2 ranges merge into one
-					$ranges['from'][ $i ] = ( strtotime( $first['from'] ) <= strtotime(
+					$ranges['from'][ $i ] = ( SLN_TimeFunc::strtotime( $first['from']) <= SLN_TimeFunc::strtotime(
 						$second['from']
 					) ? $first['from'] : $second['from'] );
-					$ranges['to'][ $i ]   = ( strtotime( $first['to'] ) >= strtotime(
+					$ranges['to'][ $i ]   = ( SLN_TimeFunc::strtotime( $first['to']) >= SLN_TimeFunc::strtotime(
 						$second['to']
 					) ? $first['to'] : $second['to'] );
 					unset( $ranges['from'][ $j ], $ranges['to'][ $j ] );
@@ -123,10 +134,10 @@ class SLN_Helper_AvailabilityItems {
 						/** @var SLN_Helper_AvailabilityItem $item */
 						$data   = $item->getData();
 						$offset = $this->getOffset();
-						if ( isset( $data['days'][ $i + 1 ] ) && ! empty( $data['days'][ $i + 1 ] ) ) {
+						if ( isset( $data['days'][ $i + 1 ] ) && ! empty( $data['days'][ $i + 1 ] ) && (!isset($data['select_specific_dates']) || !$data['select_specific_dates']) ) {
 							$weekDayRule = array( 'from' => $data['from'], 'to' => $data['to'] );
 							foreach ( $weekDayRule['to'] as &$time ) {
-								$time = date( 'H:i', strtotime( $time ) - $offset * 60 );
+								$time = ( new SLN_DateTime($time))->sub(new DateInterval('PT'.($offset * 60).'S'))->format('H:i');
 							}
 
 							$weekDayRules['from'] = ( isset( $weekDayRules['from'] ) ? array_merge(
@@ -166,34 +177,34 @@ class SLN_Helper_AvailabilityItems {
 	 *
 	 * @return bool
 	 */
-	public function isValidDatetimeDuration( DateTime $date, DateTime $duration ) {
+	public function isValidDatetimeDuration( DateTime $date, DateTime $duration, SLN_Wrapper_ServiceInterface $service=null ) {
 		$time     = Time::create( $date );
 		$day      = Date::create( $date );
 		$duration = Time::create( $duration );
-		$ret      = $this->isValidTimeDuration( $day, $time, $duration );
+		$ret      = $this->isValidTimeDuration( $day, $time, $duration, $service );
 		if ( $time->isMidnight() ) {
 			$yester = $day->getPrevDate();
-			$ret    = $ret || $this->isValidTimeDuration( $yester, Time::create( '24:00' ), $duration );
+			$ret    = $ret || $this->isValidTimeDuration( $yester, Time::create( '24:00' ), $duration, $service );
 		}
 		return $ret;
 	}
 
-	public function isValidDatetime( DateTime $date ) {
+	public function isValidDatetime( DateTime $date, SLN_Wrapper_ServiceInterface $service=null ) {
 		$time = Time::create( $date );
 		$day  = Date::create( $date );
-		$ret  = $this->isValidTime( $day, $time );
+		$ret  = $this->isValidTime( $day, $time, $service );
 		if ( $time->isMidnight() ) {
 			$yester = $day->getPrevDate();
-			$ret    = $ret || $this->isValidTime( $yester, Time::create( '24:00' ) );
+			$ret    = $ret || $this->isValidTime( $yester, Time::create( '24:00' ), $service );
 		}
 
 		return $ret;
 	}
 
-	public function isValidDate( Date $day ) {
+	public function isValidDate( Date $day, SLN_Wrapper_ServiceInterface $service=null ) {
 		$items = $this->getDateSubset( $day );
 		foreach ( $items as $av ) {
-			if ( $av->isValidDate( $day ) ) {
+			if ( $av->isValidDate( $day, $service ) ) {
 				return true;
 			}
 		}
@@ -201,14 +212,14 @@ class SLN_Helper_AvailabilityItems {
 		return false;
 	}
 
-	private function isValidTime( Date $date, Time $time ) {
+	private function isValidTime( Date $date, Time $time, SLN_Wrapper_ServiceInterface $service=null ) {
 		if ( $this->getOffset() ) {
 			return $this->isValidTimeDuration( $date, $time, Time::create( $this->getOffset() ) );
 		}
 		$items = $this->getDateSubset( $date );
 		foreach ( $items as $av ) {
 			if (
-				$av->isValidDate( $date )
+				$av->isValidDate( $date, $service )
 				&& $av->isValidTime( $time )
 			) {
 				return true;
@@ -225,12 +236,12 @@ class SLN_Helper_AvailabilityItems {
 	 *
 	 * @return bool
 	 */
-	private function isValidTimeDuration( Date $date, Time $time, Time $duration ) {
+	private function isValidTimeDuration( Date $date, Time $time, Time $duration, SLN_Wrapper_ServiceInterface $service=null ) {
 		$interval = new TimeInterval( $time, $time->add( $duration ) );
-		return $this->isValidTimeInterval( $date, $interval );
+		return $this->isValidTimeInterval( $date, $interval, $service );
 	}
 
-	private function isValidTimeInterval( Date $date, TimeInterval $interval ) {
+	private function isValidTimeInterval( Date $date, TimeInterval $interval, SLN_Wrapper_ServiceInterface $service=null ) {
 		if ( $interval->isOvernight() ) {
 			$tomorrow = $date->getNextDate();
 
@@ -240,7 +251,7 @@ class SLN_Helper_AvailabilityItems {
 		} else {
 			$items = $this->getDateSubset( $date );
 			foreach ( $items as $av ) {
-				if ( $av->isValidDate( $date ) && $av->isValidTimeInterval( $interval ) ) {
+				if ( $av->isValidDate( $date, $service ) && $av->isValidTimeInterval( $interval ) ) {
 					return true;
 				}
 			}
@@ -266,8 +277,8 @@ class SLN_Helper_AvailabilityItems {
 				$item['to_date']   = null;
 			} else {
 				$item['always']    = false;
-				$item['from_date'] = SLN_TimeFunc::evalPickedDate( $item['from_date'] );
-				$item['to_date']   = SLN_TimeFunc::evalPickedDate( $item['to_date'] );
+				$item['from_date'] = SLN_TimeFunc::evalPickedDate( sanitize_text_field($item['from_date']) );
+				$item['to_date']   = SLN_TimeFunc::evalPickedDate( sanitize_text_field($item['to_date']) );
 			}
 		}
 
@@ -296,15 +307,15 @@ class SLN_Helper_AvailabilityItems {
 			$this->items,
 			function ( $carry, SLN_Helper_AvailabilityItem $item ) {
 				foreach ( $item->getTimes() as $t ) {
-					$carry[] = strtotime( '1970-01-01' . $t->getFrom() );
-					$carry[] = strtotime( '1970-01-01' . $t->getTo() );
+					$carry[] = SLN_TimeFunc::strtotime( '1970-01-01' . $t->getFrom());
+					$carry[] = SLN_TimeFunc::strtotime( '1970-01-01' . $t->getTo());
 				}
 
 				return $carry;
 			},
 			array()
 		);
-		$ret   = array( date( 'H:i', min( $times ) ), date( 'H:i', max( $times ) ) );
+		$ret   = array( SLN_TimeFunc::date( 'H:i', min( $times ) ), SLN_TimeFunc::date( 'H:i', max( $times ) ) );
 		if ( $ret[1] == '00:00' ) {
 			$ret[1] = '24:00';
 		}

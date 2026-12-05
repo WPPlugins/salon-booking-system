@@ -1,4 +1,5 @@
 <?php // algolplus
+// phpcs:ignoreFile WordPress.Security.NonceVerification.Missing
 
 class SLN_Shortcode_SalonMyAccount_Details
 {
@@ -54,6 +55,7 @@ class SLN_Shortcode_SalonMyAccount_Details
 						),
 						'hide_prices' => $this->plugin->getSettings()->get('hide_prices'),
 						'attendant_enabled' => $this->plugin->getSettings()->get('attendant_enabled'),
+                                                'customer_timezone' => isset($_POST['customer_timezone']) ? $_POST['customer_timezone'] : '',
 					)
 			);
 		}
@@ -73,6 +75,18 @@ class SLN_Shortcode_SalonMyAccount_Details
 		$historyEnds  = count($historyItems) <= $this->perPage;
 		$historyItems = array_slice($historyItems, 0, $this->perPage);
 
+		$currentUser  = wp_get_current_user();
+		$userInitials = '';
+		foreach (array($currentUser->user_firstname, $currentUser->user_lastname) as $namePart) {
+			if ($namePart !== '') {
+				$userInitials .= function_exists('mb_substr') ? mb_substr($namePart, 0, 1) : substr($namePart, 0, 1);
+			}
+		}
+		if ($userInitials === '') {
+			$userInitials = function_exists('mb_substr') ? mb_substr($currentUser->display_name, 0, 1) : substr($currentUser->display_name, 0, 1);
+		}
+		$userInitials = function_exists('mb_strtoupper') ? mb_strtoupper($userInitials) : strtoupper($userInitials);
+
 		return $this->render('shortcode/salon_my_account/salon_my_account_details',
 				array(
 					'new' => array(
@@ -90,12 +104,17 @@ class SLN_Shortcode_SalonMyAccount_Details
 					'seconds_before_cancellation' => $this->plugin->getSettings()->get('hours_before_cancellation') * 3600,
 					'gen_phone' => $this->plugin->getSettings()->get('gen_phone'),
 					'cancelled' => !empty($_POST['option']) && $_POST['option'] = 'cancelled' ? true : false,
-					'user_name' => wp_get_current_user()->user_firstname,
+					'user_name' => $currentUser->user_firstname,
+					'user_initials' => $userInitials,
 					'gen_name' => $this->plugin->getSettings()->get('gen_name'),
 					'hide_prices' => $this->plugin->getSettings()->get('hide_prices'),
 					'attendant_enabled' => $this->plugin->getSettings()->get('attendant_enabled'),
-					'pay_enabled' => $this->plugin->getSettings()->get('pay_enabled'),
-					'booking_url' => get_post_permalink( $this->plugin->getSettings()->getPayPageId() ),
+					'pay_enabled' => $this->plugin->getSettings()->isPayEnabled(),
+					'booking_url' => $this->plugin->getSettings()->getPayPageId() ? get_post_permalink( $this->plugin->getSettings()->getPayPageId() ) : null,
+					'is_form_steps_alt_order' => $this->plugin->getSettings()->isFormStepsAltOrder(),
+					'customer_timezone' => isset($_POST['customer_timezone']) ? $_POST['customer_timezone'] : '',
+                                        'customer_fidelity_score_enabled' => $this->plugin->getSettings()->get('enable_customer_fidelity_score'),
+                                        'customer_fidelity_score' => (new SLN_Wrapper_Customer(get_current_user_id()))->getFidelityScore(),
 				)
 		);
 	}
@@ -117,8 +136,23 @@ class SLN_Shortcode_SalonMyAccount_Details
     private function prepareBooking($booking) {
         $format = $this->plugin->format();
         $serviceNames = array();
-        foreach($booking->getServices() as $s){
-            $serviceNames[] = $s->getName();
+        foreach($booking->getBookingServices()->getItems() as $s){
+			if(!empty($s->getAttendant())){
+				if(is_array($s->getAttendant())){
+					$attendant = array();
+					foreach($s->getAttendant() as $att){
+						$attendant[] = $att->getName();
+					}
+					$attendant = implode(' ', $attendant);
+				}else{
+					$attendant = $s->getAttendant()->getName();
+				}
+			}
+            $serviceNames[] = array(
+				'name' => $s->getService()->getName(),
+				'attendant' => !empty($attendant) ? $attendant : null,
+				'price' => $format->moneyFormatted($s->getPrice()),
+			);
         }
 
 		$total = $format->moneyFormatted($booking->getAmount());
@@ -132,13 +166,13 @@ class SLN_Shortcode_SalonMyAccount_Details
         $comments = get_comments("post_id={$bId}&type=sln_review");
         $comment  = isset($comments[0]) ? $comments[0] : null;
 
+        $timezone = $this->plugin->getSettings()->isDisplaySlotsCustomerTimezone() && isset($_POST['customer_timezone']) ? $_POST['customer_timezone'] : '';
 		return array(
             'id'          => $bId,
-            'date'        => $format->date($booking->getStartsAt()),
-            'time'        => $format->time($booking->getStartsAt()),
-            'timestamp'   => strtotime($booking->getStartsAt()),
-            'services'    => implode("<br>", $serviceNames),
-            'assistant'   => $booking->getAttendantsString(),
+            'date'        => $format->date($timezone ? $booking->getStartsAt()->setTimezone(SLN_Func::createDateTimeZone($timezone)) : $booking->getStartsAt()),
+            'time'        => $format->time($timezone ? $booking->getStartsAt()->setTimezone(SLN_Func::createDateTimeZone($timezone)) : $booking->getStartsAt()),
+            'timestamp'   => $booking->getStartsAt()->getTimestamp(),
+            'services'    => $serviceNames,
             'total'       => $total,
             'status'      => SLN_Enum_BookingStatus::getLabel($booking->getStatus()),
             'status_code' => $booking->getStatus(),

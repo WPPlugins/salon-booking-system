@@ -1,4 +1,5 @@
 <?php // algolplus
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 class SLN_Action_Ajax_SetBookingRating extends SLN_Action_Ajax_Abstract
 {
@@ -10,8 +11,13 @@ class SLN_Action_Ajax_SetBookingRating extends SLN_Action_Ajax_Abstract
 			return array( 'redirect' => wp_login_url());
 		}
 
+		if (!$this->isValidSalonAjaxNonce()) {
+			$this->addError(__('Invalid security token. Please refresh the page and try again.', 'salon-booking-system'));
+			return array('errors' => $this->getErrors());
+		}
+
 		if (isset($_POST['score']) && isset($_POST['comment'])) {
-			$booking = SLN_Plugin::getInstance()->createBooking($_POST['id']);
+			$booking = SLN_Plugin::getInstance()->createBooking(intval($_POST['id']));
 
 			$available = $booking->getUserId() == get_current_user_id();
 
@@ -19,14 +25,15 @@ class SLN_Action_Ajax_SetBookingRating extends SLN_Action_Ajax_Abstract
 
 				$rating = $booking->getRating();
 				if( !$rating ) {
-					$booking->setRating($_POST['score']);
+					$booking->setRating(intval($_POST['score']));
 
 					wp_insert_comment(array(
-						'comment_author' => wp_get_current_user()->display_name,
+						'comment_author' => wp_get_current_user()->first_name . ' ' . wp_get_current_user()->last_name,
 						'comment_author_email' => wp_get_current_user()->user_email,
-						'comment_content' => sanitize_text_field($_POST['comment']),
+						'comment_content' => sanitize_text_field(wp_unslash($_POST['comment'])),
 						'comment_post_ID' => intval($_POST['id']),
 						'comment_type' => 'sln_review',
+						'comment_approved' => get_option('comment_moderation') ? '0' : '1',
 					));
 
 					$args = compact('booking');

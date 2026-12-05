@@ -22,14 +22,44 @@ class SLB_Discount_Helper_DiscountItems
      * @return false|SLB_Discount_Wrapper_Discount
      */
     public function getDiscountForBB($bb) {
-        $customer = new SLN_Wrapper_Customer(get_current_user_id());
+        $customer = new SLN_Wrapper_Customer(get_current_user_id(), false);
 
         $bookingServices = $bb->getBookingServices();
+        $bookingAttende = $bb->getAttendantsIds();
+
+        // DEFENSIVE CHECK: Ensure booking has services before accessing first item
+        // Prevents: FATAL_ERROR: Call to a member function getStartsAt() on null
+        // This can happen if booking creation timing issues occur or services are empty
+        if (!$bookingServices || $bookingServices->getCount() === 0) {
+            SLN_Plugin::addLog('SLB_Discount: No booking services found, cannot calculate discount');
+            return false;
+        }
 
         $first = $bookingServices->getFirstItem();
-        $date  = $first->getStartsAt()->format('Y-m-d H:i:s');
+        
+        // DEFENSIVE CHECK: Ensure first item exists before calling methods on it
+        if (!$first) {
+            SLN_Plugin::addLog('SLB_Discount: First booking service is null, cannot calculate discount');
+            return false;
+        }
+        
+        $date  = $first->getStartsAt()->getTimestamp();
+        $isShopEnabled = false;
+        $isShopEnabled = apply_filters('sln_is_shops_enabled',$isShopEnabled);
 
-        return $this->getDiscountForBooking($date, $bookingServices, $customer);
+        if($isShopEnabled){
+            $discount = $this->getDiscountForBooking($date, $bookingServices, $customer, $bookingAttende);
+            if($discount){
+                $bookingShops =  $bb->getShopsIds();
+                $discountShops = $discount->geShopsIds();
+
+                $errors   = $discount->validateDiscountForShops($bookingShops,$discountShops);
+                if(!empty($errors)){
+                    return false;
+                }
+            }
+        }
+        return $this->getDiscountForBooking($date, $bookingServices, $customer, $bookingAttende);
     }
 
     /**
@@ -39,7 +69,7 @@ class SLB_Discount_Helper_DiscountItems
      *
      * @return false|SLB_Discount_Wrapper_Discount
      */
-    public function getDiscountForBooking($date, $bookingServices, $customer) {
+    public function getDiscountForBooking($date, $bookingServices, $customer, $bookingAttende) {
         if (!$bookingServices->getCount()) {
             return false;
         }
@@ -53,7 +83,7 @@ class SLB_Discount_Helper_DiscountItems
                 $valid = false;
             }
             else {
-                $valid = $item->isValidDiscountFull($date, $bookingServices, $customer);
+                $valid = $item->isValidDiscountFull($date, $bookingServices, $customer, $bookingAttende);
             }
 
             if (!$valid) {
@@ -82,7 +112,7 @@ class SLB_Discount_Helper_DiscountItems
      */
     public static function buildDiscountItems($discounts = null) {
         if (is_null($discounts)) {
-            $discounts = SLN_Plugin::getInstance()->getRepository(SLB_Discount_Plugin::POST_TYPE_DISCOUNT)->getAll();
+            $discounts = SLN_Plugin::getInstance()->getRepository(SLB_Discount_Plugin::POST_TYPE_DISCOUNT)->getAll(array('post_status' => 'publish'));
         }
         return new self($discounts);
     }
@@ -94,8 +124,8 @@ class SLB_Discount_Helper_DiscountItems
      * @return int
      */
     public static function cmpByDiscountPostDate($a, $b) {
-        $timestampA = strtotime($a->getPostDate());
-        $timestampB = strtotime($b->getPostDate());
+        $timestampA = $a->getPostDate();
+        $timestampB = $b->getPostDate();
         if ($timestampA > $timestampB) {
             return 1;
         }
@@ -109,10 +139,12 @@ class SLB_Discount_Helper_DiscountItems
         if(!$data) return $data;
         $data = array_values($data);
         foreach($data as &$rule) {
-            $rule['daterange_from'] = SLN_TimeFunc::evalPickedDate($rule['daterange_from']);
-            $rule['daterange_to']   = SLN_TimeFunc::evalPickedDate($rule['daterange_to']);
+            $rule['daterange_from'] = SLN_TimeFunc::evalPickedDate(sanitize_text_field( $rule['daterange_from']  )) ;
+            $rule['daterange_to']   = SLN_TimeFunc::evalPickedDate(sanitize_text_field( $rule['daterange_to']  )) ;
             if (!isset($rule['weekdays'])) {
                 $rule['weekdays'] = array();
+            }else{
+                $rule['weekdays'] = array_map('intval',$rule['weekdays']);
             }
         }
 

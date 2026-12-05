@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 // START UPDATE SERVICES & ATTENDANTS FOR BOOKINGS BEFORE 110 feature
 $args = array(
     'post_type' => SLN_Plugin::POST_TYPE_BOOKING,
@@ -91,7 +94,4 @@ new SLN_UserRole_SalonStaff(
     SLN_Plugin::USER_ROLE_STAFF,
     __('Salon staff', 'salon-booking-system')
 );
-
-//wp_reset_query();
-//wp_reset_postdata();
 // END UPDATE SERVICES & ATTENDANTS FOR BOOKINGS BEFORE 110 feature

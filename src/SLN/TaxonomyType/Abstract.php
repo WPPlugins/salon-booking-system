@@ -2,9 +2,9 @@
 
 abstract class SLN_TaxonomyType_Abstract
 {
-    private $postTypes;
+    protected $postTypes;
     protected $taxonomyType;
-    private $plugin;
+    protected $plugin;
 
     public function __construct(SLN_Plugin $plugin, $taxonomyType, $postTypes)
     {

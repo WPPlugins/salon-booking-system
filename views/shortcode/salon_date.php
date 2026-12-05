@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 /**
  * @var SLN_Plugin $plugin
  * @var string $formAction
@@ -7,51 +10,74 @@
 if ($plugin->getSettings()->isDisabled()) {
     $message = $plugin->getSettings()->getDisabledMessage();
     ?>
-    <div class="sln-alert sln-alert--problem">
-        <?php echo empty($message) ? __('On-line booking is disabled', 'salon-booking-system') : $message ?>
+    <div class="sln-alert sln-alert--paddingleft sln-alert--problem">
+        <?php echo empty($message) ? esc_html__('On-line booking is disabled', 'salon-booking-system') : wp_kses_post($message) ?>
     </div>
     <?php
 } else {
-    if ($timezone = get_option('timezone_string')) {
-        date_default_timezone_set($timezone);
-    }
     $bb = $plugin->getBookingBuilder();
-    $intervals = $plugin->getIntervals($bb->getDateTime());
-    $date = $intervals->getSuggestedDate();
+    $style = $step->getShortcode()->getStyleShortcode();
+    $size = SLN_Enum_ShortcodeStyle::getSize($style);
+    $additional_errors = !empty($additional_errors)? $additional_errors : $step->getAddtitionalErrors();
+    $errors = !empty($errors) ? $errors : $step->getErrors();
 
-    if ($plugin->getSettings()->isFormStepsAltOrder()) {
-        $obj = new SLN_Action_Ajax_CheckDateAlt($plugin);
-        $obj->setDate(SLN_Func::filter($date, 'date'))->setTime(SLN_Func::filter($date, 'time'));
-        $intervalsArray = $obj->getIntervalsArray();
-        $date = new SLN_DateTime($intervalsArray['suggestedYear'].'-'.$intervalsArray['suggestedMonth'].'-'.$intervalsArray['suggestedDay'].' '.$intervalsArray['suggestedTime']);
-        $errors = $obj->checkDateTimeServicesAndAttendants($bb->getAttendantsIds(), $date);
-    } else {
-        $intervalsArray = $intervals->toArray();
-    }
+    ?>
 
-    if (!$plugin->getSettings()->isFormStepsAltOrder() && !$intervalsArray['times']):
-        $hb = $plugin->getAvailabilityHelper()->getHoursBeforeHelper()->getToDate();
-        ?>
-        <div class="sln-alert sln-alert--problem">
-            <p><?php echo __('No more slots available until', 'salon-booking-system') ?> <?php echo $plugin->format(
-                )->datetime($hb) ?></p>
-        </div>
-    <?php else: ?>
-        <form method="post" action="<?php echo $formAction ?>" id="salon-step-date"
-              data-intervals="<?php echo esc_attr(json_encode($intervalsArray)); ?>">
-            <?php
-            $args = array(
-                'label'        => __('When do you want to come?', 'salon-booking-system'),
-                'tag'          => 'h2',
-                'textClasses'  => 'salon-step-title',
-                'inputClasses' => '',
-                'tagClasses'   => 'salon-step-title',
-            );
-            echo $plugin->loadView('shortcode/_editable_snippet', $args);
+    <form method="post" action="<?php echo esc_url($formAction) ?>" id="salon-step-date"
+            data-intervals="<?php echo esc_attr(wp_json_encode($intervalsArray)); ?>"
+            <?php if((bool)SLN_Plugin::getInstance()->getSettings()->get('debug') && current_user_can( 'administrator' ) ): ?>
+            data-debug="<?php echo esc_attr( wp_json_encode( SLN_Helper_Availability_AdminRuleLog::getInstance()->getDateLog() ) ); ?>"
+            <?php endif ?>>
+        <?php
+        include '_errors.php';
+        include '_additional_errors.php';
+        
+        // Display session/cookie warning if present
+        if (!empty($sessionWarning)) {
             ?>
-            <?php include '_salon_date_pickers.php' ?>
-            <?php include '_errors.php'; ?>
-        </form>
-    <?php endif ?>
+            <div class="sln-alert sln-alert--problem sln-alert--session-warning">
+                <p><strong><?php esc_html_e('Warning:', 'salon-booking-system'); ?></strong> <?php echo wp_kses_post($sessionWarning); ?></p>
+            </div>
+            <?php
+        }
+        ?>
+        <?php if('900' == $size): ?>
+            <div class="row sln-box--main sln-box--main--datepicker sln-box--flatbottom--phone"> <!-- The row closed inside _form_actions.php -->
+                <?php include '_salon_date_pickers.php'; ?>
+        <?php else: ?>
+            <div class="row sln-box--main sln-box--main--datepicker">
+                <?php include '_salon_date_pickers.php'; ?>
+            </div>
+        <?php endif; ?>
+        <?php include "_form_actions.php" ?>
+    </form>
+    
+    <script>
+    jQuery(document).ready(function($) {
+        // Check if cookies are enabled in the browser
+        function checkCookiesEnabled() {
+            // Try to set a test cookie
+            document.cookie = "sln_cookie_test=1; path=/; SameSite=Lax";
+            var cookiesEnabled = document.cookie.indexOf("sln_cookie_test=") !== -1;
+            
+            // Clean up test cookie
+            document.cookie = "sln_cookie_test=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+            
+            return cookiesEnabled;
+        }
+        
+        // Only show warning on first step
+        if ($('#salon-step-date').length && !checkCookiesEnabled()) {
+            var warningHtml = '<div class="sln-alert sln-alert--problem sln-alert--cookie-warning">' +
+                '<p><strong><?php esc_html_e('Warning:', 'salon-booking-system'); ?></strong> ' +
+                '<?php esc_html_e('Cookies are disabled in your browser.', 'salon-booking-system'); ?></p>' +
+                '<p><?php esc_html_e('The booking process requires cookies to work properly. Please enable cookies and reload the page.', 'salon-booking-system'); ?></p>' +
+                '</div>';
+            
+            $('#salon-step-date form').prepend(warningHtml);
+        }
+    });
+    </script>
+        
     <?php
 }

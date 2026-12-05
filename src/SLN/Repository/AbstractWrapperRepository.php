@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
 
 abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_AbstractRepository
 {
@@ -18,13 +19,12 @@ abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_A
     public function create($data = null)
     {
         if (is_int($data)) {
-            if (isset($this->cache[$data])) {
+            if (isset($this->cache[$data]) && !empty($this->cache[$data])) {
                 return $this->cache[$data];
             }
             $data = get_post($data);
         }
         $class = $this->getWrapperClass();
-
         $ret = new $class($data);
         $this->cache[$ret->getId()] = $ret;
         return $ret;
@@ -50,6 +50,28 @@ abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_A
         return $ret;
     }
 
+    public function getIDs($criteria = array())
+    {
+        if(!isset($criteria['@wp_query']) || !is_array($criteria['@wp_query']) )  $criteria['@wp_query'] = array();
+        $criteria['@wp_query']['fields'] = 'ids';
+        return $this->getPosts($criteria);
+    }
+
+    public function count($criteria = array()){
+        if(!isset($criteria['@wp_query']) || !is_array($criteria['@wp_query']))
+            $criteria['@wp_query'] = array();
+        $args = $this->processCriteria($criteria);
+        global $post_type;
+        $tmp = $post_type;
+        $post_type = $args['post_type'];
+        $query = new WP_Query($args);
+        $count = $query->found_posts;
+        wp_reset_query();
+        wp_reset_postdata();
+        $post_type = $tmp;
+        return $count;
+    }
+
 
     protected function getPosts($criteria)
     {
@@ -59,6 +81,10 @@ abstract class SLN_Repository_AbstractWrapperRepository extends SLN_Repository_A
         $post_type = $args['post_type'];
         $query = new WP_Query();
         $posts = $query->query($args);
+        // TEMP DIAGNOSTIC: capture actual SQL when shop filter is active
+        if (SLN_Plugin::isDebugEnabled() && strpos($query->request, '_sln_booking_shop') !== false) {
+            SLN_Plugin::addLog('[DIAG SQL] ' . $query->request);
+        }
         wp_reset_query();
         wp_reset_postdata();
         $post_type = $tmp;

@@ -1,14 +1,22 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 /**
  * @var WP_Error|null $error
  */
+use SLB_API_Mobile\Helper\UserRoleHelper;
+$user_role_helper = new UserRoleHelper();
+
+$hide_phone = $user_role_helper->is_hide_customer_phone();
+$hide_email = $user_role_helper->is_hide_customer_email();
 ?>
 <div class="wrap sln-bootstrap" id="sln-salon--admin">
 	<h1>
 		<?php /** @var SLN_Wrapper_Customer $customer */ ?>
-		<?php _e($customer->isEmpty() ? 'New Customer' : 'Edit Customer', 'salon-booking-system') ?>
+		<?php esc_html_e(sprintf('%s',$customer->isEmpty()) ? 'New Customer' : 'Edit Customer', 'salon-booking-system') ?>
 		<?php /** @var string $new_link */ ?>
-		<a href="<?php echo $new_link; ?>" class="page-title-action"><?php _e('Add Customer', 'salon-booking-system'); ?></a>
+		<a href="<?php echo $new_link; ?>" class="page-title-action"><?php esc_html_e('Add Customer', 'salon-booking-system'); ?></a>
 	</h1>
 	<br>
 
@@ -21,78 +29,145 @@
 	<?php endif; ?>
 	<form method="post">
 	<div class="sln-tab">
-		
+
 	<div class="sln-admin-sidebar mobile affix-top">
-		<input type="submit" name="save" value="<?php _e($customer->isEmpty() ? 'Publish' : 'Update', 'salon-booking-system'); ?>" class="sln-btn sln-btn--main sln-btn--big" />
+		<input type="submit" name="save" value="<?php esc_html_e(sprintf('%s', $customer->isEmpty()) ? 'Publish' : 'Update', 'salon-booking-system'); ?>" class="sln-btn sln-btn--main sln-btn--big" />
 	</div>
 
 		<input type="hidden" name="id" id="id" value="<?php echo $customer->getId(); ?>">
 			<div class="sln-box sln-box--main">
 				<div class="row">
-					<div class="col-xs-12"><h2 class="sln-box-title"><?php _e('Customer details', 'salon-booking-system') ?></h2></div>
+					<div class="col-xs-12"><h2 class="sln-box-title"><?php esc_html_e('Customer details', 'salon-booking-system') ?></h2></div>
 				</div>
 				<div class="row">
-					<div class="col-xs-12 col-sm-6 col-md-3 form-group sln_meta_field sln-input--simple">
-						<label for="_sln_customer_first_name"><?php _e('First name', 'salon-booking-system') ?></label>
-						<input type="text" name="sln_customer[first_name]" id="_sln_customer_first_name" value="<?php echo $customer->get('first_name'); ?>" class="form-control">
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-3 form-group sln_meta_field sln-input--simple">
-						<label for="_sln_customer_last_name"><?php _e('Last name', 'salon-booking-system') ?></label>
-						<input type="text" name="sln_customer[last_name]" id="_sln_customer_last_name" value="<?php echo $customer->get('last_name'); ?>" class="form-control">
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-3 form-group sln_meta_field sln-input--simple">
-						<label for="_sln_customer_email"><?php _e('E-mail', 'salon-booking-system') ?></label>
-						<input type="text" name="sln_customer[user_email]" id="_sln_customer_email" value="<?php echo $customer->get('user_email'); ?>" class="form-control" required>
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-3 form-group sln_meta_field sln-input--simple">
-						<label for="_sln_customer_sln_phone"><?php _e('Phone', 'salon-booking-system') ?></label>
-						<input type="text" name="sln_customer_meta[_sln_phone]" id="_sln_customer_sln_phone" value="<?php echo $customer->get('_sln_phone'); ?>" class="form-control">
-					</div>
-				</div>
 
-				<div class="row">
-					<div class="col-xs-12 col-sm-6 form-group sln_meta_field sln-input--simple">
-						<label for="_sln_customer_sln_address"><?php _e('Address', 'salon-booking-system') ?></label>
-						<textarea type="text" name="sln_customer_meta[_sln_address]" id="_sln_customer_sln_address" rows="5" class="form-control"><?php echo $customer->get('_sln_address'); ?></textarea>
+					<?php
+					$customer_fields = SLN_Enum_CheckoutFields::forCustomer()->appendSmsPrefix();
+					if($customer_fields){
+					$helper = new SLN_Metabox_Helper();
+					foreach ($customer_fields  as $key => $field) {
+						$value = $field->getValue($customer->getId()) ;
+						$method_name= 'field'.ucfirst($field['type']);
+						$width = $field['width'];
+						if ($key === 'sms_prefix' || $field['type'] === 'html') {
+							continue;
+						}
+
+					 ?>
+					 <div class="col-xs-12 col-md-<?php echo $width ?> form-group sln_meta_field sln-input--simple <?php echo 'sln-'.$field['type']; ?>">
+						<label for="<?php echo 'sln_customer_meta[_sln_'.$key.']' ?>"><?php echo esc_html__( sprintf('%s', $field['label']), 'salon-booking-system') ?></label>
+                        <?php
+                            $additional_opts = array(
+                                'sln_customer_meta['.'_sln_'.$key.']', $value,
+                                array('required' => $field->isRequired())
+                            );
+							if($key == 'phone'){
+								$additional_opts[2]['type'] = 'tel';
+                                if($hide_phone){
+                                    $additional_opts[2]['type'] = 'password';
+                                }
+							}
+                            if ($key === 'email') {
+                                if($hide_email){
+                                    $additional_opts[2]['type'] = 'password';
+                                }
+
+                            }
+                            if($field['type'] === 'checkbox'){
+
+								echo '<input type=\'hidden\' value=\'0\' name=\'sln_customer_meta[_sln_'. $key. ']\'>';
+                            	$additional_opts = array_merge(array_slice($additional_opts, 0, 2), array(''), array_slice($additional_opts, 2));
+                                $method_name = $method_name .'Button';
+                            }
+							if($field['type'] === 'file'){
+								$files = $customer->getMeta($field['key']);
+								if(!is_array($files)){
+									$files = array($files);
+								}?>
+								<div class="sln_meta_field_file">
+								<?php foreach($files as $file): ?>
+									<?php
+                                    if ($file) {
+                                        $upload_dir = wp_get_upload_dir();
+                                        $custom_path = implode('/', array_filter(array($upload_dir['baseurl'], 'salonbookingsystem/user/' . $customer->getId(), $file['file'])));
+                                        $custom_path2 = implode('/', array_filter(array($upload_dir['baseurl'], 'salonbookingsystem/user/0', $file['file'])));
+
+                                        $default_path = implode('/', array_filter(array($upload_dir['baseurl'], trim($file['subdir'], '/'), $file['file'])));
+
+                                        if (file_exists(str_replace($upload_dir['baseurl'], $upload_dir['basedir'], $default_path))) {
+                                            $file_url = $default_path;
+                                        }elseif (file_exists(str_replace($upload_dir['baseurl'], $upload_dir['basedir'], $custom_path))) {
+                                            $file_url = $custom_path;
+                                        }elseif (file_exists(str_replace($upload_dir['baseurl'], $upload_dir['basedir'], $custom_path2))) {
+                                            $file_url = $custom_path2;
+                                        }else {
+                                            $file_url = null;
+                                        }
+
+                                        $file_name = preg_replace('/^[0-9]+_/i', '', $file['file']);
+                                    }
+									?>
+								<a href="<?php echo esc_url((string) $file_url) ?>" download="<?php echo esc_attr((string) $file_url) ?>"><?php echo esc_html($file_name); ?></a>
+								<?php endforeach; ?>
+								</div></div><?php
+								continue;
+							}
+                            if($field['type'] === 'select') $additional_opts = array_merge(array_slice($additional_opts, 0, 1), [$field->getSelectOptions()], array_slice($additional_opts, 1),[true]);
+                            call_user_func_array(array('SLN_Form',$method_name), $additional_opts );
+                        ?>
 					</div>
-				</div>
-				<div >
-				<div class="sln-box--sub row">
-					<div class="col-xs-12 col-sm-6  form-group sln_meta_field sln-input--simple">
-							<label for="_sln_customer_sln_personal_note"><?php _e('Personal note', 'salon-booking-system') ?></label>
-							<textarea type="text" name="sln_customer_meta[_sln_personal_note]" id="_sln_customer_sln_personal_note" class="form-control" rows="5"><?php echo $customer->get('_sln_personal_note'); ?></textarea>
-					</div>
-				</div>
+						<?php }}	 ?>
+						<?php if ($customer_fields->getField('sms_prefix')): ?>
+    						<?php SLN_Form::fieldText('sln_customer_meta[_sln_sms_prefix]', $customer_fields->getField('sms_prefix')->getValue($customer->getId()) ? $customer_fields->getField('sms_prefix')->getValue($customer->getId()) : $plugin->getSettings()->get('sms_prefix'), array('type' => 'hidden')); ?>
+						<?php endif; ?>
+
+				<?php do_action('sln.template.customer.metabox', $customer); ?>
+				
+			</div>
+			<div class="sln-box--sub row">
+				<div class="col-xs-12  form-group sln_meta_field sln-input--simple">
+						<label for="_sln_customer_sln_personal_note"><?php esc_html_e('Personal note', 'salon-booking-system') ?></label>
+						<textarea type="text" name="sln_customer_meta[_sln_personal_note]" id="_sln_customer_sln_personal_note" class="form-control" rows="5"><?php echo esc_textarea($customer->get('_sln_personal_note')); ?></textarea>
 				</div>
 			</div>
-		<div class="sln-box sln-box--main">
-			<h2 class="sln-box-title"><?php _e('Customer\'s bookings', 'salon-booking-system') ?></h2>
 			<div class="sln-box--sub row">
-				<div class="col-xs-12"><h2 class="sln-box-title"><?php _e('Booking statistics', 'salon-booking-system') ?></h2></div>
+				<div class="col-xs-12  form-group sln_meta_field sln-input--simple">
+						<label for="_sln_customer_sln_admininstration_note"><?php esc_html_e('Administration note', 'salon-booking-system') ?></label>
+						<textarea type="text" name="sln_customer_meta[_sln_administration_note]" id="_sln_customer_sln_administration_note" class="form-control" rows="5"><?php echo esc_textarea($customer->get('_sln_administration_note')); ?></textarea>
+				</div>
+			</div>
+		</div>
+		<div class="sln-box sln-box--main">
+			<h2 class="sln-box-title"><?php esc_html_e('Customer\'s bookings', 'salon-booking-system') ?></h2>
+			<div class="sln-box--sub row">
+				<div class="col-xs-12"><h2 class="sln-box-title"><?php esc_html_e('Booking statistics', 'salon-booking-system') ?></h2></div>
 				<div class="col-xs-12">
 				<div class="statistics_block sln-table">
-			<div class="row statistics_row">
+			<div class="row statistics_row hidden-xs">
 				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
-					<?php _e('Reservations made and value', 'salon-booking-system') ?>
+					<?php esc_html_e('Reservations made and value', 'salon-booking-system') ?>
 				</div>
 				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
-					<?php _e('Reservations per month', 'salon-booking-system') ?>
+					<?php esc_html_e('Reservations per month', 'salon-booking-system') ?>
 				</div>
 				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
-					<?php _e('Reservations per week', 'salon-booking-system') ?>
+					<?php esc_html_e('Reservations per week', 'salon-booking-system') ?>
 				</div>
 				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
-					<?php _e('Services booked per single reservation', 'salon-booking-system') ?>
+					<?php esc_html_e('Services booked per single reservation', 'salon-booking-system') ?>
 				</div>
 				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
-					<?php _e('Favourite week days', 'salon-booking-system') ?>
+					<?php esc_html_e('Favourite week days', 'salon-booking-system') ?>
 				</div>
 				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
-					<?php _e('Favourite time', 'salon-booking-system') ?>
+					<?php esc_html_e('Favourite time', 'salon-booking-system') ?>
 				</div>
 			</div>
 			<div class="row statistics_row">
-				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
+				<div class="col-xs-12 visible-xs-block">
+					<span class="statistics_block_desc"><?php esc_html_e('Reservations made and value', 'salon-booking-system') ?></span>
+				</div>
+				<div class="col-xs-12 col-md-2 col-lg-2 col-sm-2">
 					<span>
 						<?php
 						$count  = $customer->getCountOfReservations();
@@ -102,7 +177,10 @@
 						?>
 					</span>
 				</div>
-				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
+				<div class="col-xs-12 visible-xs-block">
+					<span class="statistics_block_desc"><?php esc_html_e('Reservations per month', 'salon-booking-system') ?></span>
+				</div>
+				<div class="col-xs-12 col-md-2 col-lg-2 col-sm-2">
 					<span>
 						<?php
 						$countPerMonth  = $customer->getCountOfReservations(MONTH_IN_SECONDS);
@@ -112,7 +190,10 @@
 						?>
 					</span>
 				</div>
-				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
+				<div class="col-xs-12 visible-xs-block">
+					<span class="statistics_block_desc"><?php esc_html_e('Reservations per week', 'salon-booking-system') ?></span>
+				</div>
+				<div class="col-xs-12 col-md-2 col-lg-2 col-sm-2">
 					<span>
 						<?php
 						$countPerWeek  = $customer->getCountOfReservations(WEEK_IN_SECONDS);
@@ -122,12 +203,18 @@
 						?>
 					</span>
 				</div>
-				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
+				<div class="col-xs-12 visible-xs-block">
+					<span class="statistics_block_desc"><?php esc_html_e('Services booked per single reservation', 'salon-booking-system') ?></span>
+				</div>
+				<div class="col-xs-12 col-md-2 col-lg-2 col-sm-2">
 					<span>
 						<?php echo $customer->getAverageCountOfServices(); ?>
 					</span>
 				</div>
-				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
+				<div class="col-xs-12 visible-xs-block">
+					<span class="statistics_block_desc"><?php esc_html_e('Favourite week days', 'salon-booking-system') ?></span>
+				</div>
+				<div class="col-xs-12 col-md-2 col-lg-2 col-sm-2">
 					<span>
 						<?php
 						$favDays = $customer->getFavouriteWeekDays();
@@ -146,7 +233,10 @@
 						?>
 					</span>
 				</div>
-				<div class="col-xs-2 col-md-2 col-lg-2 col-sm-2">
+				<div class="col-xs-12 visible-xs-block">
+					<span class="statistics_block_desc"><?php esc_html_e('Favourite time', 'salon-booking-system') ?></span>
+				</div>
+				<div class="col-xs-12 col-md-2 col-lg-2 col-sm-2">
 					<span>
 						<?php
 						$favTimes = $customer->getFavouriteTimes();
@@ -162,15 +252,142 @@
 					</span>
 				</div>
 			</div>
-			
+
 					</div>
 				</div>
 			<!-- .sln-box-sub.row END-->
 			</div>
+
+		<!-- No-Show History Section -->
+		<?php if (!$customer->isEmpty()): // Only show for existing customers ?>
+		<div class="sln-box--sub row">
+			<div class="col-xs-12"><h2 class="sln-box-title"><?php esc_html_e('No-Show History', 'salon-booking-system') ?></h2></div>
+			<div class="col-xs-12">
+			<?php
+			// Get no-show bookings for this customer
+			// Use 'any' status to include all booking statuses (paid, confirmed, cancelled, etc.)
+			$noShowArgs = array(
+				'post_type' => SLN_Plugin::POST_TYPE_BOOKING,
+				'posts_per_page' => -1,
+				'author' => $customer->getId(),
+				'post_status' => 'any', // Include all statuses for accurate no-show tracking
+				'meta_query' => array(
+					array(
+						'key' => '_sln_booking_no_show',
+						'value' => '1',
+					),
+				),
+				'orderby' => 'meta_value',
+				'meta_key' => '_sln_booking_no_show_marked_at',
+				'order' => 'DESC',
+			);
 			
+			$noShowBookings = get_posts($noShowArgs);
+			$noShowCount = count($noShowBookings);
+			
+			// Get total bookings count (all statuses) for accurate rate calculation
+			// Using 'any' status ensures we count all bookings regardless of their status
+			$allBookingsArgs = array(
+				'post_type' => SLN_Plugin::POST_TYPE_BOOKING,
+				'posts_per_page' => -1,
+				'author' => $customer->getId(),
+				'post_status' => 'any', // All statuses
+				'fields' => 'ids', // Only get IDs for performance
+			);
+			$allBookings = get_posts($allBookingsArgs);
+			$totalBookings = count($allBookings);
+			
+			// Calculate no-show rate based on total bookings (not just completed ones)
+			$noShowRate = $totalBookings > 0 ? round(($noShowCount / $totalBookings) * 100, 2) : 0;
+			?>
+					
+					<div class="sln-customer-noshow-summary" style="padding: 15px; background: <?php echo $noShowCount > 0 ? '#ffebee' : '#e8f5e9'; ?>; border-radius: 8px; margin-bottom: 15px;">
+						<div style="display: flex; gap: 30px; flex-wrap: wrap;">
+							<div>
+								<strong><?php esc_html_e('Total No-Shows:', 'salon-booking-system') ?></strong>
+								<span style="color: <?php echo $noShowCount > 0 ? '#d32f2f' : '#388e3c'; ?>; font-size: 18px; font-weight: 700; margin-left: 5px;">
+									<?php echo $noShowCount; ?>
+								</span>
+							</div>
+							<div>
+								<strong><?php esc_html_e('No-Show Rate:', 'salon-booking-system') ?></strong>
+								<span style="color: <?php echo $noShowRate > 5 ? '#d32f2f' : '#388e3c'; ?>; font-size: 18px; font-weight: 700; margin-left: 5px;">
+									<?php echo $noShowRate; ?>%
+								</span>
+							</div>
+							<div>
+								<strong><?php esc_html_e('Total Bookings:', 'salon-booking-system') ?></strong>
+								<span style="font-size: 18px; font-weight: 700; margin-left: 5px;">
+									<?php echo $totalBookings; ?>
+								</span>
+							</div>
+						</div>
+					</div>
+
+				<?php if ($noShowCount > 0): ?>
+					<div class="sln-customer-noshow-list" style="margin-top: 15px;">
+						<?php foreach ($noShowBookings as $bookingPost): 
+							$booking = $plugin->createBooking($bookingPost);
+							$markedAt = get_post_meta($bookingPost->ID, '_sln_booking_no_show_marked_at', true);
+							$markedBy = get_post_meta($bookingPost->ID, '_sln_booking_no_show_marked_by', true);
+							$markedByUser = $markedBy ? get_user_by('id', $markedBy) : null;
+						?>
+							<div class="sln-noshow-history-item" style="background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; margin-bottom: 10px;">
+								<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+									<div>
+										<strong style="color: #d32f2f; font-size: 14px;">
+											<span class="dashicons dashicons-warning" style="font-size: 16px; vertical-align: middle;"></span>
+											<?php esc_html_e('No-Show Booking', 'salon-booking-system') ?>
+										</strong>
+									<div style="color: #666; font-size: 13px; margin-top: 5px;">
+										<?php echo esc_html(SLN_TimeFunc::transformDateTime($booking->getStartsAt()->format('Y-m-d H:i:s'))); ?>
+									</div>
+									</div>
+									<div style="text-align: right;">
+										<a href="<?php echo admin_url('post.php?post=' . $bookingPost->ID . '&action=edit'); ?>" class="button button-small">
+											<?php esc_html_e('View Booking', 'salon-booking-system') ?>
+										</a>
+									</div>
+								</div>
+								
+								<div style="font-size: 13px; color: #666; margin-bottom: 8px;">
+									<strong><?php esc_html_e('Services:', 'salon-booking-system') ?></strong>
+									<?php 
+									$services = array();
+									foreach ($booking->getBookingServices()->getItems() as $bookingService) {
+										$services[] = $bookingService->getService()->getName();
+									}
+									echo esc_html(implode(', ', $services));
+									?>
+								</div>
+								
+								<?php if ($markedAt): ?>
+								<div style="font-size: 12px; color: #999; padding-top: 8px; border-top: 1px solid #f0f0f0;">
+									<?php esc_html_e('Marked on:', 'salon-booking-system') ?>
+									<?php echo esc_html(SLN_TimeFunc::transformDateTime($markedAt)); ?>
+									<?php if ($markedByUser): ?>
+										<?php esc_html_e('by', 'salon-booking-system') ?>
+										<?php echo esc_html($markedByUser->display_name); ?>
+									<?php endif; ?>
+								</div>
+								<?php endif; ?>
+							</div>
+							<?php endforeach; ?>
+						</div>
+					<?php else: ?>
+						<p style="text-align: center; color: #666; padding: 40px 20px; font-style: italic;">
+							<?php esc_html_e('This customer has no no-show history.', 'salon-booking-system') ?>
+						</p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<?php endif; // End customer isEmpty check ?>
+		<!-- No-Show History Section END -->
+
 		<?php if ($customer->getBookings()): ?>
 			<div class="sln-box--sub row">
-				<div class="col-xs-12"><h2 class="sln-box-title"><?php _e('Booking history', 'salon-booking-system') ?></h2></div>
+				<div class="col-xs-12"><h2 class="sln-box-title"><?php esc_html_e('Booking history', 'salon-booking-system') ?></h2></div>
 				<div class="col-xs-12 sln-table">
 				<?php
 
@@ -193,6 +410,50 @@
 		<!-- sln-box-main END -->
 		</div>
 	</div>
+        <?php wp_nonce_field('sln_update_user_'. ($customer->isEmpty() ? 0 : $customer->getId())); ?>
 	</form>
 
+    <?php if (class_exists('\SalonSOAP\Addon')) { ?>
+        <div id="sln-booking-editor-modal" class="modal fade soap-notes-modal">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div class="sln-booking-editor--wrapper">
+                            <div class="sln-booking-editor--wrapper--sub">
+                                <iframe src="" name="booking_editor" class="booking-editor" width="100%"
+                                        height="600px"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="modal-footer-meta pull-left-">
+                            <span>
+                                <span><?php esc_html_e('Booking ID', 'sln-soap') ?></span>
+                                <span data-type="modal-footer-meta-booking-id"></span>
+                                <span>|</span>
+                            </span>
+                            <span>
+                                <span data-type="modal-footer-meta-booking-date"></span>
+                                <span>|</span>
+                            </span>
+                            <span class="modal-footer-meta-last-author">
+                                <span><?php esc_html_e('Updated by', 'sln-soap') ?></span>
+                                <span data-type="modal-footer-meta-last-author"></span>
+                            </span>
+                        </div>
+                        <div class="pull-right- modal-footer__actions">
+                            <button type="button" class="sln-btn sln-btn--nu sln-btn--nu--highemph sln-btn--big"
+                                    aria-hidden="true" data-action="save-edited-booking">
+                                <?php esc_html_e('Save', 'salon-booking-system') ?></button>
+                            <button type="button" class="sln-btn sln-btn--nu sln-btn--nu--medhemph sln-btn--big"
+                                    data-dismiss="modal"
+                                    aria-hidden="true"><?php esc_html_e('Close', 'sln-soap') ?></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php } ?>
+
 </div>
+

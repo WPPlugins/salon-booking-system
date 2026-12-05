@@ -7,14 +7,18 @@ class Date {
 	private $dateTime;
 
 	public function __construct( $date ) {
-		if ( $date instanceof \DateTime ) {
-			$date = clone $date;
+		if ( $date instanceof \DateTime || $date instanceof \DateTimeImmutable ) {
+			$timestamp = $date->getTimestamp();
+			$timezone = $date->getTimezone();
+			$date = new \SLN_DateTime();
+			$date->setTimestamp($timestamp);
+			$date->setTimezone($timezone);
 		} elseif(is_string($date)) {
-			$date = new \DateTime( $date );
+			$date = new \SLN_DateTime( $date );
 		} elseif($date instanceof self) {
 			$date = $date->dateTime;
 		}else{
-			throw new \Exception('bad object for date '.get_class($date));
+			throw new \Exception('bad object for date '.esc_html(get_class($date)));
 		}
 		$this->dateTime = $date;
 		$this->dateTime->setTime( 0, 0 );
@@ -29,6 +33,10 @@ class Date {
 	 */
 	public function getWeekday() {
 		return intval($this->dateTime->format( "w" ));
+	}
+
+	public function getWeekdayName(){
+		return $this->dateTime->format('D');
 	}
 
 	public function isGt( Date $date ) {

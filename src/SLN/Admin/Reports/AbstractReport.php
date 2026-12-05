@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 abstract class SLN_Admin_Reports_AbstractReport {
 	protected $type;
 	protected $plugin;
@@ -8,6 +8,25 @@ abstract class SLN_Admin_Reports_AbstractReport {
 	protected $data;
 
 	protected abstract function processBookings();
+
+	/**
+	 * Get days in month - safe wrapper for cal_days_in_month()
+	 * Provides fallback when PHP calendar extension is not available
+	 * 
+	 * @param int $month Month (1-12)
+	 * @param int $year Year (e.g., 2025)
+	 * @return int Number of days in the month
+	 */
+	private function getDaysInMonth($month, $year) {
+		// Try to use calendar extension if available
+		if (defined('CAL_GREGORIAN') && function_exists('cal_days_in_month')) {
+			return cal_days_in_month(CAL_GREGORIAN, $month, $year);
+		}
+		
+		// Fallback: Use date() function which doesn't require calendar extension
+		// 't' format character returns number of days in given month
+		return (int) date('t', mktime(0, 0, 0, $month, 1, $year));
+	}
 
 	function __construct(SLN_Plugin $plugin, array $attr = array())
 	{
@@ -32,7 +51,7 @@ abstract class SLN_Admin_Reports_AbstractReport {
 			$this->attr['day'] = 1;
 		}
 		if (!isset($this->attr['day_end'])) {
-			$this->attr['day_end'] = cal_days_in_month(CAL_GREGORIAN, $this->attr['m_end'], $this->attr['year']);
+			$this->attr['day_end'] = $this->getDaysInMonth($this->attr['m_end'], $this->attr['year']);
 		}
 
 	}
@@ -71,16 +90,16 @@ abstract class SLN_Admin_Reports_AbstractReport {
 
 				$this->getDataByDate($dates['day'], $month, $dates['year'], $hour);
 
-				$date         = mktime($hour, 0, 0, $month, $dates['day'], $dates['year']) * 1000;
+				$date         = (new SLN_DateTime)->setTime($hour,0)->setDate($dates['year'],$month, $dates['day'])->getTimestamp() * 1000;
 
 				$hour ++;
 			}
 
-		} elseif ($dates['range'] == 'this_week' || $dates['range'] == 'last_week') {
+	} elseif ($dates['range'] == 'this_week' || $dates['range'] == 'last_week') {
 
-			$num_of_days = cal_days_in_month(CAL_GREGORIAN, $dates['m_start'], $dates['year']);
+		$num_of_days = $this->getDaysInMonth($dates['m_start'], $dates['year']);
 
-			$report_dates = array();
+		$report_dates = array();
 			$i            = 0;
 			while ($i <= 6) {
 
@@ -104,7 +123,7 @@ abstract class SLN_Admin_Reports_AbstractReport {
 			foreach ($report_dates as $report_date) {
 				$this->getDataByDate($report_date['day'], $report_date['month'], $report_date['year']);
 
-				$date         = mktime(0, 0, 0, $report_date['month'], $report_date['day'], $report_date['year']) * 1000;
+				$date         = (new SLN_DateTime)->setTime(0,0)->setDate($report_date['year'],$report_date['month'], $report_date['day'])->getTimestamp() * 1000;
 			}
 
 		} else {
@@ -146,32 +165,32 @@ abstract class SLN_Admin_Reports_AbstractReport {
 
 							}
 
-						} else {
+					} else {
 
-							$num_of_days = cal_days_in_month(CAL_GREGORIAN, $i, $y);
+						$num_of_days = $this->getDaysInMonth($i, $y);
 
-						}
+					}
 
 
 						while ($d <= $num_of_days) {
 
 							$this->getDataByDate($d, $i, $y);
 
-							$date         = mktime(0, 0, 0, $i, $d, $y) * 1000;
+							$date         = (new SLN_DateTime)->setTime(0,0)->setDate($y,$i, $d)->getTimestamp() * 1000;
 
 							$d ++;
 						}
 
 					} else {
 
-						$this->getDataByDate(null, $i, $y);
+					$this->getDataByDate(null, $i, $y);
 
-						if ($i == $month_end && $last_year) {
-							$num_of_days = cal_days_in_month(CAL_GREGORIAN, $i, $y);
+					if ($i == $month_end && $last_year) {
+						$num_of_days = $this->getDaysInMonth($i, $y);
 						} else {
 							$num_of_days = 1;
 						}
-						$date         = mktime(0, 0, 0, $i, $num_of_days, $y) * 1000;
+						$date         = (new SLN_DateTime)->setTime(0,0)->setDate($y,$i, $num_of_days)->getTimestamp() * 1000;
 					}
 
 					$i ++;
@@ -194,9 +213,9 @@ abstract class SLN_Admin_Reports_AbstractReport {
 		<?php endforeach; ?>
 	</select>
 		<script>
-			jQuery(document).ready(function() {
-				jQuery('[name=view]').change(function() {
-					jQuery('#sln-graphs-filter').submit();
+			jQuery(function() {
+				jQuery('[name=view]').on('change', function() {
+					jQuery('#sln-graphs-filter').trigger('submit');
 				});
 			});
 		</script>
@@ -247,13 +266,33 @@ abstract class SLN_Admin_Reports_AbstractReport {
 				'post_status'    => $this->getBookingStatuses(),
 				'nopaging'       => true,
 				'meta_query' => array(
+						'relation' => 'AND',
 						array(
 								'key' => '_sln_booking_date',
 								'value' => "$year-$month_num-$day",
 								'compare' => 'LIKE',
 								'type' => 'STRING',
 						),
-
+						// Exclude no-show bookings from revenue/turnover reports
+						// This ensures no-show bookings don't affect financial calculations
+						// Uses OR relation to include bookings where no_show doesn't exist OR equals 0
+						array(
+								'relation' => 'OR',
+								array(
+										'key'     => 'no_show',
+										'compare' => 'NOT EXISTS',
+								),
+								array(
+										'key'     => 'no_show',
+										'value'   => '0',
+										'compare' => '=',
+								),
+								array(
+										'key'     => 'no_show',
+										'value'   => '',
+										'compare' => '=',
+								),
+						),
 				)
 		);
 		if ($hour) {
@@ -272,6 +311,33 @@ abstract class SLN_Admin_Reports_AbstractReport {
         $args = apply_filters('sln.action.report.criteria', $args);
 
 		$posts = new WP_Query($args);
+		
+		// Log query results for debugging no-show exclusion
+		if (method_exists('SLN_Plugin', 'addLog')) {
+			$totalFound = $posts->found_posts;
+			$noShowExcluded = 0;
+			
+			foreach($posts->get_posts() as $p) {
+				$noShowMeta = get_post_meta($p->ID, 'no_show', true);
+				if ($noShowMeta == '1' || $noShowMeta === 1) {
+					$noShowExcluded++;
+					SLN_Plugin::addLog(sprintf(
+						'Reports: WARNING - No-show booking #%d was NOT excluded by meta_query (no_show=%s)',
+						$p->ID,
+						var_export($noShowMeta, true)
+					));
+				}
+			}
+			
+			if ($totalFound > 0) {
+				SLN_Plugin::addLog(sprintf(
+					'Reports: Query returned %d bookings, %d no-shows found (should be 0)',
+					$totalFound,
+					$noShowExcluded
+				));
+			}
+		}
+		
 		foreach($posts->get_posts() as $p) {
 			$booking = SLN_Plugin::getInstance()->createBooking($p->ID);
 			$bookings[$p->ID] = $booking;
@@ -290,26 +356,25 @@ abstract class SLN_Admin_Reports_AbstractReport {
 		$day = $day ? $day : 1;
 		$hour = $hour ? $hour . "00" : "";
 
-		$datetime = date($format, strtotime("$year-$month_num-$day $hour"));
+		$datetime = (new SLN_DateTime("$year-$month_num-$day $hour"))->format($format);
 		$this->bookings[$datetime] = $bookings;
 	}
 
 	protected function getReportDates() {
-		$current_time = current_time('timestamp');
 
 		$dates = $this->attr;
 
 		// Modify dates based on predefined ranges
 		switch ($dates['range']) :
 
-			case 'this_month' :
-				$dates['m_start']  = current_time('n');
-				$dates['m_end']    = current_time('n');
-				$dates['day']      = 1;
-				$dates['day_end']  = cal_days_in_month(CAL_GREGORIAN, $dates['m_end'], $dates['year']);
-				$dates['year']     = current_time('Y');
-				$dates['year_end'] = current_time('Y');
-				break;
+		case 'this_month' :
+			$dates['m_start']  = current_time('n');
+			$dates['m_end']    = current_time('n');
+			$dates['day']      = 1;
+			$dates['day_end']  = $this->getDaysInMonth($dates['m_end'], $dates['year']);
+			$dates['year']     = current_time('Y');
+			$dates['year_end'] = current_time('Y');
+			break;
 
 			case 'last_month' :
 				if(current_time('n') == 1) {
@@ -318,12 +383,12 @@ abstract class SLN_Admin_Reports_AbstractReport {
 					$dates['year']     = current_time('Y') - 1;
 					$dates['year_end'] = current_time('Y') - 1;
 				} else {
-					$dates['m_start']  = current_time('n') - 1;
-					$dates['m_end']    = current_time('n') - 1;
-					$dates['year_end'] = $dates['year'];
-				}
-				$dates['day_end'] = cal_days_in_month(CAL_GREGORIAN, $dates['m_end'], $dates['year']);
-				break;
+				$dates['m_start']  = current_time('n') - 1;
+				$dates['m_end']    = current_time('n') - 1;
+				$dates['year_end'] = $dates['year'];
+			}
+			$dates['day_end'] = $this->getDaysInMonth($dates['m_end'], $dates['year']);
+			break;
 
 			case 'today' :
 				$dates['day']     = current_time('d');
@@ -338,16 +403,16 @@ abstract class SLN_Admin_Reports_AbstractReport {
 				$month = current_time('n');
 				$day   = current_time('d');
 
-				if ($month == 1 && $day == 1) {
+			if ($month == 1 && $day == 1) {
 
-					$year  -= 1;
-					$month = 12;
-					$day   = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+				$year  -= 1;
+				$month = 12;
+				$day   = $this->getDaysInMonth($month, $year);
 
-				} elseif ($month > 1 && $day == 1) {
+			} elseif ($month > 1 && $day == 1) {
 
-					$month -= 1;
-					$day   = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+				$month -= 1;
+				$day   = $this->getDaysInMonth($month, $year);
 
 				} else {
 
@@ -364,16 +429,16 @@ abstract class SLN_Admin_Reports_AbstractReport {
 
 			case 'this_week' :
 			case 'last_week' :
-				$base_time = $dates['range'] === 'this_week' ? current_time('mysql') : date('Y-m-d h:i:s', current_time('timestamp') - WEEK_IN_SECONDS);
+				$base_time = $dates['range'] === 'this_week' ? current_time('mysql') : SLN_TimeFunc::date('Y-m-d h:i:s', time() - WEEK_IN_SECONDS);
 				$start_end = get_weekstartend($base_time, get_option('start_of_week'));
 
-				$dates['day']      = date('d', $start_end['start']);
-				$dates['m_start']  = date('n', $start_end['start']);
-				$dates['year']     = date('Y', $start_end['start']);
+				$dates['day']      = SLN_TimeFunc::date('d', $start_end['start']);
+				$dates['m_start']  = SLN_TimeFunc::date('n', $start_end['start']);
+				$dates['year']     = SLN_TimeFunc::date('Y', $start_end['start']);
 
-				$dates['day_end']  = date('d', $start_end['end']);
-				$dates['m_end']    = date('n', $start_end['end']);
-				$dates['year_end'] = date('Y', $start_end['end']);
+				$dates['day_end']  = SLN_TimeFunc::date('d', $start_end['end']);
+				$dates['m_end']    = SLN_TimeFunc::date('n', $start_end['end']);
+				$dates['year_end'] = SLN_TimeFunc::date('Y', $start_end['end']);
 				break;
 
 			case 'this_quarter' :
@@ -471,7 +536,7 @@ abstract class SLN_Admin_Reports_AbstractReport {
 		$display = $dates['range'] == 'other' ? 'style="display:inline;"' : 'style="display:none;"';
 
 		if(empty($dates['day_end'])) {
-			$dates['day_end'] = cal_days_in_month(CAL_GREGORIAN, current_time('n'), current_time('Y'));
+			$dates['day_end'] = $this->getDaysInMonth(current_time('n'), current_time('Y'));
 		}
 
 		ob_start();
@@ -483,12 +548,12 @@ abstract class SLN_Admin_Reports_AbstractReport {
 
 					<select id="sln-graphs-date-options" name="range">
 						<?php foreach ($date_options as $key => $option) : ?>
-							<option value="<?php echo esc_attr($key); ?>"<?php selected($key, $dates['range']); ?>><?php _e($option); ?></option>
+							<option value="<?php echo esc_attr($key); ?>"<?php selected($key, $dates['range']); ?>><?php _e($option, 'salon-booking-system'); ?></option>
 						<?php endforeach; ?>
 					</select>
 
 					<div id="sln-date-range-options" <?php echo $display; ?>>
-						<span style="float: left;"><?php _e('From', 'salon-booking-system'); ?>&nbsp;</span>
+						<span style="float: left;"><?php esc_html_e('From', 'salon-booking-system'); ?>&nbsp;</span>
 						<select id="sln-graphs-month-start" name="m_start">
 							<?php for ($i = 1; $i <= 12; $i++) : ?>
 								<option value="<?php echo absint($i); ?>" <?php selected($i, $dates['m_start']); ?>><?php echo $this->monthNumToName($i); ?></option>
@@ -504,7 +569,7 @@ abstract class SLN_Admin_Reports_AbstractReport {
 								<option value="<?php echo absint($i); ?>" <?php selected($i, $dates['year']); ?>><?php echo $i; ?></option>
 							<?php endfor; ?>
 						</select>
-						<span style="float: left;"><?php _e('To', 'salon-booking-system'); ?>&nbsp;</span>
+						<span style="float: left;"><?php esc_html_e('To', 'salon-booking-system'); ?>&nbsp;</span>
 						<select id="sln-graphs-month-end" name="m_end">
 							<?php for ($i = 1; $i <= 12; $i++) : ?>
 								<option value="<?php echo absint($i); ?>" <?php selected($i, $dates['m_end']); ?>><?php echo $this->monthNumToName($i); ?></option>
@@ -524,15 +589,15 @@ abstract class SLN_Admin_Reports_AbstractReport {
 
 					<div class="sln-graph-filter-submit graph-option-section"style="display: inline">
 						<input type="hidden" name="sln_action" value="filter_reports" />
-						<input type="submit" class="button-secondary" value="<?php _e('Filter', 'salon-booking-system'); ?>" />
+						<input type="submit" class="button-secondary" value="<?php esc_html_e('Filter', 'salon-booking-system'); ?>" />
 					</div>
 				</div>
 			</div>
 		<br>
 		<script>
 			// Show hide extended date options
-			jQuery(window).ready(function() {
-				jQuery( '#sln-graphs-date-options' ).change( function() {
+			jQuery(function() {
+				jQuery( '#sln-graphs-date-options' ).on('change', function() {
 					var $this = jQuery(this);
 					date_range_options = jQuery( '#sln-date-range-options' );
 
@@ -550,9 +615,9 @@ abstract class SLN_Admin_Reports_AbstractReport {
 	}
 
 	protected function monthNumToName($n) {
-		$timestamp = mktime(0, 0, 0, $n, 1, 2005);
+		$timestamp = (new SLN_DateTime)->setTime(0,0)->setDate(2005,$n, 1)->getTimestamp();
 
-		return date_i18n("M", $timestamp);
+		return SLN_TimeFunc::translateDate("M", $timestamp);
 	}
 
 	protected function getCurrencyString() {

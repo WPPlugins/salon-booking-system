@@ -1,6 +1,11 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
+?>
 <div id="sln-salon" class="sln-bootstrap">
     <div>
-        <h1><?php _e('Book an appointment', 'salon-booking-system') ?>
+        <h1><?php esc_html_e('Book an appointment', 'salon-booking-system') ?>
             <svg class="icocal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"
                  preserveAspectRatio="xMinYMin meet" width="100%" height="100%"
                  style="width: 24px; height: 24px;">
@@ -13,7 +18,7 @@
         $message = $plugin->getSettings()->getDisabledMessage();
         ?>
         <div class="alert alert-danger">
-            <p><?php echo empty($message) ? __('On-line booking is disabled', 'salon-booking-system') : $message ?></p>
+            <p><?php echo empty($message) ? esc_html__('On-line booking is disabled', 'salon-booking-system') : esc_html($message) ?></p>
         </div>
     </div>
 </div>

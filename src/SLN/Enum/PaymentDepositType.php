@@ -1,19 +1,20 @@
 <?php
-
-class SLN_Enum_PaymentDepositType
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
+class SLN_Enum_PaymentDepositType extends SLN_Enum_AbstractEnum
 {
     const _DEFAULT = '0';
     const FIXED    = 'fixed';
-    private static $labels;
+    protected static $labels;
 
     public static function toArray()
     {
-        return self::$labels;
+        return self::getLabels();
     }
 
 	public static function getLabel($key)
 	{
-		return isset(self::$labels[$key]) ? self::$labels[$key] : self::$labels[self::_DEFAULT];
+		$labels = self::getLabels();
+        return isset($labels[$key]) ? $labels[$key] : $labels[self::_DEFAULT];
 	}
 
     public static function init()
@@ -22,6 +23,7 @@ class SLN_Enum_PaymentDepositType
 	        self::_DEFAULT => __('entire amount (disabled)', 'salon-booking-system'),
 	        self::FIXED    => __('fixed', 'salon-booking-system'),
 	        '10'           => '10%',
+			'15'           => '15%',
 	        '20'           => '20%',
 	        '30'           => '30%',
 	        '40'           => '40%',
@@ -33,5 +35,3 @@ class SLN_Enum_PaymentDepositType
         );
     }
 }
-
-SLN_Enum_PaymentDepositType::init();

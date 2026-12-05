@@ -1,7 +1,9 @@
-function initDatepickers($) {
+"use strict";
+
+function sln_initDatepickers($) {
     $('.sln_datepicker input').each(function () {
         var $this = $(this);
-        $this.focusin(function() {
+        $this.on('focusin', function() {
             if ($($this).hasClass('started') || $($this).attr('id').indexOf('__new__') > 0) {
                 return;
             } else {
@@ -37,23 +39,27 @@ function initDatepickers($) {
     });
 }
 
-function initTimepickers($) {
+function sln_initTimepickers($) {
     $('.sln_timepicker input').each(function () {
         var $this = $(this);
-        $this.focusin(function() {
+        $this.on('focusin', function() {
             if ($($this).hasClass('started') || $($this).attr('id').indexOf('__new__') > 0) {
                 return;
             } else {
+                // Fields flagged by fieldJSTime accept a time between two slots, so they
+                // step by 5 minutes and must expose the minute view: with a 60 minute
+                // interval minView 1 would offer whole hours only.
+                var allowUnaligned = $($this).data('allow-unaligned') == 1;
                 var picker = $($this)
                     .addClass('started')
                     .datetimepicker({
                         format: $($this).data('format'),
-                        minuteStep: $($this).data('interval'),
                         autoclose: true,
-                        minView: $($this).data('interval') == 60 ? 1 : 0,
+                        minView: (!allowUnaligned && $($this).data('interval') == 60) ? 1 : 0,
                         maxView: 1,
                         startView: 1,
                         showMeridian: $($this).data('meridian') ? true : false,
+                        minuteStep: allowUnaligned ? 5 : $this.attr('data-interval'),
                     })
                     .on('show', function () {
                         $('body').trigger('sln_date');
@@ -70,6 +76,6 @@ function initTimepickers($) {
 }
 
 jQuery(function($){
-    initDatepickers($);
-    initTimepickers($);
+    sln_initDatepickers($);
+    sln_initTimepickers($);
 });

@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 
 class SLN_Repository_AttendantRepository extends SLN_Repository_AbstractWrapperRepository
 {
@@ -33,7 +34,7 @@ class SLN_Repository_AttendantRepository extends SLN_Repository_AbstractWrapperR
         $ret = array();
 
         foreach ($this->getAll() as $attendant) {
-            $attendantServicesIds = $attendant->getServicesIds();
+            $attendantServicesIds = apply_filters('sln_attendant_repo_find_by_service_attendant_services_ids', $attendant->getServicesIds(), $attendant);
             if (empty($attendantServicesIds) || in_array($service->getId(), $attendantServicesIds)) {
                 $ret[] = $attendant;
             }
@@ -46,7 +47,9 @@ class SLN_Repository_AttendantRepository extends SLN_Repository_AbstractWrapperR
     protected function processCriteria($criteria)
     {
         if (isset($criteria['@sort'])) {
-            $criteria['@wp_query'] = array(
+            $criteria['@wp_query'] = array_merge( 
+                isset($criteria['@wp_query']) ? $criteria['@wp_query'] : array()
+                ,array(
                 'meta_query' => array(
                     'relation' => 'OR',
                     array(
@@ -60,7 +63,7 @@ class SLN_Repository_AttendantRepository extends SLN_Repository_AbstractWrapperR
                 ),
                 'orderby'    => self::ATTENDANT_ORDER,
                 'order'      => 'ASC',
-            );
+            ));
             unset($criteria['@sort']);
         }
 

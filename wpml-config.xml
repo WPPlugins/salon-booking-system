@@ -1,3 +1,4 @@
+<?xml version="1.0"?>
 <wpml-config>
   <custom-types>
      <custom-type translate="1">sln_service</custom-type>
@@ -8,38 +9,23 @@
    <taxonomy translate="1">sln_service_category</taxonomy>
   </taxonomies>
   <admin-texts>
-   <key name="salon_settings">
-      <key name="date_format"/>
-      <key name="time_format"/>
-      <key name="hours_before_from"/>
-      <key name="hours_before_to"/>
-      <key name="interval"/>
-      <key name="availability_mode"/>
-      <key name="disabled_message"/>
-      <key name="gen_phone"/>
-      <key name="gen_address"/>
-      <key name="gen_timetable"/>
-      <key name="ajax_enabled"/>
-      <key name="availabilities"/>
+    <key name="salon_settings">
       <key name="email_subject"/>
-      <key name="pay_currency"/>
-      <key name="pay_currency_pos"/>
-      <key name="pay_paypal_email"/>
-      <key name="pay_paypal_test"/>
-      <key name="parallels_hour"/>
-      <key name="sln_db_version"/>
-      <key name="bookingmyaccount"/>
-      <key name="pay_method"/>
-      <key name="pay_cash"/>
-      <key name="pay_offset_enabled"/>
-      <key name="pay_offset"/>
-      <key name="pay_enabled"/>
-      <key name="minutes_between_reservation"/>
-      <key name="hours_before_cancellation"/>
-      <key name="attendant_enabled"/>
-      <key name="sms_provider"/>
-      <key name="sms_remind_interval"/>
-      <key name="email_remind_interval"/>
+      <key name="disabled_message"/>
+      <key name="gen_timetable"/>
+      <key name="gen_address"/>
+      <key name="email_nb_subject"/>
+      <key name="new_booking_message"/>
+      <key name="booking_update_message"/>
+      <key name="feedback_message"/>
+      <key name="last_step_note"/>
+      <key name="checkout_fields">
+        <key name="firstname"><key name="label"/></key>
+        <key name="lastname"><key name="label"/></key>
+        <key name="email"><key name="label"/></key>
+        <key name="phone"><key name="label"/></key>
+        <key name="address"><key name="label"/></key>
+      </key>
     </key>
   </admin-texts>
 </wpml-config>

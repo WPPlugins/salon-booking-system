@@ -1,5 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:ignoreFile WordPress.WP.I18n.TextDomainMismatch
 
 if (!class_exists('WP_Posts_List_Table')) {
 	_get_list_table('WP_Posts_List_Table');

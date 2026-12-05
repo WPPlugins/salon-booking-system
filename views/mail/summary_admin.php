@@ -1,45 +1,105 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// phpcs:ignoreFile WordPress.Security.EscapeOutput.OutputNotEscaped
 /**
  * @var SLN_Plugin $plugin
  * @var SLN_Wrapper_Booking $booking
  */
 $recipients = array();
 
-$adminEmail           = $plugin->getSettings()->getSalonEmail();
+$adminEmails          = $plugin->getSettings()->getAdminNotificationEmails();
 $attendantEmailOption = $plugin->getSettings()->get('attendant_email');
-
 if(isset($updated) && $updated) {
     if ($attendantEmailOption) {
         $bookingAttendants = $booking->getAttendants();
         if (!empty($bookingAttendants)) {
             foreach($bookingAttendants as $attendant) {
-                $recipients[] = $attendant->getEmail();
+                if(!is_array($attendant)){
+                    $recipients[] = $attendant->getEmail();
+                }else{
+                    $recipients = array_merge($recipients, SLN_Wrapper_Attendant::getArrayAttendantsValue('getEmail', $attendant));
+                }
             }
         }
     }
     $recipients = array_unique(array_filter($recipients));
 
-    if (empty($recipients)) {
-        $recipients[] = $adminEmail;
+    if ($sendToAdmin) {
+        $recipients = array_merge($recipients, $adminEmails);
     }
-
-    $data['to'] = implode(',', $recipients);
+    $data['to'] = implode(',', array_unique(array_filter($recipients)));
     $data['subject'] = __('Reservation has been modified ','salon-booking-system')
                        . $plugin->format()->date($booking->getDate())
                        . ' - ' . $plugin->format()->time($booking->getTime());
-} else {
-    $data['to'] = $adminEmail;
-    if ($attendantEmailOption
-         && ($attendant = $booking->getAttendant())
-         && ($email = $attendant->getEmail())
-    ) {
-        $data['to'] = array($data['to'], $email);
+} elseif(isset($rescheduled) && $rescheduled) {
+    $recipients = array_merge($recipients, $adminEmails);
+
+    // Add attendant emails if enabled
+    if ($attendantEmailOption && ($attendants = $booking->getAttendants(true))) {
+        foreach ($attendants as $attendant) {
+            if(!is_array($attendant)){
+                if (($email = $attendant->getEmail())){
+                    $recipients[] = $email;
+                }
+            }else{
+                foreach($attendant as $att){
+                    if(($email = $att->getEmail())){
+                        $recipients[] = $email;
+                    }
+                }
+            }
+        }
     }
+
+    $recipients = array_unique(array_filter($recipients));
+    $data['to'] = !empty($recipients) ? implode(',', $recipients) : implode(',', $adminEmails);
+    $current_user = wp_get_current_user();
+    $data['subject'] = sprintf(
+        // translators: %1$s will be replaced by the booking ID, %2$s will be replaced by the username
+        __('Booking #%1$s has been re-scheduled by %2$s', 'salon-booking-system'),
+        $booking->getId(),
+        implode(' ', array_filter(array($current_user->user_firstname, $current_user->user_lastname)))
+    );
+} else {
+    $recipients = array();
+    if ($sendToAdmin) {
+        $recipients = array_merge($recipients, $adminEmails);
+    }
+
+    // Add attendant emails if enabled
+    if ($attendantEmailOption && ($attendants = $booking->getAttendants(true))) {
+        foreach ($attendants as $attendant) {
+            if(!is_array($attendant)){
+                if (($email = $attendant->getEmail())){
+                    $recipients[] = $email;
+                }
+            }else{
+                foreach($attendant as $att){
+                    if(($email = $att->getEmail())){
+                        $recipients[] = $email;
+                    }
+                }
+            }
+        }
+    }
+
+    $recipients = array_unique(array_filter($recipients));
+    $data['to'] = !empty($recipients) ? implode(',', $recipients) : implode(',', $adminEmails);
+    
     $data['subject'] = __('New booking for ','salon-booking-system')
-                       . $plugin->format()->date($booking->getDate())
+                       . $booking->getDisplayName()
+                       . ' - ' . $plugin->format()->date($booking->getDate())
                        . ' - ' . $plugin->format()->time($booking->getTime());
+
+    $data['subject'] = apply_filters('sln.new_booking.notifications.email.subject', $data['subject'], $booking);
+
+    $data['headers'] = array(
+        'Reply-To: '. $booking->getDisplayName() .' <'. $booking->getEmail() .'>',
+    );
 }
 $forAdmin = true;
-include dirname(__FILE__) . '/_header.php';
-include dirname(__FILE__) . '/_summary_content.php';
-include dirname(__FILE__) . '/_footer.php';
+
+$contentTemplate = '_summary_content';
+
+echo $plugin->loadView('mail/template', compact('booking', 'plugin', 'data', 'updated', 'rescheduled', 'forAdmin', 'contentTemplate'));

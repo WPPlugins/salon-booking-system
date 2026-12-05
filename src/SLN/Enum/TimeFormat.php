@@ -1,11 +1,11 @@
 <?php
 
-class SLN_Enum_TimeFormat
+class SLN_Enum_TimeFormat extends SLN_Enum_AbstractEnum
 {
     const _DEFAULT = 'default';
     const _SHORT   = 'short';
 
-    private static $labels = array();
+    protected static $labels = array();
     private static $phpFormats = array(
         self::_DEFAULT => 'H:i',
         self::_SHORT => 'g:ia',
@@ -18,12 +18,13 @@ class SLN_Enum_TimeFormat
 
     public static function toArray()
     {
-        return self::$labels;
+        return self::getLabels();
     }
 
     public static function getLabel($key)
     {
-        return isset(self::$labels[$key]) ? self::$labels[$key] : self::$labels[self::_DEFAULT];
+        $labels = self::getLabels();
+        return isset($labels[$key]) ? $labels[$key] : $labels[self::_DEFAULT];
     }
     public static function getPhpFormat($key)
     {
@@ -36,12 +37,9 @@ class SLN_Enum_TimeFormat
 
     public static function init()
     {
-        $d = new DateTime;
-        $d = $d->format('U');
+        $d = time();
         foreach(self::$phpFormats as $k => $v){
-            self::$labels[$k] = date_i18n($v,$d); 
+            self::$labels[$k] = SLN_TimeFunc::translateDate($v,$d); 
         }
     }
 }
-
-SLN_Enum_TimeFormat::init();
